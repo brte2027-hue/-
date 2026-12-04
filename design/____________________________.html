@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="gu"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>વારસાઈ પેઢીનામું — સરળ મહેસૂલી સેવા</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a76d7c6fe4a24ba5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'whatsapp': '#128C7E',
+        'on-whatsapp': '#121212',
+        'whatsapp-container': '#E7F8EE',
+        'on-whatsapp-container': '#075E54',
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0D5020',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#A6331B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C84B31',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#0E658C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C7E7FF',
+        'light-on-secondary-container': '#00344C',
+        'light-tertiary': '#00647D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DDF4FF',
+        'light-on-tertiary-container': '#003544',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F3',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FDF9F3',
+        'light-surface-dim': '#DDDAD4',
+        'light-surface-bright': '#FDF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3ED',
+        'light-surface-container': '#F1EDE7',
+        'light-surface-container-high': '#EBE8E2',
+        'light-surface-container-highest': '#E6E2DC',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#FDDBD4',
+        'light-on-surface-variant': '#58413C',
+        'light-outline': '#8C716B',
+        'light-outline-variant': '#E0BFB9',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F4F0EA',
+        'light-inverse-primary': '#FFB4A4',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4A4',
+        'dark-on-primary': '#640D00',
+        'dark-primary-container': '#C84B31',
+        'dark-on-primary-container': '#FFFBFF',
+        'dark-secondary': '#8BCEFB',
+        'dark-on-secondary': '#00344C',
+        'dark-secondary-container': '#016087',
+        'dark-on-secondary-container': '#9FD8FF',
+        'dark-tertiary': '#77D2F3',
+        'dark-on-tertiary': '#003544',
+        'dark-tertiary-container': '#007F9D',
+        'dark-on-tertiary-container': '#FAFDFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141310',
+        'dark-on-background': '#E6E2DC',
+        'dark-surface': '#141310',
+        'dark-surface-dim': '#141310',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0F0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2B2A26',
+        'dark-surface-container-highest': '#363531',
+        'dark-on-surface': '#E6E2DC',
+        'dark-surface-variant': '#58413C',
+        'dark-on-surface-variant': '#E0BFB9',
+        'dark-outline': '#A78A84',
+        'dark-outline-variant': '#58413C',
+        'dark-inverse-surface': '#E6E2DC',
+        'dark-inverse-on-surface': '#31302D',
+        'dark-inverse-primary': '#AA361E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'headline': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'title': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'body': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'label': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-background border-b border-light-outline-variant/60 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="હોમ સ્ક્રીન પર પાછા જાઓ" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">પેઢીનામું</h1>
+            <span class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">સરળ મહેસૂલી સેવા</span>
+          </div>
+        </div>
+
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+          <span data-design-text-token="label-sm">QR સુરક્ષિત</span>
+        </span>
+      </div>
+
+      <!-- Step Progress Pills -->
+      <nav aria-label="પેઢીનામું સ્ટેપ્સ" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-step-tab="1" class="step-tab px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૧. પ્રાથમીક વિગતો
+        </button>
+        <button type="button" data-step-tab="2" class="step-tab px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૨. અરજદાર
+        </button>
+        <button type="button" data-step-tab="3" id="tab-step-3" class="step-tab px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૩. અવસાન પામનાર
+        </button>
+        <button type="button" data-step-tab="4" class="step-tab px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૪. વારસદાર
+        </button>
+        <button type="button" data-step-tab="5" class="step-tab px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૫. પંચો/સાક્ષીઓ
+        </button>
+        <button type="button" data-step-tab="6" class="step-tab px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+          ૬. અન્ય વિગતો
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Pedhinamu Stepped Form -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-28">
+
+      <!-- STEP 1: પ્રાથમીક વિગતો -->
+      <div data-step-panel="1" class="step-panel flex flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">પ્રાથમીક વિગતો</h2>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">ગામનું નામ</span>
+            <input type="text" placeholder="દા.ત. રાનેર" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">તાલુકાનું નામ</span>
+              <input type="text" placeholder="કાંકરેજ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">જીલ્લાનું નામ</span>
+              <input type="text" placeholder="બનાસકાંઠા" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">પેઢીનામાનો પ્રકાર</span>
+            <select id="pedhi-type" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="varsai">વારસાઈ માટે પેઢીનામું</option>
+              <option value="hayati">હયાતીમાં હક દાખલ માટે પેઢીનામું</option>
+            </select>
+          </label>
+          <p id="hayati-note" class="hidden rounded bg-light-secondary-container px-3 py-2 font-body text-body-sm text-light-on-secondary-container" data-design-text-token="body-sm">
+            ખાસ નોંધ: હયાતીમાં હક દાખલ વખતે મુખ્ય અવસાન પામનારની વિગતો ભરવાની રહેશે નહીં.
+          </p>
+        </section>
+      </div>
+
+      <!-- STEP 2: અરજદારની વિગત -->
+      <div data-step-panel="2" class="step-panel hidden flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">અરજદારની વિગત</h2>
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">ફરજિયાત</span>
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">પૂરું નામ</span>
+            <input type="text" placeholder="અરજદારનું પૂરું નામ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">ઉંમર</span>
+              <input type="number" inputmode="numeric" placeholder="૧૮+" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">ધંધો</span>
+              <input type="text" placeholder="દા.ત. ખેતી" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">રહેઠાણ (ગામ)</span>
+            <input type="text" placeholder="ગામનું નામ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">તાલુકો</span>
+              <input type="text" placeholder="કાંકરેજ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">જિલ્લો</span>
+              <input type="text" placeholder="બનાસકાંઠા" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+
+          <label id="rel-wrap" class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">અવસાન પામનાર અરજદારના શું થાય</span>
+            <input type="text" placeholder="દા.ત. પિતા / માતા / પતિ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">મોબાઈલ નંબર</span>
+            <input type="tel" inputmode="numeric" maxlength="10" placeholder="૧૦ અંકનો નંબર" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-secondary hover:text-light-on-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-md">GPS વાળો પાસપોર્ટ ફોટો લો</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- STEP 3: મુખ્ય અવસાન પામનાર (હયાતીમાં હક દાખલ વખતે આવશે નહીં) -->
+      <div data-step-panel="3" id="panel-step-3" class="step-panel hidden flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">મુખ્ય અવસાન પામનાર</h2>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">પૂરું નામ</span>
+            <input type="text" placeholder="અવસાન પામનારનું પૂરું નામ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">અવસાન સ્થળ</span>
+              <input type="text" placeholder="ગામ / શહેર" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">અવસાન તારીખ</span>
+              <input type="date" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- STEP 4: વારસદારની વિગતો -->
+      <div data-step-panel="4" class="step-panel hidden flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">વારસદારની વિગતો</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">
+              અવસાન પામેલ વારસદાર પસંદ કરશો એટલે તેની નીચે તેના વારસદાર ઉમેરી શકાશે.
+            </p>
+          </div>
+
+          <div id="heirs-list" class="flex flex-col gap-gutter-md">
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <input type="text" placeholder="વારસદારનું નામ" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input type="text" placeholder="સંબંધ (પત્ની/પુત્ર)" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <input type="number" inputmode="numeric" placeholder="ઉંમર" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="alive">હયાત</option>
+                  <option value="dead">અવસાન પામેલ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button id="add-heir-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-secondary hover:text-light-on-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-md">+ વારસદાર ઉમેરો</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- STEP 5: પંચો / સાક્ષીઓની વિગતો -->
+      <div data-step-panel="5" class="step-panel hidden flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">પંચો / સાક્ષીઓની વિગતો</h2>
+          <div class="grid grid-cols-1 gap-gutter-md">
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">પંચ / સાક્ષી - ૧</span>
+              <input type="text" placeholder="પૂરું નામ" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <input type="number" inputmode="numeric" placeholder="આજની ઉંમર (૧૮+)" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+                <input type="tel" inputmode="numeric" placeholder="મોબાઈલ નંબર" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+              </div>
+            </div>
+
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">પંચ / સાક્ષી - ૨</span>
+              <input type="text" placeholder="પૂરું નામ" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <input type="number" inputmode="numeric" placeholder="આજની ઉંમર (૧૮+)" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+                <input type="tel" inputmode="numeric" placeholder="મોબાઈલ નંબર" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- STEP 6: અન્ય વિગતો -->
+      <div data-step-panel="6" class="step-panel hidden flex-col gap-gutter-lg">
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">અન્ય વિગતો</h2>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">સ્થળ</span>
+              <input type="text" placeholder="ગામ / સેજો" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">આધાર</span>
+              <select class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option value="affidavit">સોગંદનામા આધારે</option>
+                <option value="self">સ્વ-ઘોષણા આધારે</option>
+              </select>
+            </label>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">પેઢીનામાનો ઉપયોગ (QR કોડ બનશે)</span>
+            <input type="text" maxlength="120" placeholder="દા.ત. જમીન વારસાઈ નોંધ માટે" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline">
+          </label>
+        </section>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-md mx-auto flex items-center gap-gutter-md">
+        <button id="prev-step-btn" type="button" class="hidden px-gutter-lg py-3.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">પાછળ</span>
+        </button>
+
+        <button id="next-step-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-primary-container active:scale-[0.98]">
+          <span id="next-btn-label" data-design-text-token="label-lg">આગળ વધો</span>
+          <span id="next-btn-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var typeSel = document.getElementById('pedhi-type');
+      var hayatiNote = document.getElementById('hayati-note');
+      var relWrap = document.getElementById('rel-wrap');
+      var tabStep3 = document.getElementById('tab-step-3');
+      var prevBtn = document.getElementById('prev-step-btn');
+      var nextBtn = document.getElementById('next-step-btn');
+      var nextLabel = document.getElementById('next-btn-label');
+      var nextIcon = document.getElementById('next-btn-icon');
+      var heirsList = document.getElementById('heirs-list');
+      var addHeirBtn = document.getElementById('add-heir-btn');
+      var currentStep = 1;
+
+      function isHayati() {
+        return typeSel.value === 'hayati';
+      }
+
+      function visibleSteps() {
+        return isHayati() ? [1, 2, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+      }
+
+      function renderStep() {
+        var steps = visibleSteps();
+        if (steps.indexOf(currentStep) === -1) currentStep = steps[0];
+
+        document.querySelectorAll('.step-panel').forEach(function (p) {
+          var s = Number(p.getAttribute('data-step-panel'));
+          var active = s === currentStep;
+          p.classList.toggle('hidden', !active);
+          p.classList.toggle('flex', active);
+        });
+
+        document.querySelectorAll('.step-tab').forEach(function (t) {
+          var s = Number(t.getAttribute('data-step-tab'));
+          var active = s === currentStep;
+          t.classList.toggle('bg-light-primary', active);
+          t.classList.toggle('text-light-on-primary', active);
+          t.classList.toggle('bg-light-surface-container', !active);
+          t.classList.toggle('text-light-on-surface-variant', !active);
+        });
+
+        var idx = steps.indexOf(currentStep);
+        prevBtn.classList.toggle('hidden', idx === 0);
+        if (idx === steps.length - 1) {
+          nextLabel.textContent = 'પેઢીનામું તૈયાર કરો';
+          nextIcon.textContent = 'description';
+        } else {
+          nextLabel.textContent = 'આગળ વધો';
+          nextIcon.textContent = 'arrow_forward';
+        }
+      }
+
+      typeSel.addEventListener('change', function () {
+        var hayati = isHayati();
+        hayatiNote.classList.toggle('hidden', !hayati);
+        relWrap.classList.toggle('hidden', hayati);
+        tabStep3.classList.toggle('hidden', hayati);
+        if (hayati && currentStep === 3) currentStep = 4;
+        renderStep();
+      });
+
+      document.querySelectorAll('.step-tab').forEach(function (t) {
+        t.addEventListener('click', function () {
+          currentStep = Number(t.getAttribute('data-step-tab'));
+          renderStep();
+        });
+      });
+
+      prevBtn.addEventListener('click', function () {
+        var steps = visibleSteps();
+        var idx = steps.indexOf(currentStep);
+        if (idx > 0) {
+          currentStep = steps[idx - 1];
+          renderStep();
+        }
+      });
+
+      nextBtn.addEventListener('click', function () {
+        var steps = visibleSteps();
+        var idx = steps.indexOf(currentStep);
+        if (idx < steps.length - 1) {
+          currentStep = steps[idx + 1];
+          renderStep();
+        }
+      });
+
+      addHeirBtn.addEventListener('click', function () {
+        var row = document.createElement('div');
+        row.className = 'rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm';
+        row.innerHTML =
+          '<div class="grid grid-cols-2 gap-gutter-sm">' +
+          '<input type="text" placeholder="વારસદારનું નામ" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">' +
+          '<input type="text" placeholder="સંબંધ (પત્ની/પુત્ર)" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-gutter-sm">' +
+          '<input type="number" inputmode="numeric" placeholder="ઉંમર" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">' +
+          '<select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"><option value="alive">હયાત</option><option value="dead">અવસાન પામેલ</option></select>' +
+          '</div>';
+        heirsList.appendChild(row);
+      });
+
+      renderStep();
+    })();
+  </script>
+
+
+</body></html>

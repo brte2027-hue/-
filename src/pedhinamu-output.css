@@ -1,0 +1,381 @@
+/* Official Pedhinamu Printable Document & Tree Layout Styles matching index_3__596ae1f7.html */
+#out {
+  overflow-x: auto;
+}
+
+#docs {
+  overflow-x: auto;
+}
+
+#out .page,
+#docs .page {
+  width: 215.9mm;
+  height: 279.2mm;
+  background: #fff;
+  color: #111;
+  margin: 10px auto;
+  padding: 9mm 23mm 13mm;
+  overflow: hidden;
+  font-family: "Noto Sans Gujarati", "Shruti", sans-serif;
+  font-size: 13px;
+  line-height: 1.36;
+  text-align: justify;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+#out .page p {
+  margin: 0;
+  text-indent: 11mm;
+}
+
+#out .box {
+  border-bottom: 2px solid #000;
+  text-align: center;
+  font-weight: bold;
+  padding: 2px;
+  font-size: 15.5px;
+  white-space: nowrap;
+  letter-spacing: -0.1px;
+  margin: 0 -5mm;
+}
+
+#out .p2 .box {
+  border: 0;
+  text-decoration: underline;
+}
+
+#out .c {
+  text-align: center;
+  font-weight: bold;
+}
+
+#out .f {
+  font-weight: bold;
+  border-bottom: 1px dotted #000;
+  padding: 0 4px;
+}
+
+#out table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#out .p2 table {
+  margin-bottom: 5mm;
+}
+
+#out td,
+#out th {
+  padding: 3px 5px;
+  text-align: left;
+}
+
+#out th {
+  text-decoration: underline;
+}
+
+#out .photo {
+  width: 26mm;
+  text-align: center;
+  font-size: 6.5px;
+  line-height: 1.2;
+  flex: none;
+}
+
+#out .photo img {
+  width: 26mm;
+  height: 31mm;
+  object-fit: cover;
+  border: 1px solid #000;
+  display: block;
+}
+
+#out .psign {
+  display: grid;
+  grid-template-columns: 62mm 26mm 1fr;
+  column-gap: 5mm;
+  row-gap: 3mm;
+  align-items: start;
+  margin: 2px 0;
+  text-align: left;
+  line-height: 1.7;
+}
+
+#out .psign > div {
+  white-space: nowrap;
+}
+
+#out .psign .photo {
+  white-space: normal;
+}
+
+#out .psign .sg {
+  padding-top: 7mm;
+}
+
+#out .p2 .aff {
+  margin-top: 12mm;
+}
+
+#out ul.rem {
+  list-style: "➢  ";
+  padding-left: 9mm;
+  margin: 0;
+}
+
+#out svg.qr {
+  display: block;
+  width: 28mm;
+  height: 28mm;
+  margin: 0 auto;
+}
+
+#out .rb {
+  width: 44mm;
+  margin: 1mm 0 0 16mm;
+  text-align: center;
+  line-height: 1.4;
+  padding-bottom: 26mm;
+}
+
+#out .pno,
+#docs .pno {
+  position: absolute;
+  right: 10mm;
+  bottom: 5mm;
+  font: 11px sans-serif;
+}
+
+#out .bar,
+#docs .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2mm;
+  text-align: center;
+  font: 9px/1.1 monospace;
+}
+
+#out .bar svg {
+  display: inline-block;
+}
+
+#out .micro {
+  position: absolute;
+  top: 8mm;
+  bottom: 8mm;
+  width: 3.2mm;
+}
+
+#out .micro.l {
+  left: 7mm;
+}
+
+#out .micro.r {
+  right: 7mm;
+}
+
+#out .micro svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#out #treebox {
+  overflow: visible;
+  margin: 6px 0;
+}
+
+#out .trow {
+  margin: 2px 0 5px;
+  text-align: center;
+}
+
+#out .trow .tree {
+  display: inline-block;
+  vertical-align: top;
+}
+
+#out .tree {
+  display: inline-block;
+  transform-origin: top left;
+  line-height: 1.3;
+  font-size: 0.88em;
+}
+
+#out .tree ul {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 0;
+  margin: 0;
+  position: relative;
+  list-style: none;
+}
+
+#out .tree li {
+  position: relative;
+  padding: 12px 2px 0;
+  text-align: center;
+}
+
+#out .tree li:before,
+#out .tree li:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 12px;
+  border-top: 1px solid #000;
+}
+
+#out .tree li:before {
+  right: 50%;
+}
+
+#out .tree li:after {
+  left: 50%;
+  border-left: 1px solid #000;
+}
+
+#out .tree li:first-child:before,
+#out .tree li:last-child:after {
+  border-top: 0;
+}
+
+#out .tree li:last-child:before {
+  border-right: 1px solid #000;
+}
+
+#out .tree li:only-child:before {
+  border: 0;
+}
+
+#out .tree li:only-child:after {
+  border-top: 0;
+}
+
+#out .tree li.root:before,
+#out .tree li.root:after {
+  display: none;
+}
+
+#out .tree ul ul:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 12px;
+  border-left: 1px solid #000;
+}
+
+#out .card {
+  display: inline-block;
+  border: 1px solid #000;
+  padding: 2px 3px;
+  min-width: 6em;
+  max-width: 7.8em;
+  text-align: center;
+  background: transparent;
+}
+
+#out .trow .root > .card {
+  max-width: none;
+}
+
+#out .page.single .card {
+  min-width: 5em;
+  max-width: 7.6em;
+  padding: 1px 2px;
+}
+
+#out .page.single .tree {
+  line-height: 1.2;
+}
+
+#out .page.single .tree ul {
+  padding-top: 8px;
+}
+
+#out .page.single .tree li {
+  padding-top: 8px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+#out .page.single .tree li:before,
+#out .page.single .tree li:after,
+#out .page.single .tree ul ul:before {
+  height: 8px;
+}
+
+#out .page.single .trow {
+  margin: 0 0 2px;
+}
+
+#docs .page.proof {
+  text-align: center;
+  padding: 10mm 14mm 13mm;
+}
+
+#docs .proof figure {
+  margin: 3mm 0 0;
+  height: 80mm;
+  border: 1px solid #999;
+  padding: 1mm;
+}
+
+#docs .proof figcaption {
+  height: 7mm;
+  overflow: hidden;
+}
+
+#docs .proof figure div {
+  display: flex;
+  gap: 3mm;
+  height: 70mm;
+  justify-content: center;
+  align-items: center;
+}
+
+#docs .proof figure img {
+  width: calc(50% - 2mm);
+  height: 100%;
+  object-fit: contain;
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0;
+  }
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #out .page,
+  #docs .page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+  }
+  #out .page:last-child,
+  #docs .page:last-child {
+    break-after: auto;
+  }
+  body:not(.pdocs) #docs {
+    display: none !important;
+  }
+  body.pdocs #out {
+    display: none !important;
+  }
+  body.pdocs #docs {
+    display: block !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

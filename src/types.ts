@@ -1,0 +1,102 @@
+export type PedhinamuType = 'varsai' | 'hayati';
+
+export type IdType = '' | 'aadhaar' | 'pan' | 'voter' | 'dl' | 'passport';
+
+export type DeathMode = 'date' | 'years';
+
+export type DeceasedFamStatus = '' | 'unmarried' | 'nochild';
+
+export interface GuestUser {
+  name: string;
+  mobile: string;
+  sejo: string;
+  taluka: string;
+  dist: string;
+  verified: boolean;
+}
+
+export interface PersonIdentity {
+  idtype: IdType;
+  idno: string;
+  docs: (string | null)[];
+  photo?: string;
+  geo?: string;
+}
+
+export interface ApplicantData extends PersonIdentity {
+  name: string;
+  age: string;
+  job: string;
+  addr: string;
+  taluka: string;
+  dist: string;
+  rel: string;
+  mobile: string;
+}
+
+export interface DeceasedData {
+  name: string;
+  place: string;
+  dmode: DeathMode;
+  dtext: string;
+  dyears: string;
+  docs: (string | null)[];
+}
+
+export interface HeirNode {
+  id: string;
+  name: string;
+  rel: string;
+  age: string;
+  guardian: string;
+  dead: boolean;
+  dmode: DeathMode;
+  dtext: string;
+  dyears: string;
+  fam: DeceasedFamStatus;
+  iddocs: (string | null)[];
+  deathdocs: (string | null)[];
+  kids: HeirNode[];
+}
+
+export interface PanchData extends PersonIdentity {
+  name: string;
+  age: string;
+  job: string;
+  addr: string;
+  mobile: string;
+  confirm: boolean;
+}
+
+export interface OtherDetails {
+  place: string;
+  date: string;
+  basis: 'affidavit' | 'self';
+  stamp: string;
+  notary: string;
+  serial: string;
+  book: string;
+  pg: string;
+  adate: string;
+  selfdate: string;
+  sdate: string;
+  use: string;
+  docs: (string | null)[];
+}
+
+export interface PedhinamuFormData {
+  id: string;
+  createdAt: string;
+  village: string;
+  taluka: string;
+  dist: string;
+  type: PedhinamuType;
+  app: ApplicantData;
+  dead: DeceasedData;
+  heirs: HeirNode[];
+  p1: PanchData;
+  p2: PanchData;
+  oth: OtherDetails;
+}
+
+export type AppScreen = 'login' | 'home' | 'pedhinamu';

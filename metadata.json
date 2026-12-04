@@ -1,0 +1,6 @@
+{
+  "name": "સરળ મહેસૂલી સેવા — Saral Mahesuli Seva",
+  "description": "વારસાઈ અને હયાતીમાં હક દાખલ માટે ફેમિલી ટ્રી, GPS ફોટો અને QR કોડ સાથેનું ડિજિટલ પેઢીનામું અને મહેસૂલી સેવા.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

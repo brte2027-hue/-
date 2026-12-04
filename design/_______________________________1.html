@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="gu"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ગેસ્ટ લોગીન — સરળ મહેસૂલી સેવા</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a76d7c6fe4a24ba5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'whatsapp': '#128C7E',
+        'on-whatsapp': '#121212',
+        'whatsapp-container': '#E7F8EE',
+        'on-whatsapp-container': '#075E54',
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0D5020',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#A6331B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C84B31',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#0E658C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C7E7FF',
+        'light-on-secondary-container': '#00344C',
+        'light-tertiary': '#00647D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DDF4FF',
+        'light-on-tertiary-container': '#003544',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F3',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FDF9F3',
+        'light-surface-dim': '#DDDAD4',
+        'light-surface-bright': '#FDF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3ED',
+        'light-surface-container': '#F1EDE7',
+        'light-surface-container-high': '#EBE8E2',
+        'light-surface-container-highest': '#E6E2DC',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#FDDBD4',
+        'light-on-surface-variant': '#58413C',
+        'light-outline': '#8C716B',
+        'light-outline-variant': '#E0BFB9',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F4F0EA',
+        'light-inverse-primary': '#FFB4A4',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4A4',
+        'dark-on-primary': '#640D00',
+        'dark-primary-container': '#C84B31',
+        'dark-on-primary-container': '#FFFBFF',
+        'dark-secondary': '#8BCEFB',
+        'dark-on-secondary': '#00344C',
+        'dark-secondary-container': '#016087',
+        'dark-on-secondary-container': '#9FD8FF',
+        'dark-tertiary': '#77D2F3',
+        'dark-on-tertiary': '#003544',
+        'dark-tertiary-container': '#007F9D',
+        'dark-on-tertiary-container': '#FAFDFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141310',
+        'dark-on-background': '#E6E2DC',
+        'dark-surface': '#141310',
+        'dark-surface-dim': '#141310',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0F0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2B2A26',
+        'dark-surface-container-highest': '#363531',
+        'dark-on-surface': '#E6E2DC',
+        'dark-surface-variant': '#58413C',
+        'dark-on-surface-variant': '#E0BFB9',
+        'dark-outline': '#A78A84',
+        'dark-outline-variant': '#58413C',
+        'dark-inverse-surface': '#E6E2DC',
+        'dark-inverse-on-surface': '#31302D',
+        'dark-inverse-primary': '#AA361E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'headline': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'title': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'body': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'label': ['"Noto Sans Gujarati"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-page-margin py-gutter-xl gap-gutter-xl">
+
+    <!-- Top Brand Hero -->
+    <header class="flex flex-col gap-gutter-md pt-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span data-component-id="badge-brand" data-component-type="badge" data-component-variant="brand" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-md text-light-primary" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm">સ્માર્ટ &amp; સુપરફાસ્ટ ડિજિટલ સેવા</span>
+        </span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">v1.0</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-display text-display-lg-mobile text-light-primary text-balance" data-design-text-token="display-lg-mobile">
+          સરળ મહેસૂલી સેવા
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          કોઈ લાઈન નહીં, કોઈ ઝંઝટ નહીં — તમારા મહેસૂલી કામ હવે ચપટીમાં અને એકદમ સ્માર્ટ અંદાજમાં!
+        </p>
+      </div>
+    </header>
+
+    <!-- Guest Login Card -->
+    <main class="flex-1 flex flex-col justify-center">
+      <form id="guest-login-form" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+        <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-light-surface-container-high">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">ગેસ્ટ લોગીન</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">શરૂ કરવા માટે તમારી મૂળભૂત વિગત ભરો</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-light-surface-variant flex items-center justify-center text-light-primary shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person_check</span>
+          </div>
+        </div>
+
+        <!-- નામ -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">નામ</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-light-outline text-title-lg pointer-events-none">person</span>
+            <input id="g-name" type="text" required placeholder="તમારું પૂરું નામ લખો" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-11 pr-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <!-- મોબાઈલ નં. -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">મોબાઈલ નં.</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-light-outline text-title-lg pointer-events-none">call</span>
+            <input id="g-mobile" type="tel" inputmode="numeric" maxlength="10" required placeholder="૧૦ અંકનો મોબાઈલ નં." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-11 pr-3.5 py-2.5 font-mono text-body-lg text-light-on-surface placeholder:font-body placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary tabular-nums">
+          </div>
+        </label>
+
+        <!-- નોકરીનો સેજો -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">નોકરીનો સેજો</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-light-outline text-title-lg pointer-events-none">location_on</span>
+            <input id="g-sejo" type="text" required placeholder="દા.ત. રાનેર સેજો" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-11 pr-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <!-- તાલુકો & જિલ્લો -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">તાલુકો</span>
+            <input id="g-taluka" type="text" required placeholder="દા.ત. કાંકરેજ" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">જિલ્લો</span>
+            <input id="g-dist" type="text" required placeholder="દા.ત. બનાસકાંઠા" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-lg text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+        </div>
+
+        <!-- ખાસ કોડ -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">ખાસ કોડ (Access Code)</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-light-outline text-title-lg pointer-events-none">key</span>
+            <input id="g-code" type="password" required placeholder="ખાસ કોડ દાખલ કરો" class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-11 pr-3.5 py-2.5 font-mono text-body-lg text-light-on-surface placeholder:font-body placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <p id="login-err" class="hidden font-body text-body-sm text-light-error" role="alert" data-design-text-token="body-sm"></p>
+
+        <!-- Primary Login CTA -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:scale-[0.98]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">login</span>
+          <span data-design-text-token="label-lg">લોગીન કરો</span>
+        </button>
+      </form>
+    </main>
+
+    <!-- Bottom Manager Attribution -->
+    <footer class="flex flex-col items-center gap-gutter-sm pb-gutter-sm">
+      <a href="https://wa.me/919979911413" target="_blank" rel="noopener noreferrer" class="w-full rounded-md bg-whatsapp-container border border-whatsapp/25 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-label text-label-sm text-on-whatsapp-container" data-design-text-token="label-sm">મેનેજ બાય ભરત મોદી</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">રાનેર સેજો, કાંકરેજ, જિ. બનાસકાંઠા</span>
+        </div>
+        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-whatsapp text-on-whatsapp font-label text-label-sm shrink-0">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-sm">WhatsApp</span>
+        </span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('guest-login-form');
+      var errEl = document.getElementById('login-err');
+
+      try {
+        var saved = localStorage.getItem('saral_guest_user');
+        if (saved) {
+          var data = JSON.parse(saved);
+          if (data.name) document.getElementById('g-name').value = data.name;
+          if (data.mobile) document.getElementById('g-mobile').value = data.mobile;
+          if (data.sejo) document.getElementById('g-sejo').value = data.sejo;
+          if (data.taluka) document.getElementById('g-taluka').value = data.taluka;
+          if (data.dist) document.getElementById('g-dist').value = data.dist;
+        }
+      } catch (e) {}
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('g-name').value.trim();
+        var mobile = document.getElementById('g-mobile').value.replace(/\D/g, '');
+        var sejo = document.getElementById('g-sejo').value.trim();
+        var taluka = document.getElementById('g-taluka').value.trim();
+        var dist = document.getElementById('g-dist').value.trim();
+        var code = document.getElementById('g-code').value.trim();
+
+        if (!name || mobile.length !== 10 || !sejo || !taluka || !dist) {
+          errEl.textContent = 'કૃપા કરીને બધી વિગતો અને ૧૦ અંકનો માન્ય મોબાઈલ નંબર ભરો.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (code !== 'Rev2016') {
+          errEl.textContent = 'અમાન્ય ખાસ કોડ! આગળ વધવા માટે સાચો કોડ દાખલ કરો.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        try {
+          localStorage.setItem('saral_guest_user', JSON.stringify({
+            name: name,
+            mobile: mobile,
+            sejo: sejo,
+            taluka: taluka,
+            dist: dist,
+            verified: true
+          }));
+        } catch (err) {}
+        window.location.href = '../home/Home.html';
+      });
+    })();
+  </script>
+
+
+</body></html>

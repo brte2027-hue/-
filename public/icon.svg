@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#A6331B" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#FDF9F3" stroke-opacity="0.22" stroke-width="6" />
+  <!-- Document / Seal Frame -->
+  <rect x="108" y="88" width="296" height="336" rx="34" fill="#FDF9F3" />
+  <!-- Top Accent Bar -->
+  <rect x="140" y="120" width="232" height="16" rx="8" fill="#A6331B" fill-opacity="0.18" />
+  <!-- Pedhinamu Family Tree Structure -->
+  <!-- Root Node -->
+  <circle cx="256" cy="186" r="30" fill="#A6331B" />
+  <circle cx="256" cy="186" r="12" fill="#FDF9F3" />
+  <!-- Vertical Trunk -->
+  <rect x="249" y="214" width="14" height="58" rx="7" fill="#A6331B" />
+  <!-- Horizontal Branch -->
+  <rect x="160" y="265" width="192" height="14" rx="7" fill="#A6331B" />
+  <!-- Branch Stems -->
+  <rect x="160" y="265" width="14" height="52" rx="7" fill="#A6331B" />
+  <rect x="249" y="265" width="14" height="52" rx="7" fill="#A6331B" />
+  <rect x="338" y="265" width="14" height="52" rx="7" fill="#A6331B" />
+  <!-- Heir Nodes -->
+  <circle cx="167" cy="332" r="24" fill="#0E658C" />
+  <circle cx="256" cy="332" r="24" fill="#0E658C" />
+  <circle cx="345" cy="332" r="24" fill="#0E658C" />
+  <!-- Bottom Stamp Line -->
+  <rect x="160" y="382" width="192" height="12" rx="6" fill="#A6331B" fill-opacity="0.25" />
+</svg>

@@ -1,0 +1,147 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useState } from 'react';
+import { GuestLoginScreen } from './components/GuestLoginScreen';
+import { HomeScreen } from './components/HomeScreen';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PedhinamuFormScreen } from './components/PedhinamuFormScreen';
+import { AppScreen, GuestUser, PedhinamuFormData } from './types';
+import { createEmptyPedhinamu } from './utils/gujarati';
+
+const GUEST_STORAGE_KEY = 'saral_guest_user';
+const DRAFT_STORAGE_KEY = 'saral_pedhinamu_draft_v2';
+const RECORDS_STORAGE_KEY = 'saral_pedhinamu_records_v2';
+
+function readJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function App() {
+  const [guestUser, setGuestUser] = useState<GuestUser | null>(() =>
+    readJson<GuestUser>(GUEST_STORAGE_KEY)
+  );
+  const [screen, setScreen] = useState<AppScreen>(() => {
+    const saved = readJson<GuestUser>(GUEST_STORAGE_KEY);
+    return saved?.verified ? 'home' : 'login';
+  });
+
+  const [savedRecords, setSavedRecords] = useState<PedhinamuFormData[]>(() => {
+    return readJson<PedhinamuFormData[]>(RECORDS_STORAGE_KEY) ?? [];
+  });
+
+  const [draft, setDraft] = useState<PedhinamuFormData | null>(() =>
+    readJson<PedhinamuFormData>(DRAFT_STORAGE_KEY)
+  );
+
+  const [activeForm, setActiveForm] = useState<PedhinamuFormData>(() => {
+    const savedDraft = readJson<PedhinamuFormData>(DRAFT_STORAGE_KEY);
+    if (savedDraft && savedDraft.app) return savedDraft;
+    return createEmptyPedhinamu(readJson<GuestUser>(GUEST_STORAGE_KEY));
+  });
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [screen]);
+
+  const handleLoginSuccess = (user: GuestUser) => {
+    setGuestUser(user);
+    try {
+      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      // ignore storage quota issues
+    }
+    setScreen('home');
+  };
+
+  const handleOpenPedhinamu = (resumeDraft = false) => {
+    if (resumeDraft && draft && draft.app) {
+      setActiveForm(draft);
+    } else {
+      const fresh = createEmptyPedhinamu(guestUser);
+      setActiveForm(fresh);
+      setDraft(fresh);
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(fresh));
+      } catch {
+        // ignore
+      }
+    }
+    setScreen('pedhinamu');
+  };
+
+  const handleFormChange = (updated: PedhinamuFormData) => {
+    setActiveForm(updated);
+    setDraft(updated);
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveRecord = (completed: PedhinamuFormData) => {
+    setSavedRecords((prev) => {
+      const next = [completed, ...prev.filter((r) => r.id !== completed.id)].slice(0, 15);
+      try {
+        localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleViewSavedRecord = (record: PedhinamuFormData) => {
+    setActiveForm(record);
+    setScreen('pedhinamu');
+  };
+
+  const handleDeleteSavedRecord = (id: string) => {
+    setSavedRecords((prev) => {
+      const next = prev.filter((r) => r.id !== id);
+      try {
+        localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  return (
+    <>
+      {screen === 'login' || !guestUser ? (
+        <GuestLoginScreen
+          initialUser={guestUser}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      ) : screen === 'pedhinamu' ? (
+        <PedhinamuFormScreen
+          formData={activeForm}
+          onChange={handleFormChange}
+          onBackHome={() => setScreen('home')}
+          onSaveRecord={handleSaveRecord}
+        />
+      ) : (
+        <HomeScreen
+          user={guestUser}
+          savedRecords={savedRecords}
+          hasDraft={Boolean(draft && draft.app && (draft.app.name || draft.village))}
+          onEditProfile={() => setScreen('login')}
+          onOpenPedhinamu={handleOpenPedhinamu}
+          onViewSavedCertificate={handleViewSavedRecord}
+          onDeleteSavedRecord={handleDeleteSavedRecord}
+        />
+      )}
+      <OfflineIndicator />
+    </>
+  );
+}

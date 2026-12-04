@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-whatsapp: #128C7E;
+  --color-on-whatsapp: #FFFFFF;
+  --color-whatsapp-container: #E7F8EE;
+  --color-on-whatsapp-container: #075E54;
+
+  --color-success: #146C2E;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E6F4EA;
+  --color-on-success-container: #0D5020;
+
+  --color-warning: #92400E;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+
+  --color-light-primary: #A6331B;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #C84B31;
+  --color-light-on-primary-container: #FFFBFF;
+
+  --color-light-secondary: #0E658C;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #C7E7FF;
+  --color-light-on-secondary-container: #00344C;
+
+  --color-light-tertiary: #00647D;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #DDF4FF;
+  --color-light-on-tertiary-container: #003544;
+
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-light-background: #FDF9F3;
+  --color-light-on-background: #1C1C18;
+  --color-light-surface: #FDF9F3;
+  --color-light-surface-dim: #DDDAD4;
+  --color-light-surface-bright: #FDF9F3;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F7F3ED;
+  --color-light-surface-container: #F1EDE7;
+  --color-light-surface-container-high: #EBE8E2;
+  --color-light-surface-container-highest: #E6E2DC;
+  --color-light-on-surface: #1C1C18;
+  --color-light-surface-variant: #FDDBD4;
+  --color-light-on-surface-variant: #58413C;
+  --color-light-outline: #8C716B;
+  --color-light-outline-variant: #E0BFB9;
+  --color-light-inverse-surface: #31302D;
+  --color-light-inverse-on-surface: #F4F0EA;
+  --color-light-inverse-primary: #FFB4A4;
+
+  --font-display: "Noto Sans Gujarati", sans-serif;
+  --font-headline: "Noto Sans Gujarati", sans-serif;
+  --font-title: "Noto Sans Gujarati", sans-serif;
+  --font-body: "Noto Sans Gujarati", sans-serif;
+  --font-label: "Noto Sans Gujarati", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-container {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
