@@ -102,8 +102,12 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
     document.head.append(styleEl);
     document.body.classList.add('preg');
     window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
 
     setTimeout(() => {
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
       window.print();
     }, 60);
   };

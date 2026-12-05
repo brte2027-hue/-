@@ -53,7 +53,8 @@ export function savePedhinamuToRegister(data: PedhinamuFormData, code: string): 
   const names: string[] = [];
   (function walk(list: typeof data.heirs) {
     list.forEach((x) => {
-      names.push(`${nos.get(x) || 0}. ${x.name} (${x.rel}${x.dead ? ', મૈયત' : ''})`);
+      const idx = (nos.get(x) || 1) - 1;
+      names[idx] = `${nos.get(x) || 0}. ${x.name} (${x.rel}${x.dead ? ', મૈયત' : ''})`;
       if (x.dead) walk(kidsOf(x));
     });
   })(data.heirs);

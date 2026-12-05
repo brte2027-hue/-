@@ -12,10 +12,12 @@ import {
 import { createEmptyHeir, toGujaratiDigits } from '../utils/gujarati';
 import {
   gn,
+  noKids,
   normalizeUseType,
   PedhinamuLayoutMode,
   renderPedhinamuToContainer,
   renderProofsToContainer,
+  serials,
   validatePedhinamu,
 } from '../utils/pedhinamuEngine';
 import { savePedhinamuToRegister } from '../utils/register';
@@ -153,19 +155,58 @@ export function PedhinamuFormScreen({
     });
   };
 
+  const updateHeirInTree = (list: HeirNode[], id: string, updated: HeirNode): HeirNode[] =>
+    list.map((h) => {
+      if (h.id === id) return updated;
+      if (h.kids.length) return { ...h, kids: updateHeirInTree(h.kids, id, updated) };
+      return h;
+    });
+
+  const removeHeirInTree = (list: HeirNode[], id: string): HeirNode[] =>
+    list
+      .filter((h) => h.id !== id)
+      .map((h) => (h.kids.length ? { ...h, kids: removeHeirInTree(h.kids, id) } : h));
+
+  const addKidInTree = (list: HeirNode[], parentId: string): HeirNode[] =>
+    list.map((h) => {
+      if (h.id === parentId) {
+        return { ...h, kids: [...h.kids, createEmptyHeir(h.fam === 'nochild')] };
+      }
+      if (h.kids.length) return { ...h, kids: addKidInTree(h.kids, parentId) };
+      return h;
+    });
+
   const updateHeir = (id: string, updated: HeirNode) => {
     markDirty({
       ...formData,
-      heirs: formData.heirs.map((h) => (h.id === id ? updated : h)),
+      heirs: updateHeirInTree(formData.heirs, id, updated),
     });
   };
 
   const removeHeir = (id: string) => {
     markDirty({
       ...formData,
-      heirs: formData.heirs.filter((h) => h.id !== id),
+      heirs: removeHeirInTree(formData.heirs, id),
     });
   };
+
+  const addKidToParent = (parentId: string) => {
+    markDirty({
+      ...formData,
+      heirs: addKidInTree(formData.heirs, parentId),
+    });
+  };
+
+  const subHeirBlocks = useMemo(() => {
+    const map = serials(formData.heirs);
+    const list: { parent: HeirNode; serialNo: number }[] = [];
+    map.forEach((n, h) => {
+      if (h.dead && !noKids(h)) {
+        list.push({ parent: h, serialNo: n });
+      }
+    });
+    return list;
+  }, [formData.heirs]);
 
   const runRenderPedhinamu = (modeOverride?: PedhinamuLayoutMode) => {
     const errs = validatePedhinamu(formData);
@@ -218,7 +259,12 @@ export function PedhinamuFormScreen({
       docsRef.current.classList.add('hidden');
     }
     window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
     setTimeout(() => {
+      if (outRef.current) outRef.current.scrollLeft = 0;
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
       window.print();
     }, 50);
   };
@@ -245,8 +291,12 @@ export function PedhinamuFormScreen({
     setShowProofsPreview(true);
     document.body.classList.add('pdocs');
     window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
     setTimeout(() => {
       if (docsRef.current) docsRef.current.scrollLeft = 0;
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
       window.print();
     }, 80);
   };
@@ -556,7 +606,7 @@ export function PedhinamuFormScreen({
                   વારસદારો (ફેમિલી ટ્રી)
                 </h2>
                 <p className="text-[12px] leading-[18px] text-light-on-surface-variant">
-                  મરણ પામેલ વારસદાર પસંદ કરશો એટલે તેની નીચે તેના વારસદાર ઉમેરી શકાશે.
+                  પહેલાં મુખ્ય વ્યક્તિના બધા વારસદાર ઉમેરો. કોઈ મરણ પામેલ હોય તો તેમના વારસદાર નીચે અલગ ખાનામાં ઉમેરવા.
                 </p>
               </div>
 
@@ -582,6 +632,51 @@ export function PedhinamuFormScreen({
                 </span>
                 <span>+ વારસદાર ઉમેરો</span>
               </button>
+
+              {subHeirBlocks.length > 0 && (
+                <div id="subheirs" className="mt-2 pt-3 border-t border-light-outline-variant flex flex-col gap-3">
+                  {subHeirBlocks.map(({ parent, serialNo }) => (
+                    <div
+                      key={parent.id}
+                      className="rounded-[16px] bg-light-surface-container border border-light-outline-variant/80 p-3.5 flex flex-col gap-2.5"
+                    >
+                      <b className="text-[14px] font-bold text-light-on-surface">
+                        ({gn(serialNo)}) {parent.name || ''} ના વારસદાર
+                      </b>
+
+                      <div className="flex flex-col gap-2.5">
+                        {parent.kids.map((kid, kidIdx) => (
+                          <HeirEditor
+                            key={kid.id}
+                            heir={kid}
+                            index={kidIdx}
+                            wifeOnly={parent.fam === 'nochild'}
+                            onChange={(updatedKid) => updateHeir(kid.id, updatedKid)}
+                            onRemove={() => removeHeir(kid.id)}
+                          />
+                        ))}
+                      </div>
+
+                      {!(parent.fam === 'nochild' && parent.kids.length > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => addKidToParent(parent.id)}
+                          className="self-start inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-surface-variant text-light-primary text-[12px] font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                            subdirectory_arrow_right
+                          </span>
+                          <span>
+                            {parent.fam === 'nochild'
+                              ? '+ પત્ની / પુત્રવધૂ ઉમેરો'
+                              : '+ આ વ્યક્તિના વારસદાર'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 

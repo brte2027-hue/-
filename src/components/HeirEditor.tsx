@@ -1,5 +1,5 @@
 import { DeceasedFamStatus, HeirNode } from '../types';
-import { createEmptyHeir, toGujaratiDigits } from '../utils/gujarati';
+import { toGujaratiDigits } from '../utils/gujarati';
 import { noKids, STATUS_LABELS } from '../utils/pedhinamuEngine';
 import { DeathFields } from './DeathFields';
 import { DocProofSlots } from './DocProofSlots';
@@ -21,24 +21,6 @@ export function HeirEditor({
 }: HeirEditorProps) {
   const update = (patch: Partial<HeirNode>) => {
     onChange({ ...heir, ...patch });
-  };
-
-  const addKid = () => {
-    update({
-      kids: [...heir.kids, createEmptyHeir(heir.fam === 'nochild')],
-    });
-  };
-
-  const updateKid = (kidId: string, updatedKid: HeirNode) => {
-    update({
-      kids: heir.kids.map((k) => (k.id === kidId ? updatedKid : k)),
-    });
-  };
-
-  const removeKid = (kidId: string) => {
-    update({
-      kids: heir.kids.filter((k) => k.id !== kidId),
-    });
   };
 
   return (
@@ -172,35 +154,9 @@ export function HeirEditor({
           </label>
 
           {!noKids(heir) && (
-            <div className="pl-2.5 border-l-2 border-light-outline-variant flex flex-col gap-2.5">
-              {heir.kids.map((kid, kidIdx) => (
-                <HeirEditor
-                  key={kid.id}
-                  heir={kid}
-                  index={kidIdx}
-                  wifeOnly={heir.fam === 'nochild'}
-                  onChange={(updatedKid) => updateKid(kid.id, updatedKid)}
-                  onRemove={() => removeKid(kid.id)}
-                />
-              ))}
-
-              {!(heir.fam === 'nochild' && heir.kids.length > 0) && (
-                <button
-                  type="button"
-                  onClick={addKid}
-                  className="self-start inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-surface-variant text-light-primary text-[12px] font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                    subdirectory_arrow_right
-                  </span>
-                  <span>
-                    {heir.fam === 'nochild'
-                      ? '+ પત્ની / પુત્રવધૂ ઉમેરો'
-                      : '+ આ વ્યક્તિના વારસદાર'}
-                  </span>
-                </button>
-              )}
-            </div>
+            <p className="text-[12px] leading-[18px] text-light-primary font-medium">
+              આ વ્યક્તિના વારસદાર, મુખ્ય વારસદારોની યાદી પછી નીચે ઉમેરો.
+            </p>
           )}
         </div>
       ) : (

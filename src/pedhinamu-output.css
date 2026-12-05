@@ -425,6 +425,9 @@
     size: letter landscape;
     margin: 0;
   }
+  html > *:not(head):not(body) {
+    display: none !important;
+  }
   html,
   body,
   #root {
@@ -443,6 +446,7 @@
   #out,
   #docs,
   #regout {
+    position: static !important;
     overflow: visible !important;
     width: auto !important;
     max-width: none !important;

@@ -92,12 +92,14 @@ export function yearsSince(d: string): number {
 
 export function serials(heirs: HeirNode[]): Map<HeirNode, number> {
   const m = new Map<HeirNode, number>();
-  (function walk(l: HeirNode[]) {
-    l.forEach((h) => {
+  const q: HeirNode[][] = [heirs];
+  while (q.length) {
+    const list = q.shift()!;
+    list.forEach((h) => {
       m.set(h, m.size + 1);
-      if (h.dead) walk(kidsOf(h));
+      if (h.dead) q.push(kidsOf(h));
     });
-  })(heirs);
+  }
   return m;
 }
 
@@ -127,7 +129,10 @@ export function guardianNotes(heirs: HeirNode[]): [string, string[]][] {
       if (h.dead) walk(kidsOf(h), levels);
     });
   })(heirs, []);
-  return [...groups.entries()];
+  const num = (v: string) => +v.replace(/[૦-૯]/g, (d) => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d)));
+  return [...groups.entries()]
+    .map(([g, m]): [string, string[]] => [g, [...m].sort((a, b) => num(a) - num(b))])
+    .sort((a, b) => num(a[1][0]) - num(b[1][0]));
 }
 
 export const living = (l: HeirNode[]): number =>
@@ -304,9 +309,7 @@ interface LayoutNode {
   root: boolean;
   w: number;
   h: number;
-  down: boolean;
   x?: number;
-  col?: { items: { n: LayoutNode; d: number }[]; w: number };
 }
 
 export type PedhinamuLayoutMode = 'auto' | 'portrait' | 'landscape';
@@ -471,7 +474,7 @@ ${guardianNotes(heirs)
 
   outEl.dataset.code = code;
 
-  // Coordinate-packed family tree renderer (from index_9)
+  // Coordinate-packed family tree renderer with staggered non-crossing tiers (from index_10)
   const layoutTree = (rootHTML: string, rowLimit = 8) => {
     const box = outEl.querySelector('#treebox') as HTMLElement | null;
     if (!box) return;
@@ -495,7 +498,6 @@ ${guardianNotes(heirs)
         root,
         w: Math.ceil(b.width) + 1,
         h: Math.ceil(b.height),
-        down: false,
       };
     };
 
@@ -511,19 +513,28 @@ ${guardianNotes(heirs)
     const single = Boolean(pageEl && pageEl.classList.contains('single'));
     const GAP = single ? 4 : 8;
     const V = single ? 8 : 12;
-    const INDENT = 10;
 
-    const column = (n: LayoutNode) => {
-      const items: { n: LayoutNode; d: number }[] = [];
-      (function walk(l: LayoutNode[], d: number) {
-        l.forEach((k) => {
-          items.push({ n: k, d });
-          walk(k.kids, d + 1);
-        });
-      })(n.kids, 0);
+    const painter = () => {
+      const out: string[] = [];
+      let right = 0;
+      let height = 0;
+      const line = (x: number, y: number, w: number, h: number) =>
+        out.push(
+          `<i style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${
+            w ? 'border-top' : 'border-left'
+          }:1px solid #000"></i>`
+        );
+      const put = (n: LayoutNode, x: number, y: number) => {
+        out.push(
+          `<div class="${n.root ? 'root' : ''}" style="position:absolute;left:${x}px;top:${y}px;text-align:left"><div class="card" style="box-sizing:border-box;width:${n.w}px;text-align:center">${n.html}</div></div>`
+        );
+        right = Math.max(right, x + n.w);
+        height = Math.max(height, y + n.h);
+      };
       return {
-        items,
-        w: items.length ? Math.max(...items.map((x) => INDENT * (x.d + 1) + x.n.w)) : n.w,
+        line,
+        put,
+        result: () => ({ html: out.join(''), w: right + 1, h: height + 1 }),
       };
     };
 
@@ -531,7 +542,7 @@ ${guardianNotes(heirs)
       const rowH: number[] = [];
       (function walk(n: LayoutNode, d: number) {
         rowH[d] = Math.max(rowH[d] || 0, n.h);
-        if (!n.down) n.kids.forEach((k) => walk(k, d + 1));
+        n.kids.forEach((k) => walk(k, d + 1));
       })(root, 0);
       const top: number[] = [0];
       rowH.forEach((h, d) => {
@@ -544,16 +555,6 @@ ${guardianNotes(heirs)
         L[d] = -n.w / 2;
         R[d] = n.w / 2;
         n.x = 0;
-        if (n.down) {
-          const c = column(n);
-          const half = Math.max(n.w, c.w) / 2;
-          n.col = c;
-          for (let i = d; i < d + 12; i++) {
-            L[i] = -half;
-            R[i] = half;
-          }
-          return { L, R };
-        }
         if (!n.kids.length) return { L, R };
         const all: { L: number[]; R: number[] } = { L: [], R: [] };
         const at: number[] = [];
@@ -593,93 +594,247 @@ ${guardianNotes(heirs)
 
       const p = pack(root, 0);
       const validL = p.L.filter((v) => v !== undefined);
-      const validR = p.R.filter((v) => v !== undefined);
       const min = validL.length ? Math.min(...validL) : -root.w / 2;
-      const max = validR.length ? Math.max(...validR) : root.w / 2;
-      const out: string[] = [];
-      let height = 0;
-      const line = (x: number, y: number, w: number, h: number) =>
-        out.push(
-          `<i style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${
-            w ? 'border-top' : 'border-left'
-          }:1px solid #000"></i>`
-        );
-      const put = (n: LayoutNode, x: number, y: number) => {
-        out.push(
-          `<div class="${n.root ? 'root' : ''}" style="position:absolute;left:${x}px;top:${y}px;text-align:left"><div class="card" style="box-sizing:border-box;width:${n.w}px;text-align:center">${n.html}</div></div>`
-        );
-        height = Math.max(height, y + n.h);
-      };
+      const g = painter();
 
       (function place(n: LayoutNode, cx: number, d: number) {
-        const y = top[d];
-        put(n, cx - n.w / 2, y);
+        g.put(n, cx - n.w / 2, top[d]);
         if (!n.kids.length) return;
-        const from = y + n.h;
+        const from = top[d] + n.h;
         const bar = top[d] + rowH[d] + V;
         const next = top[d + 1];
-        line(cx, from, 0, bar - from);
-        if (n.down && n.col) {
-          const left = cx - n.col.w / 2;
-          const ends: number[] = [];
-          let cy = bar + V / 2;
-          line(Math.min(cx, left), bar, Math.abs(cx - left), 0);
-          n.col.items.forEach((x) => {
-            const spine = left + INDENT * x.d;
-            const middle = cy + x.n.h / 2;
-            put(x.n, spine + INDENT, cy);
-            line(spine, middle, INDENT, 0);
-            ends[x.d] = middle;
-            const parentFrom = x.d ? ends[x.d - 1] : bar;
-            line(spine, parentFrom, 0, middle - parentFrom);
-            cy += x.n.h + V / 2;
-          });
-          return;
-        }
         const xs = n.kids.map((k) => cx + (k.x || 0));
         const a = Math.min(cx, ...xs);
         const b = Math.max(cx, ...xs);
-        line(a, bar, b - a, 0);
+        g.line(cx, from, 0, bar - from);
+        g.line(a, bar, b - a, 0);
         n.kids.forEach((k, i) => {
-          line(xs[i], bar, 0, next - bar);
+          g.line(xs[i], bar, 0, next - bar);
           place(k, xs[i], d + 1);
         });
       })(root, -min, 0);
 
-      return { html: out.join(''), w: max - min + 1, h: height + 1 };
+      return g.result();
+    }
+
+    // Each family is one horizontal row; rows that cannot sit side by side go on a lower line,
+    // arranged so that no connecting line runs through another box or family.
+    function stagger(root: LayoutNode): { html: string; w: number; h: number } | null {
+      const rowW = (l: LayoutNode[]) => l.reduce((t, k) => t + k.w + GAP, -GAP);
+      const first = root.kids.filter((k) => k.kids.length);
+      const base = Math.max(rowW(root.kids), root.w);
+      const orders: LayoutNode[][] = [
+        first,
+        [...first].reverse(),
+        [...first].sort((a, b) => rowW(a.kids) - rowW(b.kids)),
+        [...first].sort((a, b) => rowW(b.kids) - rowW(a.kids)),
+      ];
+      if (first.length <= 4) {
+        (function perm(done: LayoutNode[], rest: LayoutNode[]) {
+          if (!rest.length) orders.push(done);
+          else
+            rest.forEach((x, i) =>
+              perm(
+                [...done, x],
+                rest.filter((_, j) => j !== i)
+              )
+            );
+        })([], first);
+      }
+
+      const inside = (x: number, list: [number, number][]) =>
+        list.some(([a, b]) => x > a - 4 && x < b + 4);
+      const hit = (a: number, b: number, list: [number, number][]) =>
+        list.some(([c, d]) => a < d + GAP && b > c - GAP);
+
+      interface PosNode {
+        n: LayoutNode;
+        cx: number;
+        t: number;
+      }
+      interface PlacedFamily {
+        parent: PosNode;
+        kids: PosNode[];
+        t: number;
+      }
+      interface TierState {
+        cards: [number, number][];
+        bars: [number, number][];
+        drops: number[];
+      }
+      interface AttemptResult {
+        placed: PlacedFamily[];
+        rootPos: PosNode;
+        depth: number;
+        score: number;
+      }
+
+      function attempt(order: LayoutNode[], C: number): AttemptResult {
+        const tiers: TierState[] = [];
+        const tier = (t: number): TierState =>
+          tiers[t] || (tiers[t] = { cards: [], bars: [], drops: [] });
+        const placed: PlacedFamily[] = [];
+        const rootPos: PosNode = { n: root, cx: C / 2, t: 0 };
+        let x = (C - rowW(root.kids)) / 2;
+        const top: PosNode[] = root.kids.map((k) => {
+          const p: PosNode = { n: k, cx: x + k.w / 2, t: 1 };
+          tier(1).cards.push([x, x + k.w]);
+          x += k.w + GAP;
+          return p;
+        });
+        placed.push({ parent: rootPos, kids: top, t: 1 });
+        const queue: PosNode[] = order
+          .map((n) => top.find((p) => p.n === n))
+          .filter((p): p is PosNode => Boolean(p));
+        let bad = 0;
+        let far = 0;
+        while (queue.length) {
+          const p = queue.shift()!;
+          const W2 = rowW(p.n.kids);
+          const px = p.cx;
+          let bestPlacement: {
+            start: number;
+            off: number;
+            t: number;
+            a: number;
+            b: number;
+            bad: number;
+          } | null = null;
+          for (let t = p.t + 1; !bestPlacement && t < p.t + 14; t++) {
+            let blocked = false;
+            for (let k = p.t + 1; k < t; k++) {
+              if (inside(px, tier(k).cards) || inside(px, tier(k).bars)) blocked = true;
+            }
+            const forced = t === p.t + 13;
+            if (blocked && !forced) continue;
+            const ideal = Math.max(0, Math.min(C - W2, px - W2 / 2));
+            const starts = [ideal];
+            for (let v = -W2; v <= C; v += 6) starts.push(v);
+            starts.push(C - W2);
+            for (const start of starts) {
+              const firstCenter = start + p.n.kids[0].w / 2;
+              const lastCenter = start + W2 - p.n.kids[p.n.kids.length - 1].w / 2;
+              const a = Math.min(px, firstCenter);
+              const b = Math.max(px, lastCenter);
+              const free =
+                !hit(start, start + W2, tier(t).cards) &&
+                !hit(a, b, tier(t).bars) &&
+                !tier(t).drops.some(
+                  (d) => (d > a - 4 && d < b + 4) || (d > start - 4 && d < start + W2 + 4)
+                );
+              if (free || forced) {
+                const covers = queue.filter(
+                  (q) => (q.cx > start - 6 && q.cx < start + W2 + 6) || (q.cx > a - 4 && q.cx < b + 4)
+                ).length;
+                const off =
+                  Math.abs(start + W2 / 2 - px) +
+                  covers * 1e5 +
+                  (Math.max(0, -start) + Math.max(0, start + W2 - C)) * 3;
+                if (!bestPlacement || off < bestPlacement.off) {
+                  bestPlacement = { start, off, t, a, b, bad: free && !blocked ? 0 : 1 };
+                }
+              }
+            }
+          }
+          if (!bestPlacement) {
+            bestPlacement = { start: 0, off: C, t: p.t + 14, a: 0, b: px, bad: 1 };
+          }
+          const t = bestPlacement.t;
+          bad += bestPlacement.bad;
+          far += bestPlacement.off;
+          for (let k = p.t + 1; k < t; k++) tier(k).drops.push(px);
+          tier(t).bars.push([bestPlacement.a, bestPlacement.b]);
+          let cx = bestPlacement.start;
+          const kids: PosNode[] = p.n.kids.map((n) => {
+            const q: PosNode = { n, cx: cx + n.w / 2, t };
+            tier(t).cards.push([cx, cx + n.w]);
+            cx += n.w + GAP;
+            if (n.kids.length) queue.push(q);
+            return q;
+          });
+          placed.push({ parent: p, kids, t });
+        }
+        const depth = Math.max(...placed.map((f) => f.t));
+        const edges = placed.flatMap((f) =>
+          f.kids.flatMap((k) => [k.cx - k.n.w / 2, k.cx + k.n.w / 2])
+        );
+        const span = edges.length ? Math.max(...edges) - Math.min(...edges) : W;
+        return {
+          placed,
+          rootPos,
+          depth,
+          score: bad * 1e9 + Math.max(1, span / W) * 5e5 + depth * 1e5 + (far % 1e5),
+        };
+      }
+
+      const widest = (function find(n: LayoutNode): number {
+        return Math.max(n.kids.length ? rowW(n.kids) : 0, ...n.kids.map(find));
+      })(root);
+      let best: AttemptResult | null = null;
+      [1, 1.15, 1.3, 1.5, 1.75, 2.1].forEach((m) => {
+        const C = Math.max(base * m, widest);
+        orders.forEach((o) => {
+          const a = attempt(o, C);
+          if (!best || a.score < best.score) best = a;
+        });
+      });
+      if (!best || (best as AttemptResult).score >= 1e9) return null;
+      const chosen = best as AttemptResult;
+      const rowH: number[] = [root.h];
+      chosen.placed.forEach((f) =>
+        f.kids.forEach((k) => {
+          rowH[k.t] = Math.max(rowH[k.t] || 0, k.n.h);
+        })
+      );
+      const y: number[] = [0];
+      for (let t = 0; t <= chosen.depth; t++) {
+        y[t + 1] = y[t] + (rowH[t] || 0) + 2 * V;
+      }
+      const shift = Math.min(
+        chosen.rootPos.cx - root.w / 2,
+        ...chosen.placed.flatMap((f) => f.kids.map((k) => k.cx - k.n.w / 2))
+      );
+      const g = painter();
+      g.put(root, chosen.rootPos.cx - root.w / 2 - shift, 0);
+      chosen.placed.forEach((f) => {
+        const px = f.parent.cx - shift;
+        const from = y[f.parent.t] + f.parent.n.h;
+        const bar = y[f.t] - V;
+        const xs = f.kids.map((k) => k.cx - shift);
+        const a = Math.min(px, ...xs);
+        const b = Math.max(px, ...xs);
+        g.line(px, from, 0, bar - from);
+        g.line(a, bar, b - a, 0);
+        f.kids.forEach((k, i) => {
+          g.line(xs[i], bar, 0, V);
+          g.put(k.n, xs[i] - k.n.w / 2, y[f.t]);
+        });
+      });
+      return g.result();
     }
 
     const trees = heirs.map(build);
     const renderedRows: { html: string; w: number; h: number; zoom: number }[] = [];
-    for (let at = 0, part = 0; at < Math.max(1, trees.length); at += rowLimit, part++) {
-      const root = make(
-        part ? rootHTML.split('<br>')[0] + ' (ચાલુ)' : rootHTML,
-        trees.slice(at, at + rowLimit),
-        true
-      );
+    const label = rootHTML.split('<br>')[0] + ' (ચાલુ)';
+    const arrange = (kids: LayoutNode[], part: number) => {
+      const root = make(part ? label : rootHTML, kids, true);
       let d = draw(root);
-      while (d.w > W / 0.65) {
-        let best: LayoutNode | null = null;
-        const size = (n: LayoutNode): number =>
-          n.down
-            ? column(n).w
-            : Math.max(
-                n.w,
-                n.kids.reduce((t, k) => t + size(k) + GAP, 0)
-              );
-        (function find(n: LayoutNode) {
-          n.kids.forEach((k) => {
-            if (k.kids.length && !k.down) {
-              if (!best || size(k) > size(best)) best = k;
-              find(k);
-            }
-          });
-        })(root);
-        if (!best) break;
-        (best as LayoutNode).down = true;
-        d = draw(root);
+      if (d.w > W / 0.78 && kids.some((k) => k.kids.length)) {
+        const low = stagger(root);
+        if (low && low.w < d.w) d = low;
+      }
+      return d;
+    };
+    let part = 0;
+    for (let at = 0; at < Math.max(1, trees.length); ) {
+      let take = trees.slice(at, at + rowLimit).length;
+      let d = arrange(trees.slice(at, at + take), part);
+      while (take > 1 && d.w > W / 0.62) {
+        d = arrange(trees.slice(at, at + --take), part);
       }
       renderedRows.push({ ...d, zoom: Math.min(1, W / (d.w + 2)) });
+      at += take || 1;
+      part++;
     }
 
     box.innerHTML = renderedRows
@@ -745,7 +900,7 @@ ${guardianNotes(heirs)
     (p.firstElementChild as HTMLElement).getBoundingClientRect().height > room(p);
   const setFont = (p: HTMLElement, f: number) => {
     p.style.fontSize = f + 'px';
-    p.style.lineHeight = String(Math.min(1.7, 1.36 + Math.max(0, f - 13) * 0.08));
+    p.style.lineHeight = String(Math.min(1.7, 1.42 + Math.max(0, f - 13) * 0.06));
   };
 
   const rootCardEl = one.querySelector('.tree .root>.card');
@@ -781,6 +936,14 @@ ${guardianNotes(heirs)
       y -= 0.02;
       innerEl.style.zoom = String(y);
     }
+    if (!tall(p) && !innerEl.style.zoom) {
+      let lh = parseFloat(p.style.lineHeight);
+      while (!tall(p) && lh < 2.3) {
+        lh += 0.02;
+        p.style.lineHeight = String(lh);
+      }
+      if (tall(p)) p.style.lineHeight = String(lh - 0.02);
+    }
     return !tall(p);
   };
 
@@ -807,14 +970,14 @@ ${guardianNotes(heirs)
     if (!fits) paginateFrom(one, 12);
   } else if (mode === 'portrait') {
     one.classList.remove('landscape');
-    const minF = nos.size <= 14 ? 8.5 : 11;
+    const minF = nos.size <= 14 ? 8.5 : 10;
     const minZoom = nos.size <= 14 ? 0.5 : 1;
     const fits = fitSingleOnPage(one, 8, minF, minZoom);
     if (!fits) paginateFrom(one, 8);
   } else {
     if (maxRowLen <= 8) {
       one.classList.remove('landscape');
-      const minF = nos.size <= 14 ? 8.5 : 11;
+      const minF = nos.size <= 14 ? 8.5 : 10;
       const minZoom = nos.size <= 14 ? 0.5 : 1;
       const fitsPortrait = fitSingleOnPage(one, 8, minF, minZoom);
       if (!fitsPortrait) {
@@ -927,12 +1090,10 @@ function buildArjiPageElement(data: PedhinamuFormData): HTMLElement {
   const rows: string[] = [];
   (function walk(l: HeirNode[], up: number) {
     l.forEach((x) => {
-      const n = nos.get(x) || 0;
-      rows.push(
-        `<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${
-          x.dead ? 'મૈયત' : x.age ? esc(x.age) : '—'
-        }</td><td>${esc(x.rel)}${up ? ' (ક્રમ ' + gn(up) + ' ના)' : ''}</td></tr>`
-      );
+      const n = nos.get(x) || 1;
+      rows[n - 1] = `<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${
+        x.dead ? 'મૈયત' : x.age ? esc(x.age) : '—'
+      }</td><td>${esc(x.rel)}${up ? ' (ક્રમ ' + gn(up) + ' ના)' : ''}</td></tr>`;
       if (x.dead) walk(kidsOf(x), n);
     });
   })(heirs, 0);
