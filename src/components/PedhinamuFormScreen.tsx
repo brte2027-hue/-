@@ -7,14 +7,18 @@ import {
   PanchData,
   PedhinamuFormData,
   PedhinamuType,
+  PedhinamuUseType,
 } from '../types';
 import { createEmptyHeir, toGujaratiDigits } from '../utils/gujarati';
 import {
   gn,
+  normalizeUseType,
+  PedhinamuLayoutMode,
   renderPedhinamuToContainer,
   renderProofsToContainer,
   validatePedhinamu,
 } from '../utils/pedhinamuEngine';
+import { savePedhinamuToRegister } from '../utils/register';
 import { DeathFields } from './DeathFields';
 import { DocProofSlots } from './DocProofSlots';
 import { FamilyTreeDiagram } from './FamilyTreeDiagram';
@@ -48,10 +52,14 @@ export function PedhinamuFormScreen({
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [renderedCode, setRenderedCode] = useState<string>('');
+  const [layoutMode, setLayoutMode] = useState<PedhinamuLayoutMode>('auto');
+  const [renderMeta, setRenderMeta] = useState<{ pageCount: number; page1Landscape: boolean } | null>(null);
   const [showProofsPreview, setShowProofsPreview] = useState<boolean>(false);
 
   const outRef = useRef<HTMLDivElement>(null);
   const docsRef = useRef<HTMLDivElement>(null);
+  const renderedDataRef = useRef<PedhinamuFormData | null>(null);
+  const renderedEdgeRef = useRef<string>('');
 
   const isHayati = formData.type === 'hayati';
 
@@ -67,9 +75,25 @@ export function PedhinamuFormScreen({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeStep]);
 
+  useEffect(() => {
+    const onAfterPrint = () => {
+      document.body.classList.remove('pdocs', 'preg');
+      document.getElementById('regpage')?.remove();
+    };
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', onAfterPrint);
+      document.body.classList.remove('pdocs', 'preg');
+      document.getElementById('regpage')?.remove();
+    };
+  }, []);
+
   const markDirty = (updated: PedhinamuFormData) => {
     setRenderedCode('');
+    setRenderMeta(null);
     setShowProofsPreview(false);
+    renderedDataRef.current = null;
+    renderedEdgeRef.current = '';
     if (outRef.current) outRef.current.innerHTML = '';
     if (docsRef.current) docsRef.current.innerHTML = '';
     onChange(updated);
@@ -92,12 +116,16 @@ export function PedhinamuFormScreen({
         ...formData,
         taluka: v,
         app: { ...formData.app, taluka: trimmed },
+        p1: { ...formData.p1, taluka: trimmed },
+        p2: { ...formData.p2, taluka: trimmed },
       });
     } else {
       markDirty({
         ...formData,
         dist: v,
         app: { ...formData.app, dist: trimmed },
+        p1: { ...formData.p1, dist: trimmed },
+        p2: { ...formData.p2, dist: trimmed },
       });
     }
   };
@@ -139,22 +167,35 @@ export function PedhinamuFormScreen({
     });
   };
 
-  const handleMakePedhinamu = () => {
+  const runRenderPedhinamu = (modeOverride?: PedhinamuLayoutMode) => {
     const errs = validatePedhinamu(formData);
     setErrors(errs);
     setShowProofsPreview(false);
-    document.body.classList.remove('pdocs');
+    document.body.classList.remove('pdocs', 'preg');
+    document.getElementById('regpage')?.remove();
 
-    if (outRef.current) outRef.current.innerHTML = '';
+    if (outRef.current) {
+      outRef.current.innerHTML = '';
+      outRef.current.classList.remove('hidden');
+      outRef.current.scrollLeft = 0;
+    }
     setRenderedCode('');
+    setRenderMeta(null);
+    renderedDataRef.current = null;
+    renderedEdgeRef.current = '';
 
     if (errs.length === 0 && outRef.current) {
       const completed: PedhinamuFormData = {
         ...formData,
         createdAt: new Date().toISOString(),
       };
-      const code = renderPedhinamuToContainer(outRef.current, completed);
-      setRenderedCode(code);
+      const result = renderPedhinamuToContainer(outRef.current, completed, {
+        layoutMode: modeOverride ?? layoutMode,
+      });
+      renderedDataRef.current = completed;
+      renderedEdgeRef.current = result.edge;
+      setRenderedCode(result.code);
+      setRenderMeta({ pageCount: result.pageCount, page1Landscape: result.page1Landscape });
       onSaveRecord(completed);
       setTimeout(() => {
         outRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -162,23 +203,50 @@ export function PedhinamuFormScreen({
     }
   };
 
+  const handleMakePedhinamu = () => runRenderPedhinamu();
+
   const handlePrintPedhinamu = () => {
-    document.body.classList.remove('pdocs');
-    window.print();
+    setShowProofsPreview(false);
+    document.body.classList.remove('pdocs', 'preg');
+    document.getElementById('regpage')?.remove();
+    savePedhinamuToRegister(renderedDataRef.current || formData, renderedCode);
+    if (outRef.current) {
+      outRef.current.classList.remove('hidden');
+      outRef.current.scrollLeft = 0;
+    }
+    if (docsRef.current) {
+      docsRef.current.classList.add('hidden');
+    }
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      window.print();
+    }, 50);
   };
 
   const handleMakeProofs = () => {
     if (!docsRef.current) return;
-    const ok = renderProofsToContainer(docsRef.current, formData, renderedCode);
-    if (!ok) {
-      setErrors(['પુરાવાનો એક પણ ફોટો અપલોડ કરેલ નથી']);
+    document.body.classList.remove('preg');
+    document.getElementById('regpage')?.remove();
+    docsRef.current.classList.remove('hidden');
+    docsRef.current.scrollLeft = 0;
+    const res = renderProofsToContainer(
+      docsRef.current,
+      formData,
+      renderedCode,
+      renderedEdgeRef.current
+    );
+    if (!res.ok) {
+      docsRef.current.classList.add('hidden');
+      setErrors([res.error || 'પહેલાં "પેઢીનામું તૈયાર કરો" દબાવો (અરજી આ PDF ના પહેલા પાને આવશે)']);
       setShowProofsPreview(false);
       return;
     }
     setErrors([]);
     setShowProofsPreview(true);
     document.body.classList.add('pdocs');
+    window.scrollTo(0, 0);
     setTimeout(() => {
+      if (docsRef.current) docsRef.current.scrollLeft = 0;
       window.print();
     }, 80);
   };
@@ -189,7 +257,12 @@ export function PedhinamuFormScreen({
   };
 
   return (
-    <div className="min-h-screen flex flex-col max-w-md lg:max-w-6xl mx-auto">
+    <>
+      <div
+        className={`no-print flex flex-col max-w-md lg:max-w-6xl mx-auto ${
+          activeStep === 6 ? 'pb-4 lg:pb-6' : 'min-h-screen'
+        }`}
+      >
       {/* Sticky Header */}
       <header className="no-print sticky top-0 z-20 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 px-4 lg:px-8 py-3 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
@@ -242,7 +315,11 @@ export function PedhinamuFormScreen({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 px-4 lg:px-8 py-4 lg:py-6 pb-28 lg:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main
+        className={`flex-1 px-4 lg:px-8 py-4 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start ${
+          activeStep === 6 ? 'pb-4 lg:pb-6' : 'pb-28 lg:pb-12'
+        }`}
+      >
         <div className={`${activeStep === 6 ? 'lg:col-span-12' : 'lg:col-span-7'} flex flex-col gap-4`}>
           {/* STEP 0: પ્રાથમિક વિગત */}
           {activeStep === 0 && (
@@ -400,7 +477,7 @@ export function PedhinamuFormScreen({
 
               <label className="flex flex-col gap-1">
                 <span className="text-[13px] font-semibold text-light-on-surface">
-                  મોબાઈલ નંબર
+                  મોબાઈલ નંબર (મરજીયાત)
                 </span>
                 <input
                   type="tel"
@@ -563,36 +640,60 @@ export function PedhinamuFormScreen({
                       </label>
                     </div>
 
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[13px] font-semibold text-light-on-surface">
+                        રહેવાસી (ગામ)
+                      </span>
+                      <input
+                        type="text"
+                        value={p.addr}
+                        onChange={(e) => updatePanch(key, { addr: e.target.value })}
+                        className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[16px] text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      />
+                    </label>
+
                     <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1">
                         <span className="text-[13px] font-semibold text-light-on-surface">
-                          રહેવાસી
+                          તાલુકો
                         </span>
                         <input
                           type="text"
-                          value={p.addr}
-                          onChange={(e) => updatePanch(key, { addr: e.target.value })}
+                          value={p.taluka || ''}
+                          onChange={(e) => updatePanch(key, { taluka: e.target.value })}
                           className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[16px] text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                         />
                       </label>
                       <label className="flex flex-col gap-1">
                         <span className="text-[13px] font-semibold text-light-on-surface">
-                          મોબાઈલ નંબર
+                          જીલ્લો
                         </span>
                         <input
-                          type="tel"
-                          inputMode="numeric"
-                          maxLength={10}
-                          value={p.mobile}
-                          onChange={(e) =>
-                            updatePanch(key, {
-                              mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
-                            })
-                          }
-                          className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-mono text-[16px] text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                          type="text"
+                          value={p.dist || ''}
+                          onChange={(e) => updatePanch(key, { dist: e.target.value })}
+                          className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[16px] text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                         />
                       </label>
                     </div>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[13px] font-semibold text-light-on-surface">
+                        મોબાઈલ નંબર (મરજીયાત)
+                      </span>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={p.mobile}
+                        onChange={(e) =>
+                          updatePanch(key, {
+                            mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                          })
+                        }
+                        className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-mono text-[16px] text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      />
+                    </label>
 
                     <IdFields
                       idtype={p.idtype}
@@ -771,21 +872,112 @@ export function PedhinamuFormScreen({
                 />
               </label>
 
-              <label className="flex flex-col gap-1">
-                <span className="text-[13px] font-semibold text-light-on-surface">
-                  પેઢીનામાનો ઉપયોગ (QR કોડ બનશે)
-                </span>
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={formData.oth.use}
-                  onChange={(e) => updateOth({ use: e.target.value })}
-                  className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
-                />
-              </label>
+              {(() => {
+                const useVal = normalizeUseType(formData.oth.use);
+                return (
+                  <div className="flex flex-col gap-3">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[13px] font-semibold text-light-on-surface">
+                        પેઢીનામાનો ઉપયોગ
+                      </span>
+                      <select
+                        value={useVal}
+                        onChange={(e) => updateOth({ use: e.target.value as PedhinamuUseType })}
+                        className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      >
+                        <option value="જમીન">જમીન માટે</option>
+                        <option value="મિલકત">મિલકત માટે</option>
+                        <option value="જાતિના દાખલા">જાતિના દાખલા માટે</option>
+                      </select>
+                    </label>
+
+                    {useVal !== 'જાતિના દાખલા' && (
+                      <div className="flex flex-col gap-3">
+                        <label className="flex flex-col gap-1">
+                          <span className="text-[13px] font-semibold text-light-on-surface">
+                            મોજે (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)
+                          </span>
+                          <input
+                            type="text"
+                            value={formData.oth.lvillage || ''}
+                            onChange={(e) => updateOth({ lvillage: e.target.value })}
+                            className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                          />
+                        </label>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <label className="flex flex-col gap-1">
+                            <span className="text-[13px] font-semibold text-light-on-surface">
+                              તાલુકો (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)
+                            </span>
+                            <input
+                              type="text"
+                              value={formData.oth.ltaluka || ''}
+                              onChange={(e) => updateOth({ ltaluka: e.target.value })}
+                              className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1">
+                            <span className="text-[13px] font-semibold text-light-on-surface">
+                              જીલ્લો (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)
+                            </span>
+                            <input
+                              type="text"
+                              value={formData.oth.ldist || ''}
+                              onChange={(e) => updateOth({ ldist: e.target.value })}
+                              className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                            />
+                          </label>
+                        </div>
+
+                        {useVal === 'જમીન' && (
+                          <div className="grid grid-cols-2 gap-3">
+                            <label className="flex flex-col gap-1">
+                              <span className="text-[13px] font-semibold text-light-on-surface">
+                                ખાતા નં.
+                              </span>
+                              <input
+                                type="text"
+                                value={formData.oth.khata || ''}
+                                onChange={(e) => updateOth({ khata: e.target.value })}
+                                className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                              />
+                            </label>
+                            <label className="flex flex-col gap-1">
+                              <span className="text-[13px] font-semibold text-light-on-surface">
+                                બ્લોક / સર્વે નં.
+                              </span>
+                              <input
+                                type="text"
+                                value={formData.oth.survey || ''}
+                                onChange={(e) => updateOth({ survey: e.target.value })}
+                                className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                              />
+                            </label>
+                          </div>
+                        )}
+
+                        {useVal === 'મિલકત' && (
+                          <label className="flex flex-col gap-1">
+                            <span className="text-[13px] font-semibold text-light-on-surface">
+                              મિલકતની વિગત
+                            </span>
+                            <input
+                              type="text"
+                              value={formData.oth.property || ''}
+                              onChange={(e) => updateOth({ property: e.target.value })}
+                              className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
+                            />
+                          </label>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <DocProofSlots
-                label="પ્રમાણપત્ર"
+                label="જમીન / મિલકત / દાખલાનો પુરાવો"
                 docs={formData.oth.docs}
                 onChange={(docs) => updateOth({ docs })}
               />
@@ -796,9 +988,47 @@ export function PedhinamuFormScreen({
           {activeStep === 6 && (
             <div className="flex flex-col gap-4">
               <section className="no-print rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
-                <h2 className="text-[18px] leading-[26px] font-bold text-light-on-surface">
-                  PDF બનાવો
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[18px] leading-[26px] font-bold text-light-on-surface">
+                    PDF બનાવો
+                  </h2>
+                  {renderMeta && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-success-container text-on-success-container text-[11px] font-semibold tabular-nums">
+                      કુલ {gn(renderMeta.pageCount)} પેજ · પેજ ૧{' '}
+                      {renderMeta.page1Landscape ? 'લેંડસ્કેપ' : 'પોર્ટ્રેટ'} · પેજ ૨ પોર્ટ્રેટ
+                    </span>
+                  )}
+                </div>
+
+                {/* Page 1 orientation mode selector */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[12px] font-semibold text-light-on-surface-variant">
+                    પેજ ૧ સાઈઝ:
+                  </span>
+                  {(
+                    [
+                      ['auto', 'ઓટો (૮ સુધી ૨ પેજ)'],
+                      ['portrait', 'પોર્ટ્રેટ (વધારાનું પેજ)'],
+                      ['landscape', 'પેજ ૧ લેંડસ્કેપ'],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => {
+                        setLayoutMode(val);
+                        if (renderedCode) runRenderPedhinamu(val);
+                      }}
+                      className={`px-3 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
+                        layoutMode === val
+                          ? 'bg-light-secondary text-light-on-secondary border-light-secondary'
+                          : 'bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant hover:bg-light-surface-container'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
@@ -833,7 +1063,7 @@ export function PedhinamuFormScreen({
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       photo_library
                     </span>
-                    <span>પુરાવાની PDF બનાવો</span>
+                    <span>અરજીની PDF બનાવો</span>
                   </button>
                 </div>
 
@@ -850,18 +1080,6 @@ export function PedhinamuFormScreen({
               </section>
             </div>
           )}
-
-          {/* Always mounted containers for exact Pedhinamu & Proofs DOM rendering */}
-          <div
-            id="out"
-            ref={outRef}
-            className={activeStep !== 6 || showProofsPreview ? 'hidden' : ''}
-          />
-          <div
-            id="docs"
-            ref={docsRef}
-            className={activeStep !== 6 || !showProofsPreview ? 'hidden' : ''}
-          />
 
           {/* Desktop inline navigation controls */}
           <div className="no-print hidden lg:flex items-center gap-3 pt-2">
@@ -949,6 +1167,19 @@ export function PedhinamuFormScreen({
           )}
         </div>
       </footer>
-    </div>
+      </div>
+
+      {/* Top-level full-width print & preview containers outside max-w-md grid */}
+      <div
+        id="out"
+        ref={outRef}
+        className={activeStep !== 6 || showProofsPreview ? 'hidden' : 'pb-24 lg:pb-10'}
+      />
+      <div
+        id="docs"
+        ref={docsRef}
+        className={activeStep !== 6 || !showProofsPreview ? 'hidden' : 'pb-24 lg:pb-10'}
+      />
+    </>
   );
 }

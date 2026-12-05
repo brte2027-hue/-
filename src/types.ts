@@ -6,6 +6,8 @@ export type DeathMode = 'date' | 'years';
 
 export type DeceasedFamStatus = '' | 'unmarried' | 'nochild';
 
+export type PedhinamuUseType = 'જમીન' | 'મિલકત' | 'જાતિના દાખલા';
+
 export interface GuestUser {
   name: string;
   mobile: string;
@@ -64,6 +66,8 @@ export interface PanchData extends PersonIdentity {
   age: string;
   job: string;
   addr: string;
+  taluka: string;
+  dist: string;
   mobile: string;
   confirm: boolean;
 }
@@ -80,7 +84,13 @@ export interface OtherDetails {
   adate: string;
   selfdate: string;
   sdate: string;
-  use: string;
+  use: PedhinamuUseType | string;
+  lvillage: string;
+  ltaluka: string;
+  ldist: string;
+  khata: string;
+  survey: string;
+  property: string;
   docs: (string | null)[];
 }
 
@@ -99,4 +109,36 @@ export interface PedhinamuFormData {
   oth: OtherDetails;
 }
 
-export type AppScreen = 'login' | 'home' | 'pedhinamu';
+export interface RegisterPerson {
+  name: string;
+  village: string;
+  taluka: string;
+  dist: string;
+  mobile: string;
+}
+
+export interface RegisterLandInfo {
+  village: string;
+  taluka: string;
+  dist: string;
+  khata: string | null;
+  survey: string | null;
+  property: string | null;
+}
+
+export interface RegisterEntry {
+  date: string;
+  type: string;
+  use: string;
+  app: RegisterPerson;
+  dead: string;
+  names: string[];
+  panch: [RegisterPerson, RegisterPerson];
+  basis: string;
+  code: string;
+  remark: string;
+  land: RegisterLandInfo | null;
+  key: string;
+}
+
+export type AppScreen = 'login' | 'home' | 'pedhinamu' | 'register';

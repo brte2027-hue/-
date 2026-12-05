@@ -8,6 +8,7 @@ import { GuestLoginScreen } from './components/GuestLoginScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PedhinamuFormScreen } from './components/PedhinamuFormScreen';
+import { RegisterScreen } from './components/RegisterScreen';
 import { AppScreen, GuestUser, PedhinamuFormData } from './types';
 import { createEmptyPedhinamu } from './utils/gujarati';
 
@@ -49,6 +50,22 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [screen]);
+
+  useEffect(() => {
+    const win = window as unknown as { appBack?: () => boolean };
+    win.appBack = () => {
+      if (screen === 'register' || screen === 'pedhinamu') {
+        document.body.classList.remove('preg', 'pdocs');
+        document.getElementById('regpage')?.remove();
+        setScreen('home');
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      delete win.appBack;
+    };
   }, [screen]);
 
   const handleLoginSuccess = (user: GuestUser) => {
@@ -130,6 +147,11 @@ export default function App() {
           onBackHome={() => setScreen('home')}
           onSaveRecord={handleSaveRecord}
         />
+      ) : screen === 'register' ? (
+        <RegisterScreen
+          user={guestUser}
+          onBackHome={() => setScreen('home')}
+        />
       ) : (
         <HomeScreen
           user={guestUser}
@@ -137,6 +159,7 @@ export default function App() {
           hasDraft={Boolean(draft && draft.app && (draft.app.name || draft.village))}
           onEditProfile={() => setScreen('login')}
           onOpenPedhinamu={handleOpenPedhinamu}
+          onOpenRegister={() => setScreen('register')}
           onViewSavedCertificate={handleViewSavedRecord}
           onDeleteSavedRecord={handleDeleteSavedRecord}
         />

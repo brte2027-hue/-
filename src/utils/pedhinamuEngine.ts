@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { HeirNode, IdType, PedhinamuFormData } from '../types';
+import { HeirNode, IdType, PedhinamuFormData, PedhinamuUseType } from '../types';
 
 export const ID_TYPES: Record<Exclude<IdType, ''>, [string, RegExp, string]> = {
   aadhaar: ['આધારકાર્ડ', /^\d{12}$/, '12 અંક'],
@@ -35,7 +35,11 @@ const F = (v: string | undefined, w = 20): string =>
 const idLine = (o: { idtype: IdType; idno: string }): string =>
   (o.idtype && ID_TYPES[o.idtype] ? ID_TYPES[o.idtype][0] : 'ઓળખકાર્ડ') +
   ' નંબર :- ' +
-  F(idNo(o));
+  F(idNo(o)) +
+  '<br>';
+
+export const normalizeUseType = (val: string | undefined): PedhinamuUseType =>
+  val === 'જમીન' || val === 'મિલકત' || val === 'જાતિના દાખલા' ? val : 'જમીન';
 
 export const noKids = (h: HeirNode): boolean => h.fam === 'unmarried';
 export const isSpouse = (h: HeirNode): boolean => /પત્ની|પતિ|પુત્રવધ[ુૂ]|વહુ/.test(h.rel || '');
@@ -147,9 +151,10 @@ export function validatePedhinamu(data: PedhinamuFormData): string[] {
     if (keys.some((k) => !String(o[k] || '').trim())) e.push(`${who}: બધી વિગત ભરો`);
     const t = o.idtype ? ID_TYPES[o.idtype] : undefined;
     if (!t) e.push(`${who}: ઓળખકાર્ડનો પ્રકાર પસંદ કરો`);
-    else if (!t[1].test(idNo(o)))
+    else if (idNo(o) && !t[1].test(idNo(o)))
       e.push(`${who}: ${t[0]} નંબર સાચો લખો ${t[2] ? `(${t[2]})` : ''}`);
-    if (!/^\d{10}$/.test(digits(o.mobile))) e.push(`${who}: મોબાઈલ નંબર 10 અંકનો જોઈએ`);
+    if (digits(o.mobile) && !/^\d{10}$/.test(digits(o.mobile)))
+      e.push(`${who}: મોબાઈલ નંબર 10 અંકનો જોઈએ`);
     if (!o.photo) e.push(`${who}: GPS વાળો ફોટો લો`);
   };
 
@@ -222,6 +227,9 @@ export function validatePedhinamu(data: PedhinamuFormData): string[] {
         if (h.fam === 'nochild' && !h.kids.some(isWife)) {
           e.push(`${w}: નિ:સંતાન માટે પત્ની / પુત્રવધૂ વારસદાર તરીકે ઉમેરવી ફરજિયાત`);
         }
+        if (h.fam === 'nochild' && h.kids.length > 1) {
+          e.push(`${w}: નિ:સંતાન માં ફક્ત એક જ વારસદાર રાખી શકાય, વધારાના "દૂર કરો"`);
+        }
         if (h.fam === 'nochild' && h.kids.some((k) => !isWife(k))) {
           e.push(`${w}: નિ:સંતાન માં ફક્ત પત્ની / પુત્રવધૂ જ રાખી શકાય, બીજા વારસદાર "દૂર કરો"`);
         }
@@ -283,12 +291,42 @@ function hashCode(t: string): string {
 }
 
 const HEAD =
-  'ગુજરાત સરકારના મહેસુલ વિભાગના તા.૧૪/૦૫/૨૦૧૪ના પરિ૫ત્ર ક્રમાંક હકપ/૧૦૨૦૧૪/૭૫૯/જ મુજબ';
+  'ગુજરાત સરકારના મહેસુલ વિભાગના તા.૧૪/૦૫/૨૦૧૪ના પરિ૫ત્ર ક્રમાંક હકપ/૧૦૨૦૧૪/૭૫૬/જ મુજબ';
 
-export function renderPedhinamuToContainer(outEl: HTMLElement, data: PedhinamuFormData): string {
+const room = (p: HTMLElement): number => {
+  const cs = getComputedStyle(p);
+  return p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 14;
+};
+
+interface LayoutNode {
+  html: string;
+  kids: LayoutNode[];
+  root: boolean;
+  w: number;
+  h: number;
+  down: boolean;
+  x?: number;
+  col?: { items: { n: LayoutNode; d: number }[]; w: number };
+}
+
+export type PedhinamuLayoutMode = 'auto' | 'portrait' | 'landscape';
+
+export interface RenderPedhinamuResult {
+  code: string;
+  edge: string;
+  pageCount: number;
+  page1Landscape: boolean;
+}
+
+export function renderPedhinamuToContainer(
+  outEl: HTMLElement,
+  data: PedhinamuFormData,
+  options?: { layoutMode?: PedhinamuLayoutMode }
+): RenderPedhinamuResult {
   const { app: a, dead, p1, p2, oth: o, heirs } = data;
   const isHayati = data.type === 'hayati';
   const nos = serials(heirs);
+  const useVal = normalizeUseType(o.use);
 
   const pic = (obj: { photo?: string; geo?: string }) =>
     `<div class="photo"><img src="${obj.photo || ''}">${obj.geo || ''}</div>`;
@@ -308,31 +346,18 @@ export function renderPedhinamuToContainer(outEl: HTMLElement, data: PedhinamuFo
     return lines.join('<br>');
   };
 
-  const branch = (l: HeirNode[], childless = false): string =>
-    l.length
-      ? '<ul>' +
-        l
-          .map(
-            (h) =>
-              `<li><div class="card">${card(h)}</div>${h.dead ? branch(kidsOf(h), h.fam === 'nochild') : ''}</li>`
-          )
-          .join('') +
-        (childless ? '<li><div class="card">નિ:સંતાન અવસાન<br>પામેલા છે</div></li>' : '') +
-        '</ul>'
-      : '';
-
   const rubaru = () => `<div class="rb"><div class="sqr"></div><b>રૂબરૂ</b></div>`;
   const row = (p: typeof p1, n: string) =>
     `<tr><td>(${n})</td><td>${esc(p.name)}</td><td>${esc(p.age)}</td><td>${esc(p.job)}</td><td>${esc(p.addr)}</td></tr>`;
   const panch = (p: typeof p1, n: string) =>
-    `<div>પંચ-${n} ..................................................<br>${idLine(p)}<br>મોબાઈલ નં. ${F(digits(p.mobile))}</div>`;
+    `<div>પંચ-${n} ..................................................<br>${idLine(p)}મોબાઈલ નં. ${F(digits(p.mobile))}</div>`;
 
   outEl.innerHTML = `
 <div class="page"><div class="inner">
 <div class="box">${HEAD}....</div>
 <div class="c">વારસાઈ પેઢીનામું</div><div class="c">રૂબરૂ જવાબ</div>
 <p>હું નીચે સહી કરનાર ${F(a.name)} ઉ.વ ${F(a.age)} ધંધો. ${F(a.job)} રહે. ${F(a.addr)} તાલુકો ${F(a.taluka)} જીલ્લો ${F(a.dist)}ના તે આજરોજ રૂબરૂ હાજર થઈ પુછવાથી લખાવું છું કે શ્રી ${F(dead.name)} મારા ${F(a.rel)} થાય છે. તેઓનું ${F(dead.place)} મુકામે ${dead.dmode === 'years' ? '<span class="f">' + ago(dead) + '</span>' : 'તારીખ ' + F(dshow(dead)) + ' ના રોજ'} અવસાન થયેલુ છે. તે સંદર્ભે આજરોજ લખાવું છું કે ગુજરનારના વારસદારો જાહેર કરતું પેઢીનામું નીચે પ્રમાણે છે.</p>
-<div id="treebox"><div class="tree"><ul style="padding:0"><li style="padding-top:0" class="root"><div class="card"><b>${esc(dead.name)}</b><br>${dead.dmode === 'years' ? 'મરણ :- ' + ago(dead) : 'મરણ તારીખ :- ' + dshow(dead)}</div>${branch(heirs)}</li></ul></div></div>
+<div id="treebox"><div class="tree"><div class="root"><div class="card"><b>${esc(dead.name)}</b><br>${dead.dmode === 'years' ? 'મરણ :- ' + ago(dead) : 'મરણ તારીખ :- ' + dshow(dead)}</div></div></div></div>
 ${guardianNotes(heirs)
   .map(
     ([g, m]) =>
@@ -341,7 +366,7 @@ ${guardianNotes(heirs)
   .join('')}
 <p>ઉપર પ્રમાણેનું પેઢીનામું અમો આ કામના અરજદાર તથા પંચોના લખાવ્યા મુજબનું બરાબર છે અને જો આ પેઢીનામું ખોટુ ઠરે તેમાં અમો અરજદાર તથા પંચો જવાબદારી છીએ. સદર પેઢીનામામાં અમો અરજદાર કે પંચોએ ખોટા વારસદારો આવેલા નથી કે સાચા વારસદારો બતાવવાના બાકી રાખેલા નથી. ખોટુ પેઢીનામું લખાવવું તે ફોજદારી ગુન્હો બને છે જેની અમોને સમજ છે. રૂબરૂમાં સહી કરનાર તલાટીશ્રીની કોઈ જવાબદારી રહેશે નહિ/ તલાટીશ્રી લેશ માત્ર જવાબદાર નથી. જો આ પેઢીનામું ખોટુ ઠરે તેમાં અમો અરજદાર તથા પંચો જવાબદારી છીએ. જેની અમો બાહેધરી આપી છીએ.</p>
 <p>ઉપર મુજબનું પેઢીનામું અમોએ લખાવ્યા મુજબનું શુધ્ધ, બુધ્ધીથી, અક્કલ, હોશીયારીથી, કોઈપણ જાતના દબાણ કે લોભ લાલચ સિવાયનું લખાવ્યા મુજબનું સાચું અને ખરૂ છે જે અમોએ વાંચી, સમજી, સાંભળી, વિચારીને નીચે સહી કરી આપેલ છે જે બરાબર છે.</p>
-<div class="psign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F(dt(o.date))}${rubaru()}</div>${pic(a)}<div class="sg">..................................................<br>( પેઢીનામું લખાવનારની સહી )<br>${idLine(a)}<br>મોબાઈલ નંબર :- ${F(digits(a.mobile))}</div></div></div></div>
+<div class="psign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F(dt(o.date))}${rubaru()}</div>${pic(a)}<div class="sg">..................................................<br>( પેઢીનામું લખાવનારની સહી )<br>${idLine(a)}મોબાઈલ નંબર :- ${F(digits(a.mobile))}</div></div></div></div>
 <div class="page p2"><div class="inner">
 <div class="box">. ${HEAD}.</div><div class="c">રૂબરૂ પંચનામું</div>
 <table><tr><th>અ.નં.</th><th>નામ</th><th>ઉ.વ.આ.</th><th>ધંધો</th><th>રહેવાસી</th></tr>${row(p1, '૧')}${row(p2, '૨')}</table>
@@ -379,7 +404,12 @@ ${guardianNotes(heirs)
     const rootCard = one.querySelector('.tree .root>.card');
     if (rootCard) rootCard.innerHTML = `<b>${esc(a.name)}</b> (હયાત)`;
     const li = two.querySelectorAll('ul.rem li')[1];
-    if (li) li.textContent = (li.textContent || '').replace('જમીન વારસાઈના', 'જમીન હયાતીના');
+    if (li) {
+      li.textContent = (li.textContent || '').replace(
+        'જમીન વારસાઈના કામે',
+        'જમીનમાં હયાતીમાં હક દાખલના કામે'
+      );
+    }
   }
 
   // Secure QR + Watermark
@@ -415,12 +445,13 @@ ${guardianNotes(heirs)
     ...rows,
     'કુલ વ્યક્તિ ' + total + ', હયાત ' + alive,
     [p1, p2].map((p) => [p.name, p.age, p.job, p.addr].join(',')).join(';'),
-    o.use || '',
+    useVal,
+    [o.lvillage, o.ltaluka, o.ldist, o.khata, o.survey, o.property].join(','),
     made,
   ].join('\n');
 
   const code = hashCode(body);
-  const svg = qrSvg([code, total, o.use || ''].join('|'));
+  const svg = qrSvg([code, total, useVal + ' માટે'].join('|'));
   outEl.querySelectorAll('.sqr').forEach((elNode) => {
     elNode.innerHTML = svg;
   });
@@ -440,85 +471,221 @@ ${guardianNotes(heirs)
 
   outEl.dataset.code = code;
 
-  // Layout tree + fit + paginate
-  const room = (p: HTMLElement) => {
-    const cs = getComputedStyle(p);
-    return p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 14;
-  };
-
-  const layoutTree = (rootHTML: string) => {
+  // Coordinate-packed family tree renderer (from index_9)
+  const layoutTree = (rootHTML: string, rowLimit = 8) => {
     const box = outEl.querySelector('#treebox') as HTMLElement | null;
     if (!box) return;
     const W = Math.max(400, box.clientWidth - 4);
     const probe = document.createElement('div');
     probe.className = 'tree';
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:20000px;display:block';
-    const trow = document.createElement('div');
-    trow.className = 'trow';
-    trow.append(probe);
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:3000px;text-align:left';
+    const trowProbe = document.createElement('div');
+    trowProbe.className = 'trow';
+    trowProbe.append(probe);
     box.innerHTML = '';
-    box.append(trow);
+    box.append(trowProbe);
 
-    const width = (li: string) => {
-      probe.innerHTML = '<ul style="display:inline-flex">' + li + '</ul>';
-      const firstLi = probe.firstChild?.firstChild as HTMLElement | null;
-      return firstLi ? firstLi.getBoundingClientRect().width : 80;
+    const make = (html: string, kids: LayoutNode[], root = false): LayoutNode => {
+      probe.innerHTML = `<div class="${root ? 'root' : ''}"><div class="card">${html}</div></div>`;
+      const cardEl = probe.firstElementChild?.firstElementChild as HTMLElement | null;
+      const b = cardEl ? cardEl.getBoundingClientRect() : { width: 80, height: 40 };
+      return {
+        html,
+        kids,
+        root,
+        w: Math.ceil(b.width) + 1,
+        h: Math.ceil(b.height),
+        down: false,
+      };
     };
 
-    const trowRows: { root: string; lis: string; zoom: number }[] = [];
-    const queue: { root: string; list: HeirNode[]; childless: boolean }[] = [
-      { root: rootHTML, list: heirs, childless: false },
-    ];
+    const build = (h: HeirNode): LayoutNode => {
+      const kids = h.dead ? kidsOf(h).map(build) : [];
+      if (h.dead && h.fam === 'nochild') {
+        kids.push(make('નિ:સંતાન અવસાન<br>પામેલા છે', []));
+      }
+      return make(card(h), kids);
+    };
 
-    while (queue.length) {
-      const q = queue.shift()!;
-      const items = q.list.map((h) => {
-        const kids = h.dead ? kidsOf(h) : [];
-        let li = `<li><div class="card">${card(h)}</div>${h.dead ? branch(kids, h.fam === 'nochild') : ''}</li>`;
-        let w = width(li);
-        const item: { li: string; w: number; cut: (() => void) | null } = {
-          li,
-          w,
-          cut: null,
-        };
-        if (kids.length) {
-          item.cut = () => {
-            item.li = `<li><div class="card">${card(h)}<br><i>(વારસદાર નીચે અલગ)</i></div></li>`;
-            item.w = width(item.li);
-            item.cut = null;
-            queue.push({
-              root: `<b>${esc(h.name)}</b><br>(ક્રમ ${gn(nos.get(h) || 0)} ના વારસદાર)`,
-              list: kids,
-              childless: h.fam === 'nochild',
-            });
-          };
-        }
-        return item;
-      });
-      if (q.childless) {
-        const li = '<li><div class="card">નિ:સંતાન અવસાન<br>પામેલા છે</div></li>';
-        items.push({ li, w: width(li), cut: null });
-      }
-      for (let at = 0, part = 0; at < items.length; at += 8, part++) {
-        const rowItems = items.slice(at, at + 8);
-        const sum = () => rowItems.reduce((n, x) => n + x.w, 0);
-        while (sum() > W / 0.65) {
-          const x = rowItems.filter((item) => item.cut).sort((p, r) => r.w - p.w)[0];
-          if (!x || !x.cut) break;
-          x.cut();
-        }
-        trowRows.push({
-          root: part ? q.root.split('<br>')[0] + ' (ચાલુ)' : q.root,
-          lis: rowItems.map((x) => x.li).join(''),
-          zoom: Math.min(1, W / (sum() + 2)),
+    const pageEl = box.closest('.page');
+    const single = Boolean(pageEl && pageEl.classList.contains('single'));
+    const GAP = single ? 4 : 8;
+    const V = single ? 8 : 12;
+    const INDENT = 10;
+
+    const column = (n: LayoutNode) => {
+      const items: { n: LayoutNode; d: number }[] = [];
+      (function walk(l: LayoutNode[], d: number) {
+        l.forEach((k) => {
+          items.push({ n: k, d });
+          walk(k.kids, d + 1);
         });
+      })(n.kids, 0);
+      return {
+        items,
+        w: items.length ? Math.max(...items.map((x) => INDENT * (x.d + 1) + x.n.w)) : n.w,
+      };
+    };
+
+    function draw(root: LayoutNode) {
+      const rowH: number[] = [];
+      (function walk(n: LayoutNode, d: number) {
+        rowH[d] = Math.max(rowH[d] || 0, n.h);
+        if (!n.down) n.kids.forEach((k) => walk(k, d + 1));
+      })(root, 0);
+      const top: number[] = [0];
+      rowH.forEach((h, d) => {
+        top[d + 1] = top[d] + h + 2 * V;
+      });
+
+      function pack(n: LayoutNode, d: number): { L: number[]; R: number[] } {
+        const L: number[] = [];
+        const R: number[] = [];
+        L[d] = -n.w / 2;
+        R[d] = n.w / 2;
+        n.x = 0;
+        if (n.down) {
+          const c = column(n);
+          const half = Math.max(n.w, c.w) / 2;
+          n.col = c;
+          for (let i = d; i < d + 12; i++) {
+            L[i] = -half;
+            R[i] = half;
+          }
+          return { L, R };
+        }
+        if (!n.kids.length) return { L, R };
+        const all: { L: number[]; R: number[] } = { L: [], R: [] };
+        const at: number[] = [];
+        n.kids.forEach((k, i) => {
+          const p = pack(k, d + 1);
+          let shift = i ? -Infinity : 0;
+          p.L.forEach((v, j) => {
+            if (all.R[j] !== undefined && v !== undefined) {
+              shift = Math.max(shift, all.R[j] + GAP - v);
+            }
+          });
+          if (!Number.isFinite(shift)) shift = 0;
+          at.push(shift);
+          p.L.forEach((v, j) => {
+            if (v !== undefined) {
+              all.L[j] = all.L[j] === undefined ? v + shift : Math.min(all.L[j], v + shift);
+            }
+          });
+          p.R.forEach((v, j) => {
+            if (v !== undefined) {
+              all.R[j] = all.R[j] === undefined ? v + shift : Math.max(all.R[j], v + shift);
+            }
+          });
+        });
+        const mid = (at[0] + at[at.length - 1]) / 2;
+        n.kids.forEach((k, i) => {
+          k.x = at[i] - mid;
+        });
+        all.L.forEach((v, j) => {
+          if (v !== undefined) L[j] = v - mid;
+        });
+        all.R.forEach((v, j) => {
+          if (v !== undefined) R[j] = v - mid;
+        });
+        return { L, R };
       }
+
+      const p = pack(root, 0);
+      const validL = p.L.filter((v) => v !== undefined);
+      const validR = p.R.filter((v) => v !== undefined);
+      const min = validL.length ? Math.min(...validL) : -root.w / 2;
+      const max = validR.length ? Math.max(...validR) : root.w / 2;
+      const out: string[] = [];
+      let height = 0;
+      const line = (x: number, y: number, w: number, h: number) =>
+        out.push(
+          `<i style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${
+            w ? 'border-top' : 'border-left'
+          }:1px solid #000"></i>`
+        );
+      const put = (n: LayoutNode, x: number, y: number) => {
+        out.push(
+          `<div class="${n.root ? 'root' : ''}" style="position:absolute;left:${x}px;top:${y}px;text-align:left"><div class="card" style="box-sizing:border-box;width:${n.w}px;text-align:center">${n.html}</div></div>`
+        );
+        height = Math.max(height, y + n.h);
+      };
+
+      (function place(n: LayoutNode, cx: number, d: number) {
+        const y = top[d];
+        put(n, cx - n.w / 2, y);
+        if (!n.kids.length) return;
+        const from = y + n.h;
+        const bar = top[d] + rowH[d] + V;
+        const next = top[d + 1];
+        line(cx, from, 0, bar - from);
+        if (n.down && n.col) {
+          const left = cx - n.col.w / 2;
+          const ends: number[] = [];
+          let cy = bar + V / 2;
+          line(Math.min(cx, left), bar, Math.abs(cx - left), 0);
+          n.col.items.forEach((x) => {
+            const spine = left + INDENT * x.d;
+            const middle = cy + x.n.h / 2;
+            put(x.n, spine + INDENT, cy);
+            line(spine, middle, INDENT, 0);
+            ends[x.d] = middle;
+            const parentFrom = x.d ? ends[x.d - 1] : bar;
+            line(spine, parentFrom, 0, middle - parentFrom);
+            cy += x.n.h + V / 2;
+          });
+          return;
+        }
+        const xs = n.kids.map((k) => cx + (k.x || 0));
+        const a = Math.min(cx, ...xs);
+        const b = Math.max(cx, ...xs);
+        line(a, bar, b - a, 0);
+        n.kids.forEach((k, i) => {
+          line(xs[i], bar, 0, next - bar);
+          place(k, xs[i], d + 1);
+        });
+      })(root, -min, 0);
+
+      return { html: out.join(''), w: max - min + 1, h: height + 1 };
     }
 
-    box.innerHTML = trowRows
+    const trees = heirs.map(build);
+    const renderedRows: { html: string; w: number; h: number; zoom: number }[] = [];
+    for (let at = 0, part = 0; at < Math.max(1, trees.length); at += rowLimit, part++) {
+      const root = make(
+        part ? rootHTML.split('<br>')[0] + ' (ચાલુ)' : rootHTML,
+        trees.slice(at, at + rowLimit),
+        true
+      );
+      let d = draw(root);
+      while (d.w > W / 0.65) {
+        let best: LayoutNode | null = null;
+        const size = (n: LayoutNode): number =>
+          n.down
+            ? column(n).w
+            : Math.max(
+                n.w,
+                n.kids.reduce((t, k) => t + size(k) + GAP, 0)
+              );
+        (function find(n: LayoutNode) {
+          n.kids.forEach((k) => {
+            if (k.kids.length && !k.down) {
+              if (!best || size(k) > size(best)) best = k;
+              find(k);
+            }
+          });
+        })(root);
+        if (!best) break;
+        (best as LayoutNode).down = true;
+        d = draw(root);
+      }
+      renderedRows.push({ ...d, zoom: Math.min(1, W / (d.w + 2)) });
+    }
+
+    box.innerHTML = renderedRows
       .map(
         (x) =>
-          `<div class="trow"><div class="tree" style="zoom:${x.zoom}"><ul style="padding:0"><li style="padding-top:0" class="root"><div class="card">${x.root}</div>${x.lis ? '<ul>' + x.lis + '</ul>' : ''}</li></ul></div></div>`
+          `<div class="trow"><div class="tree" style="zoom:${x.zoom}"><div style="position:relative;width:${x.w}px;height:${x.h}px">${x.html}</div></div></div>`
       )
       .join('');
   };
@@ -543,12 +710,13 @@ ${guardianNotes(heirs)
     ];
     inner.innerHTML = '';
     let page = first;
+    const isLand = first.classList.contains('landscape');
     groups.forEach((g) => {
       const i = page.firstElementChild as HTMLElement;
       i.append(...g);
       if (i.getBoundingClientRect().height > room(page) && i.children.length > g.length) {
         const next = document.createElement('div');
-        next.className = 'page cont';
+        next.className = isLand ? 'page cont landscape' : 'page cont';
         const nextInner = document.createElement('div');
         nextInner.className = 'inner';
         next.append(nextInner);
@@ -558,6 +726,16 @@ ${guardianNotes(heirs)
         nextInner.append(...g);
       }
     });
+    if (outEl.querySelectorAll('.page').length === 2) {
+      const next = document.createElement('div');
+      next.className = isLand ? 'page cont landscape' : 'page cont';
+      const nextInner = document.createElement('div');
+      nextInner.className = 'inner';
+      next.append(nextInner);
+      next.style.cssText = first.style.cssText;
+      first.after(next);
+      nextInner.append(...[...first.firstElementChild!.children].slice(-3));
+    }
   };
 
   const pages = outEl.querySelectorAll('.page');
@@ -573,28 +751,90 @@ ${guardianNotes(heirs)
   const rootCardEl = one.querySelector('.tree .root>.card');
   const rootHTML = rootCardEl ? rootCardEl.innerHTML : '';
 
-  let f = 20.5;
-  setFont(one, f);
-  layoutTree(rootHTML);
-  const single = nos.size <= 14;
-  one.classList.toggle('single', single);
-  setFont(one, f);
-  layoutTree(rootHTML);
+  let maxRowLen = heirs.length;
+  (function findMaxRow(list: HeirNode[]) {
+    if (list.length > maxRowLen) maxRowLen = list.length;
+    list.forEach((h) => {
+      if (h.dead) {
+        const k = kidsOf(h);
+        const effLen = k.length + (h.fam === 'nochild' && k.length ? 1 : 0);
+        if (effLen > maxRowLen) maxRowLen = effLen;
+        findMaxRow(k);
+      }
+    });
+  })(heirs);
 
-  const minF = single ? 8.5 : 13;
-  while (tall(one) && f > minF) {
-    f -= 0.25;
-    setFont(one, f);
-    layoutTree(rootHTML);
-  }
-  if (single) {
+  const fitSingleOnPage = (p: HTMLElement, rowLimit: number, minF: number, minZoom: number): boolean => {
+    p.classList.add('single');
+    const innerEl = p.firstElementChild as HTMLElement;
+    innerEl.style.zoom = '';
+    let f = 20.5;
+    setFont(p, f);
+    layoutTree(rootHTML, rowLimit);
+    while (tall(p) && f > minF) {
+      f -= 0.25;
+      setFont(p, f);
+      layoutTree(rootHTML, rowLimit);
+    }
     let y = 1;
-    while (tall(one) && y > 0.5) {
+    while (tall(p) && y > minZoom) {
       y -= 0.02;
-      (one.firstElementChild as HTMLElement).style.zoom = String(y);
+      innerEl.style.zoom = String(y);
+    }
+    return !tall(p);
+  };
+
+  const paginateFrom = (p: HTMLElement, rowLimit: number) => {
+    p.classList.remove('single');
+    (p.firstElementChild as HTMLElement).style.zoom = '';
+    let f = 20.5;
+    setFont(p, f);
+    layoutTree(rootHTML, rowLimit);
+    while (tall(p) && f > 13) {
+      f -= 0.25;
+      setFont(p, f);
+      layoutTree(rootHTML, rowLimit);
+    }
+    if (tall(p)) {
+      paginate(p);
+    }
+  };
+
+  const mode = options?.layoutMode ?? 'auto';
+  if (mode === 'landscape') {
+    one.classList.add('landscape');
+    const fits = fitSingleOnPage(one, 12, 8.5, 0.55);
+    if (!fits) paginateFrom(one, 12);
+  } else if (mode === 'portrait') {
+    one.classList.remove('landscape');
+    const minF = nos.size <= 14 ? 8.5 : 11;
+    const minZoom = nos.size <= 14 ? 0.5 : 1;
+    const fits = fitSingleOnPage(one, 8, minF, minZoom);
+    if (!fits) paginateFrom(one, 8);
+  } else {
+    if (maxRowLen <= 8) {
+      one.classList.remove('landscape');
+      const minF = nos.size <= 14 ? 8.5 : 11;
+      const minZoom = nos.size <= 14 ? 0.5 : 1;
+      const fitsPortrait = fitSingleOnPage(one, 8, minF, minZoom);
+      if (!fitsPortrait) {
+        one.classList.add('landscape');
+        const fitsLandscape = fitSingleOnPage(one, 12, 9, 0.7);
+        if (!fitsLandscape) {
+          one.classList.remove('landscape');
+          paginateFrom(one, 8);
+        }
+      }
+    } else {
+      one.classList.add('landscape');
+      const fitsLandscape = fitSingleOnPage(one, 12, 8.5, 0.62);
+      if (!fitsLandscape) {
+        paginateFrom(one, 12);
+      }
     }
   }
 
+  // Page 2 always stays strictly on 1 single portrait page
   let g = 20.5;
   setFont(two, g);
   while (tall(two) && g > 11) {
@@ -607,20 +847,6 @@ ${guardianNotes(heirs)
     (two.firstElementChild as HTMLElement).style.zoom = String(z);
   }
 
-  if (!single) {
-    paginate(one);
-    if (outEl.querySelectorAll('.page').length === 2) {
-      const next = document.createElement('div');
-      next.className = 'page cont';
-      const nextInner = document.createElement('div');
-      nextInner.className = 'inner';
-      next.append(nextInner);
-      next.style.cssText = one.style.cssText;
-      one.after(next);
-      nextInner.append(...[...one.firstElementChild!.children].slice(-3));
-    }
-  }
-
   const all = outEl.querySelectorAll('.page');
   const n = all.length - 1;
   if (n > 1) {
@@ -628,29 +854,15 @@ ${guardianNotes(heirs)
     if (q) q.innerHTML = q.innerHTML.replace('પાના નંબર :- ૧ ', 'પાના નંબર :- ૧ થી ' + gn(n) + ' ');
   }
 
-  const now = new Date();
-  const pad2 = (num: number) => String(num).padStart(2, '0');
-  const villageStr = data.village.trim() || a.addr || '';
-  const talukaStr = data.taluka.trim() || a.taluka || '';
-  const distStr = data.dist.trim() || a.dist || '';
+  const cards = [
+    ...new Set(
+      [a, p1, p2]
+        .map((item) => (item.idtype && ID_TYPES[item.idtype] ? ID_TYPES[item.idtype][0] : ''))
+        .filter(Boolean)
+    ),
+  ].join('/');
   const info =
-    'મોજે - ' +
-    villageStr +
-    ' • તાલુકો - ' +
-    talukaStr +
-    ' • જીલ્લો - ' +
-    distStr +
-    ' • ના રહેવાસી • ' +
-    (isHayati ? a.name : dead.name) +
-    ' • કુલ વારસદાર - ' +
-    gn(nos.size) +
-    ' • પેઢીનામું તૈયાર કર્યા તારીખ : ' +
-    pad2(now.getDate()) +
-    '/' +
-    pad2(now.getMonth() + 1) +
-    '/' +
-    now.getFullYear() +
-    ' • હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય • ';
+    'સહી/સિક્કા અને ' + cards + '/મોબાઈલ નંબર સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય • ';
   const unit = 'VERIFIED COPY • ';
   const cx = document.createElement('canvas').getContext('2d');
   let size = 8.5;
@@ -663,6 +875,7 @@ ${guardianNotes(heirs)
     sideMicro = unit.repeat(Math.max(1, Math.floor(((975 * 8.5) / size - iw) / 2 / uw)));
   }
   const micro = `<svg viewBox="0 0 12 1000" preserveAspectRatio="xMidYMid meet"><text transform="translate(3 500) rotate(90)" text-anchor="middle" font-size="${size}" font-family="sans-serif" fill="#888">${esc(sideMicro + info + sideMicro.slice(0, -3))}</text></svg>`;
+  outEl.dataset.edge = micro;
 
   all.forEach((p, i) => {
     p.insertAdjacentHTML('beforeend', `<div class="micro l">${micro}</div><div class="micro r">${micro}</div>`);
@@ -672,14 +885,124 @@ ${guardianNotes(heirs)
     );
   });
 
-  return code;
+  return {
+    code,
+    edge: micro,
+    pageCount: all.length,
+    page1Landscape: one.classList.contains('landscape'),
+  };
 }
 
-export function buildProofList(data: PedhinamuFormData): { title: string; srcs: string[] }[] {
-  const out: { title: string; srcs: string[] }[] = [];
+function buildArjiPageElement(data: PedhinamuFormData): HTMLElement {
+  const { app: a, dead, oth: o, heirs } = data;
+  const h = data.type === 'hayati';
+  const nos = serials(heirs);
+  const useVal = normalizeUseType(o.use);
+  const village = data.village.trim() || a.addr;
+  const taluka = data.taluka.trim() || a.taluka;
+  const dist = data.dist.trim() || a.dist;
+  const where = `મોજે ${F(o.lvillage || village, 24)}, તાલુકો ${F(o.ltaluka || taluka, 22)}, જી ${F(o.ldist || dist, 19)} મુકામે`;
+  const caste = useVal === 'જાતિના દાખલા';
+  const asset = (past: string) =>
+    useVal === 'મિલકત'
+      ? `${where} મિલકત ${F(o.property, 40)} ${past}.`
+      : `${where} ખાતા નં. ${F(o.khata, 18)}, બ્લોક/સર્વે નં. ${F(o.survey, 17)} થી ખેતીની જમીન ${past}.`;
+  const work = useVal === 'જમીન' ? (h ? 'હયાતીમાં હક દાખલ' : 'વારસાઈ') : useVal;
+  const need = `${F(work, 40)} ના કામે અમોને પેઢીનામાંની જરૂર છે.`;
+  const died =
+    dead.dmode === 'years'
+      ? `<span class="f">${ago(dead)}</span>`
+      : `ગત તા. ${F(dshow(dead), 19)} ના રોજ`;
+  const death = `${died} ${F(dead.place, 26)} મુકામે અવસાન થતાં ${need} ગુજરનારના સીધી લીટીના વારસદારો નીચે મુજબ છે.`;
+  const who = `વધુમાં અમારા ${F(a.rel, 14)} નામે ${F(dead.name, 40)} નાઓ`;
+  const intro = h
+    ? `${caste ? '' : 'વધુમાં અમારા નામે ' + asset('ધરાવીએ છીએ') + ' '}${need} અમારા સીધી લીટીના વારસદારો નીચે મુજબ છે.`
+    : caste
+      ? `${who}નું ${death}`
+      : `${who} ${asset('ધરાવતા હતા')} જેઓનું ${death}`;
+
+  const pic = (obj: { photo?: string; geo?: string }) =>
+    `<div class="photo"><img src="${obj.photo || ''}">${obj.geo || ''}</div>`;
+
+  const rows: string[] = [];
+  (function walk(l: HeirNode[], up: number) {
+    l.forEach((x) => {
+      const n = nos.get(x) || 0;
+      rows.push(
+        `<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${
+          x.dead ? 'મૈયત' : x.age ? esc(x.age) : '—'
+        }</td><td>${esc(x.rel)}${up ? ' (ક્રમ ' + gn(up) + ' ના)' : ''}</td></tr>`
+      );
+      if (x.dead) walk(kidsOf(x), n);
+    });
+  })(heirs, 0);
+
+  const page = document.createElement('div');
+  page.className = 'page arji';
+  page.innerHTML = `<div class="inner">
+<div class="c at"><u>પેઢીનામાં માટેની અરજી</u></div>
+<div class="atop">${pic(a)}<div>નામ :- ${F(a.name)}<br>રહેઠાણ :- ${F(
+    [a.addr, a.taluka && 'તા. ' + a.taluka, a.dist && 'જી. ' + a.dist].filter(Boolean).join(', ')
+  )}<br>મો. નં :- ${F(digits(a.mobile))}<br>તારીખ :- ${F(dt(o.date))}</div></div>
+<div>પ્રતિ,<br>મહેસુલી તલાટીશ્રી,<br>ગામ ${F(village)}<br>તા. ${F(taluka, 14)}, જી. ${F(dist, 11)}</div>
+<div class="c asub">વિષય :- પેઢીનામું મેળવવા બાબત.</div>
+<p>સવિનય ઉપરોક્ત વિષય પરત્વે જણાવવાનું કે, અમો હાલમાં ઉપર મુજબના સરનામે રહીએ છીએ. ${intro}</p>
+<div class="c asub"><u>વારસદારોની વિગત</u></div>
+<table class="alist"><tr><th>અનુ. નં</th><th>નામ</th><th>ઉ.વ.આ.</th><th>સંબંધ</th></tr>${rows.join('')}</table>
+<p>આમ ${
+    h ? 'અમારા' : 'ગુજરનારના'
+  } સીધી લીટીના વારસદારો આગળ જણાવ્યા મુજબનાં છે. જેમાં કોઈ ખોટા વારસદારો દર્શાવેલ નથી કે સાચા વારસદારો છુપાવેલ નથી. જેની અમો નીચે સહી કરનાર ખાતરી આપીએ છીએ. ખોટી વિગત જણાવવી એ ફોજદારી ગુન્હો બને છે. જેની અમોને જાણ છે.</p>
+<p>અમોની આ અરજી સાથે નીચે જણાવ્યા મુજબના પુરાવાઓ આ સાથે સામેલ રાખેલ છે. જે ધ્યાને લઇ અમોએ આગળ જણાવ્યા મુજબની વિગતે નામદાર ગુજરાત સરકારશ્રી, મહેસુલ વિભાગ, ના તારીખ: ૧૪/૦૫/૨૦૧૪ ના પરીપત્ર ક્રમાંક: હકપ/૧૦૨૦૧૪/૭૫૬/જ તથા પરિપત્ર ક્રમાંક: હકપ/૧૦૨૦૧૪/૭૫૬/જ, તા.૨૦/૦૯/૨૦૨૨ અન્વયે પેઢીનામું કરી આપવા વિનંતી.</p>
+<div class="asign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F(dt(o.date))}</div><div>.......................................<br>અરજદારની સહી / અંગુઠાનું નિશાન</div></div></div>`;
+  return page;
+}
+
+function addArjiPages(host: HTMLElement, data: PedhinamuFormData): HTMLElement[] {
+  const first = buildArjiPageElement(data);
+  host.append(first);
+  const tall = (p: HTMLElement) =>
+    (p.firstElementChild as HTMLElement).getBoundingClientRect().height > room(p);
+  let f = 15;
+  const set = () => {
+    first.style.fontSize = f + 'px';
+    first.style.lineHeight = String(f > 13 ? 1.65 : 1.45);
+  };
+  set();
+  while (tall(first) && f > 11.5) {
+    f -= 0.25;
+    set();
+  }
+  if (!tall(first)) return [first];
+
+  const more = document.createElement('div');
+  more.className = 'page arji';
+  const moreInner = document.createElement('div');
+  moreInner.className = 'inner';
+  more.append(moreInner);
+  more.style.cssText = first.style.cssText;
+  first.after(more);
+
+  const table = first.querySelector('.alist') as HTMLTableElement | null;
+  moreInner.append(...[...first.firstElementChild!.children].slice(-3));
+  if (tall(first) && table) {
+    const rest = document.createElement('table');
+    rest.className = 'alist';
+    rest.append(table.rows[0].cloneNode(true));
+    moreInner.prepend(rest);
+    while (tall(first) && table.rows.length > 2) {
+      rest.rows[0].after(table.rows[table.rows.length - 1]);
+    }
+  }
+  return [first, more];
+}
+
+export function buildProofList(
+  data: PedhinamuFormData
+): { title: string; srcs: string[]; full: boolean }[] {
+  const out: { title: string; srcs: string[]; full: boolean }[] = [];
   const add = (who: string, what: string, arr?: (string | null)[]) => {
     const srcs = (arr || []).filter((s): s is string => Boolean(s));
-    if (srcs.length) out.push({ title: `${who} - ${what}`, srcs });
+    if (srcs.length) out.push({ title: `${who} - ${what}`, srcs, full: what !== 'ઓળખકાર્ડ' });
   };
   add(`અરજદાર ${data.app.name || ''}`, 'ઓળખકાર્ડ', data.app.docs);
   if (data.type !== 'hayati') {
@@ -698,33 +1021,67 @@ export function buildProofList(data: PedhinamuFormData): { title: string; srcs: 
   })(data.heirs);
   add(`પંચ-૧ ${data.p1.name || ''}`, 'ઓળખકાર્ડ', data.p1.docs);
   add(`પંચ-૨ ${data.p2.name || ''}`, 'ઓળખકાર્ડ', data.p2.docs);
-  add(`પેઢીનામાનો ઉપયોગ ${data.oth.use || ''}`, 'પ્રમાણપત્ર', data.oth.docs);
+  add(`પેઢીનામાનો ઉપયોગ ${normalizeUseType(data.oth.use)} માટે`, 'પુરાવો', data.oth.docs);
   return out;
 }
 
 export function renderProofsToContainer(
   docsEl: HTMLElement,
   data: PedhinamuFormData,
-  securityCode: string
-): boolean {
-  const list = buildProofList(data);
+  securityCode: string,
+  microSvg = ''
+): { ok: boolean; error?: string } {
   docsEl.innerHTML = '';
-  if (!list.length) return false;
-  const n = Math.ceil(list.length / 3);
-  for (let p = 0; p < n; p++) {
-    const items = list
-      .slice(p * 3, p * 3 + 3)
+  if (!securityCode) {
+    return {
+      ok: false,
+      error: 'પહેલાં "પેઢીનામું તૈયાર કરો" દબાવો (અરજી આ PDF ના પહેલા પાને આવશે)',
+    };
+  }
+
+  // Ensure docsEl is laid out cleanly when measuring addArjiPages
+  docsEl.classList.remove('hidden');
+  docsEl.scrollLeft = 0;
+
+  const host = document.createElement('div');
+  docsEl.append(host);
+  const arji = addArjiPages(host, data);
+  arji.forEach((p, i) =>
+    p.insertAdjacentHTML(
+      'beforeend',
+      `<div class="micro l">${microSvg}</div><div class="micro r">${microSvg}</div><div class="bar">${barSvg(
+        securityCode
+      )}<br>${securityCode}</div><div class="pno">અરજી${
+        arji.length > 1 ? ' ' + gn(i + 1) + '/' + gn(arji.length) : ''
+      }</div>`
+    )
+  );
+  docsEl.append(...arji);
+  host.remove();
+
+  const list = buildProofList(data);
+  const ids = list.filter((x) => !x.full);
+  const pages: typeof list[] = [];
+  for (let i = 0; i < ids.length; i += 3) pages.push(ids.slice(i, i + 3));
+  list.filter((x) => x.full).forEach((x) => pages.push([x]));
+
+  let no = 0;
+  pages.forEach((items, p) => {
+    const figs = items
       .map(
-        (x, k) =>
-          `<figure><figcaption>${p * 3 + k + 1}. ${esc(x.title)}</figcaption><div>${x.srcs
+        (x) =>
+          `<figure${x.full ? ' class="full"' : ''}><figcaption>${++no}. ${esc(x.title)}</figcaption><div>${x.srcs
             .map((u) => `<img src="${u}">`)
             .join('')}</div></figure>`
       )
       .join('');
     docsEl.insertAdjacentHTML(
       'beforeend',
-      `<div class="page proof"><b>પેઢીનામાના પુરાવા - અરજદાર : ${esc(data.app.name)}${securityCode ? ' | સુરક્ષા કોડ : ' + securityCode : ''}</b>${items}<div class="pno">Page ${p + 1} of ${n}</div></div>`
+      `<div class="page proof"><b>પેઢીનામાના પુરાવા - અરજદાર : ${esc(data.app.name)} | સુરક્ષા કોડ : ${securityCode}</b>${figs}<div class="pno">Page ${
+        p + 1
+      } of ${pages.length}</div></div>`
     );
-  }
-  return true;
+  });
+
+  return { ok: true };
 }

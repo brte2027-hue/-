@@ -184,20 +184,22 @@ export function HeirEditor({
                 />
               ))}
 
-              <button
-                type="button"
-                onClick={addKid}
-                className="self-start inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-surface-variant text-light-primary text-[12px] font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors"
-              >
-                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                  subdirectory_arrow_right
-                </span>
-                <span>
-                  {heir.fam === 'nochild'
-                    ? '+ પત્ની / પુત્રવધૂ ઉમેરો'
-                    : '+ આ વ્યક્તિના વારસદાર'}
-                </span>
-              </button>
+              {!(heir.fam === 'nochild' && heir.kids.length > 0) && (
+                <button
+                  type="button"
+                  onClick={addKid}
+                  className="self-start inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-surface-variant text-light-primary text-[12px] font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    subdirectory_arrow_right
+                  </span>
+                  <span>
+                    {heir.fam === 'nochild'
+                      ? '+ પત્ની / પુત્રવધૂ ઉમેરો'
+                      : '+ આ વ્યક્તિના વારસદાર'}
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>

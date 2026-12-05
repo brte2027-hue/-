@@ -1,4 +1,10 @@
-/* Official Pedhinamu Printable Document & Tree Layout Styles matching index_3__596ae1f7.html */
+/* Official Pedhinamu, Arji, Proofs & Register Printable Document Styles matching index_9 */
+#out *,
+#docs *,
+#regout * {
+  box-sizing: border-box;
+}
+
 #out {
   overflow-x: auto;
 }
@@ -24,7 +30,8 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-#out .page p {
+#out .page p,
+#docs .page p {
   margin: 0;
   text-indent: 11mm;
 }
@@ -45,18 +52,21 @@
   text-decoration: underline;
 }
 
-#out .c {
+#out .c,
+#docs .c {
   text-align: center;
   font-weight: bold;
 }
 
-#out .f {
+#out .f,
+#docs .f {
   font-weight: bold;
   border-bottom: 1px dotted #000;
   padding: 0 4px;
 }
 
-#out table {
+#out table,
+#docs table {
   width: 100%;
   border-collapse: collapse;
 }
@@ -66,16 +76,20 @@
 }
 
 #out td,
-#out th {
+#out th,
+#docs td,
+#docs th {
   padding: 3px 5px;
   text-align: left;
 }
 
-#out th {
+#out th,
+#docs th {
   text-decoration: underline;
 }
 
-#out .photo {
+#out .photo,
+#docs .photo {
   width: 26mm;
   text-align: center;
   font-size: 6.5px;
@@ -83,7 +97,8 @@
   flex: none;
 }
 
-#out .photo img {
+#out .photo img,
+#docs .photo img {
   width: 26mm;
   height: 31mm;
   object-fit: cover;
@@ -157,26 +172,31 @@
   font: 9px/1.1 monospace;
 }
 
-#out .bar svg {
+#out .bar svg,
+#docs .bar svg {
   display: inline-block;
 }
 
-#out .micro {
+#out .micro,
+#docs .micro {
   position: absolute;
   top: 8mm;
   bottom: 8mm;
   width: 3.2mm;
 }
 
-#out .micro.l {
+#out .micro.l,
+#docs .micro.l {
   left: 7mm;
 }
 
-#out .micro.r {
+#out .micro.r,
+#docs .micro.r {
   right: 7mm;
 }
 
-#out .micro svg {
+#out .micro svg,
+#docs .micro svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -204,71 +224,6 @@
   font-size: 0.88em;
 }
 
-#out .tree ul {
-  display: flex;
-  justify-content: center;
-  padding: 12px 0 0;
-  margin: 0;
-  position: relative;
-  list-style: none;
-}
-
-#out .tree li {
-  position: relative;
-  padding: 12px 2px 0;
-  text-align: center;
-}
-
-#out .tree li:before,
-#out .tree li:after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 12px;
-  border-top: 1px solid #000;
-}
-
-#out .tree li:before {
-  right: 50%;
-}
-
-#out .tree li:after {
-  left: 50%;
-  border-left: 1px solid #000;
-}
-
-#out .tree li:first-child:before,
-#out .tree li:last-child:after {
-  border-top: 0;
-}
-
-#out .tree li:last-child:before {
-  border-right: 1px solid #000;
-}
-
-#out .tree li:only-child:before {
-  border: 0;
-}
-
-#out .tree li:only-child:after {
-  border-top: 0;
-}
-
-#out .tree li.root:before,
-#out .tree li.root:after {
-  display: none;
-}
-
-#out .tree ul ul:before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 12px;
-  border-left: 1px solid #000;
-}
-
 #out .card {
   display: inline-block;
   border: 1px solid #000;
@@ -293,26 +248,76 @@
   line-height: 1.2;
 }
 
-#out .page.single .tree ul {
-  padding-top: 8px;
-}
-
-#out .page.single .tree li {
-  padding-top: 8px;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-
-#out .page.single .tree li:before,
-#out .page.single .tree li:after,
-#out .page.single .tree ul ul:before {
-  height: 8px;
-}
-
 #out .page.single .trow {
   margin: 0 0 2px;
 }
 
+#out .page.landscape,
+#out .page.cont.landscape {
+  width: 279.2mm;
+  height: 215.9mm;
+  padding: 8mm 18mm 12mm;
+}
+
+#out .page.landscape .rb {
+  padding-bottom: 18mm;
+}
+
+/* Arji (Application) page */
+#docs .page.arji {
+  padding: 11mm 23mm 13mm;
+}
+
+#docs .arji .at {
+  font-size: 1.3em;
+  margin-bottom: 2mm;
+}
+
+#docs .atop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 3mm;
+}
+
+#docs .atop > div:last-child {
+  max-width: 95mm;
+}
+
+#docs .arji .asub {
+  margin: 3mm 0 2mm;
+}
+
+#docs .arji p {
+  margin: 0 0 2mm;
+}
+
+#docs .alist {
+  margin-bottom: 3mm;
+  line-height: 1.35;
+  text-align: left;
+}
+
+#docs .alist td,
+#docs .alist th {
+  padding: 1px 4px;
+  vertical-align: top;
+}
+
+#docs .asign {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 9mm;
+  text-align: left;
+}
+
+#docs .asign > div:last-child {
+  text-align: center;
+}
+
+/* Supporting Proof pages */
 #docs .page.proof {
   text-align: center;
   padding: 10mm 14mm 13mm;
@@ -344,34 +349,141 @@
   object-fit: contain;
 }
 
+#docs .proof figure.full {
+  height: 244mm;
+}
+
+#docs .proof figure.full div {
+  flex-direction: column;
+  height: 234mm;
+}
+
+#docs .proof figure.full img {
+  width: 100%;
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Pedhinamu Register A4 Landscape printable table */
+#regout {
+  display: none;
+  background: #fff;
+  color: #111;
+  font-family: "Noto Sans Gujarati", "Shruti", sans-serif;
+}
+
+#regout table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+#regout th,
+#regout td {
+  border: 1px solid #000;
+  padding: 2px 3px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+#regout th {
+  background: #eee;
+  text-align: center;
+}
+
+#regout tr {
+  break-inside: avoid;
+}
+
+#regout thead {
+  display: table-header-group;
+}
+
+#regout h1 {
+  font-size: 15px;
+  text-align: center;
+  margin: 0 0 3px;
+}
+
+#regout .sub {
+  font-size: 10px;
+  text-align: center;
+  margin-bottom: 5px;
+}
+
 @media print {
   @page {
     size: letter portrait;
     margin: 0;
   }
-  body {
+  @page land {
+    size: letter landscape;
+    margin: 0;
+  }
+  html,
+  body,
+  #root {
     background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
   .no-print {
     display: none !important;
+  }
+  #out,
+  #docs,
+  #regout {
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   #out .page,
   #docs .page {
     margin: 0 !important;
     box-shadow: none !important;
     break-after: page;
+    page-break-after: always;
+  }
+  #out .page.landscape,
+  #out .page.cont.landscape {
+    page: land;
   }
   #out .page:last-child,
   #docs .page:last-child {
     break-after: auto;
+    page-break-after: auto;
   }
-  body:not(.pdocs) #docs {
+  body:not(.pdocs):not(.preg) #out {
+    display: block !important;
+  }
+  body:not(.pdocs):not(.preg) #docs,
+  body:not(.pdocs):not(.preg) #regout {
     display: none !important;
   }
-  body.pdocs #out {
+  body.pdocs #out,
+  body.pdocs #regout {
     display: none !important;
   }
   body.pdocs #docs {
+    display: block !important;
+  }
+  body.preg #out,
+  body.preg #docs {
+    display: none !important;
+  }
+  body.preg #regout {
     display: block !important;
   }
   * {

@@ -14,7 +14,7 @@ export function IdFields({ idtype, idno, docs, onChange }: IdFieldsProps) {
     <div className="flex flex-col gap-2.5">
       <label className="flex flex-col gap-1">
         <span className="text-[13px] leading-[18px] font-semibold text-light-on-surface">
-          ઓળખકાર્ડનો પ્રકાર
+          ઓળખકાર્ડનો પ્રકાર (ફરજીયાત)
         </span>
         <select
           value={idtype}
@@ -34,7 +34,7 @@ export function IdFields({ idtype, idno, docs, onChange }: IdFieldsProps) {
 
       <label className="flex flex-col gap-1">
         <span className="text-[13px] leading-[18px] font-semibold text-light-on-surface">
-          ઓળખકાર્ડ નંબર
+          ઓળખકાર્ડ નંબર (મરજીયાત)
         </span>
         <input
           type="text"

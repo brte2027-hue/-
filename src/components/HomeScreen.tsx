@@ -10,6 +10,7 @@ interface HomeScreenProps {
   hasDraft: boolean;
   onEditProfile: () => void;
   onOpenPedhinamu: (resumeDraft?: boolean) => void;
+  onOpenRegister: () => void;
   onViewSavedCertificate: (record: PedhinamuFormData) => void;
   onDeleteSavedRecord: (id: string) => void;
 }
@@ -26,6 +27,7 @@ export function HomeScreen({
   hasDraft,
   onEditProfile,
   onOpenPedhinamu,
+  onOpenRegister,
   onViewSavedCertificate,
   onDeleteSavedRecord,
 }: HomeScreenProps) {
@@ -75,7 +77,7 @@ export function HomeScreen({
             મહેસૂલી સેવાઓ
           </h2>
           <span className="text-[12px] leading-[16px] font-semibold text-light-on-surface-variant">
-            ૩ સેવાઓ
+            ૪ સેવાઓ
           </span>
         </div>
 
@@ -134,8 +136,37 @@ export function HomeScreen({
             </div>
           </div>
 
-          {/* Secondary 2-Column Bento Row: નમૂનો ૨ & નમૂનો ૧૬ */}
+          {/* Secondary Bento Column: પેઢીનામા રજીસ્ટર + નમૂનો ૨ & નમૂનો ૧૬ */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 items-stretch">
+            {/* પેઢીનામા રજીસ્ટર */}
+            <button
+              type="button"
+              onClick={onOpenRegister}
+              className="col-span-2 text-left rounded-[20px] bg-light-surface-container-lowest border border-light-secondary/35 p-4 flex items-center justify-between gap-3 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-[14px] bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                    menu_book
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <h3 className="text-[17px] leading-[24px] font-bold text-light-on-surface truncate">
+                    પેઢીનામા રજીસ્ટર
+                  </h3>
+                  <p className="text-[12px] leading-[17px] text-light-on-surface-variant truncate">
+                    વર્ષવાર નોંધ, રીમાર્ક અને A4 આડું PDF
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container text-[11px] font-semibold shrink-0">
+                <span>ખોલો</span>
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  arrow_forward
+                </span>
+              </span>
+            </button>
+
             {/* નમૂનો ૨ */}
             <button
               type="button"
