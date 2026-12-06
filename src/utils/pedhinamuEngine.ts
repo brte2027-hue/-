@@ -29,7 +29,7 @@ export const dt = (s: string | undefined): string => (s ? s.split('-').reverse()
 
 export const idNo = (o: { idno: string }): string => digits(o.idno).toUpperCase();
 
-const F = (v: string | undefined, w = 20): string =>
+export const F = (v: string | undefined, w = 20): string =>
   v ? `<span class="f">${esc(v)}</span>` : '.'.repeat(w);
 
 const idLine = (o: { idtype: IdType; idno: string }): string =>
@@ -281,7 +281,7 @@ function barSvg(t: string): string {
   return `<svg viewBox="0 0 ${x + 10} 1" preserveAspectRatio="none" shape-rendering="crispEdges" style="width:${(x + 10) * 0.33}mm;height:7mm"><path d="${d}"/></svg>`;
 }
 
-function hashCode(t: string): string {
+export function hashCode(t: string): string {
   let a = 0x811c9dc5;
   let b = 0x01000193;
   for (let i = 0; i < t.length; i++) {
@@ -467,7 +467,7 @@ ${guardianNotes(heirs)
     (q as HTMLElement).style.height = side;
   });
 
-  const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#000000" fill-opacity="0.11" transform="rotate(-8 55 13)">${code}</text></svg>`;
+  const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c4c4c4" transform="rotate(-8 55 13)">${code}</text></svg>`;
   const treeBox = outEl.querySelector('#treebox') as HTMLElement | null;
   const markBg = `url("data:image/svg+xml,${encodeURIComponent(mark)}")`;
   if (treeBox) treeBox.style.backgroundImage = markBg;
@@ -1008,7 +1008,14 @@ ${guardianNotes(heirs)
         .filter(Boolean)
     ),
   ].join('/');
-  const villageVal = data.village.trim() || a.addr || '';
+  let guestSeja = '';
+  try {
+    const raw = localStorage.getItem('saral_guest_user');
+    if (raw) guestSeja = (JSON.parse(raw) as { sejo?: string })?.sejo || '';
+  } catch {
+    guestSeja = '';
+  }
+  const sejaVal = (data.seja || '').trim() || guestSeja || data.village.trim() || a.addr || '';
   const talukaVal = data.taluka.trim() || a.taluka || '';
   const distVal = data.dist.trim() || a.dist || '';
   const base =
@@ -1016,7 +1023,7 @@ ${guardianNotes(heirs)
   const full =
     base +
     ' • મહેસૂલી તલાટીશ્રીની કચેરી, ' +
-    villageVal +
+    sejaVal +
     ', તા. ' +
     talukaVal +
     ', જિ. ' +
@@ -1288,7 +1295,7 @@ export function renderProofsToContainer(
       }</div>`
     )
   );
-  if (data.oth.appx === '1') {
+  if (data.oth.basis === 'self') {
     const ap = addAppendixPage(host, data);
     ap.insertAdjacentHTML(
       'beforeend',

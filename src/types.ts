@@ -98,6 +98,7 @@ export interface OtherDetails {
 export interface PedhinamuFormData {
   id: string;
   createdAt: string;
+  seja?: string;
   village: string;
   taluka: string;
   dist: string;
@@ -142,4 +143,18 @@ export interface RegisterEntry {
   key: string;
 }
 
-export type AppScreen = 'login' | 'home' | 'pedhinamu' | 'register';
+export type AppScreen = 'login' | 'home' | 'pedhinamu' | 'register' | 'namuna' | 'diary';
+
+export type NamunaFolderKey = 'n2' | 'n12' | 'n16';
+
+export type NamunaDocId = 'n2a' | 'n2b' | 'n12' | 'n16a' | 'n16b' | 'n16c' | 'chat';
+
+export interface DiaryEntry {
+  id: number;
+  date: string;
+  seja: string;
+  village: string;
+  work: string;
+  note: string;
+}
+

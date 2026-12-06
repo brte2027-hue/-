@@ -73,6 +73,16 @@
 
 #out .p2 table {
   margin-bottom: 5mm;
+  background-repeat: repeat;
+  background-position: 0 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+#out .p2 table tr,
+#out .p2 table td,
+#out .p2 table th {
+  background: transparent !important;
 }
 
 #out td,
@@ -205,11 +215,19 @@
 #out #treebox {
   overflow: visible;
   margin: 6px 0;
+  background-repeat: repeat;
+  background-position: 0 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 
 #out .trow {
   margin: 2px 0 5px;
   text-align: center;
+  background-repeat: repeat;
+  background-position: 0 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 
 #out .trow .tree {
@@ -458,7 +476,8 @@
   }
   #out,
   #docs,
-  #regout {
+  #regout,
+  #nmout {
     position: static !important;
     overflow: visible !important;
     width: auto !important;
@@ -495,29 +514,291 @@
     break-after: auto !important;
     page-break-after: auto !important;
   }
-  body:not(.pdocs):not(.preg) #out {
+  body:not(.pdocs):not(.preg):not(.pnm) #out {
     display: block !important;
   }
-  body:not(.pdocs):not(.preg) #docs,
-  body:not(.pdocs):not(.preg) #regout {
+  body:not(.pdocs):not(.preg):not(.pnm) #docs,
+  body:not(.pdocs):not(.preg):not(.pnm) #regout,
+  body:not(.pdocs):not(.preg):not(.pnm) #nmout {
     display: none !important;
   }
   body.pdocs #out,
-  body.pdocs #regout {
+  body.pdocs #regout,
+  body.pdocs #nmout {
     display: none !important;
   }
   body.pdocs #docs {
     display: block !important;
   }
   body.preg #out,
-  body.preg #docs {
+  body.preg #docs,
+  body.preg #nmout {
     display: none !important;
   }
   body.preg #regout {
     display: block !important;
+  }
+  body.pnm #out,
+  body.pnm #docs,
+  body.pnm #regout {
+    display: none !important;
+  }
+  body.pnm #nmout {
+    display: block !important;
+    zoom: 1 !important;
+    padding: 0 !important;
+  }
+  body.pnm .nmp {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  body.pnm .nmp.land {
+    page: land;
+  }
+  body.pnm .nmp:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 }
+
+/* Gam Namuna, Chaturdisha & Talati Travel Diary Printable Document Styles */
+#nmout * {
+  box-sizing: border-box;
+}
+
+#nmout {
+  overflow-x: auto;
+}
+
+.nmp {
+  position: relative;
+  background: #fff;
+  color: #111;
+  margin: 10px auto;
+  overflow: hidden;
+  font-family: "Noto Sans Gujarati", "Shruti", sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: justify;
+  box-sizing: border-box;
+  width: 215.9mm;
+  height: 279.2mm;
+  padding: 11mm 14mm 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.nmp.land {
+  width: 279.2mm;
+  height: 215.9mm;
+}
+
+.nmin {
+  height: calc(100% - 9mm);
+  overflow: hidden;
+  background-repeat: repeat;
+  background-position: 0 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.nmfoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5mm;
+  text-align: center;
+  white-space: nowrap;
+  color: #222;
+}
+
+.nmp p {
+  margin: 0 0 2mm;
+}
+
+.nmp .c {
+  text-align: center;
+  font-weight: bold;
+}
+
+.nmp .f {
+  font-weight: bold;
+  border-bottom: 1px dotted #000;
+  padding: 0 4px;
+}
+
+.nmp .ttl {
+  font-size: 1.25em;
+  font-weight: bold;
+  margin: 0 0 3mm;
+  text-align: center;
+}
+
+.nmt {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  line-height: 1.4;
+  table-layout: fixed;
+}
+
+.nmt th,
+.nmt td {
+  border: 1px solid #000;
+  padding: 3px 4px;
+  vertical-align: top;
+  font-size: 0.82em;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  background: transparent !important;
+}
+
+.nmt th {
+  font-weight: bold;
+}
+
+.nmt thead {
+  display: table-header-group;
+}
+
+.nmt tr {
+  break-inside: avoid;
+}
+
+.nmbox {
+  border: 1px solid #000;
+  text-align: center;
+  font-weight: bold;
+  padding: 3mm;
+  margin-bottom: 3mm;
+}
+
+.nmsg {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  margin-top: 8mm;
+  text-align: left;
+}
+
+.nmsg .r {
+  text-align: right;
+}
+
+.nmq {
+  border: 1px solid #000;
+  padding: 1.5mm;
+  text-align: center;
+  font: 7px/1.1 monospace;
+  background: #fff;
+}
+
+.nmq svg.qr {
+  width: 22mm !important;
+  height: 22mm !important;
+  margin: 0 auto;
+  display: block;
+}
+
+.nmph img {
+  width: 22mm;
+  height: 26mm;
+  object-fit: cover;
+  border: 1px solid #000;
+  display: block;
+  margin: auto;
+}
+
+.nmph {
+  font-size: 6px;
+  line-height: 1.1;
+}
+
+.nmph2 {
+  width: 34mm;
+  min-height: 34mm;
+  border: 1px solid #000;
+  border-radius: 5mm;
+  text-align: center;
+  font-size: 6.5px;
+  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1mm;
+  flex: none;
+}
+
+.nmph2 img {
+  width: 26mm;
+  height: 30mm;
+  object-fit: cover;
+  display: block;
+}
+
+.atp {
+  display: flex;
+  gap: 8mm;
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 3mm;
+}
+
+.pcs {
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  margin-bottom: 3mm;
+  text-align: left;
+}
+
+.nmsg2 {
+  display: grid;
+  grid-template-columns: 30mm 1fr;
+  margin-top: 3mm;
+  text-align: left;
+}
+
+.nmsite {
+  border: 1px solid #000;
+  border-radius: 8mm;
+  min-height: 110mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 4mm 0;
+  overflow: hidden;
+  text-align: center;
+  font-size: 12px;
+}
+
+.nmsite img {
+  max-width: 100%;
+  max-height: 105mm;
+  object-fit: contain;
+}
+
+.nmdir {
+  list-style: none;
+  margin: 0 0 2mm 8mm;
+  padding: 0;
+}
+
+.nmcl {
+  margin: 0;
+  padding-left: 7mm;
+  text-align: justify;
+}
+
+.nmcl li {
+  margin-bottom: 2mm;
+}
+

@@ -81,23 +81,36 @@ export function GuestLoginScreen({ initialUser, onLoginSuccess }: GuestLoginScre
               </span>
               <div>
                 <p className="text-[14px] font-semibold text-light-on-surface">
-                  વારસાઈ અને હયાતીમાં હક દાખલ પેઢીનામું
+                  ડિજિટલ પેઢીનામું અને વાર્ષિક રજીસ્ટર
                 </p>
                 <p className="text-[13px] text-light-on-surface-variant">
-                  પરિપત્ર તા. ૧૪/૦૫/૨૦૧૪ મુજબ ફેમિલી ટ્રી, પંચનામું અને QR કોડ સાથે તૈયાર દસ્તાવેજ.
+                  ફેમિલી ટ્રી, પંચનામું, સ્વ-ઘોષણા, QR સુરક્ષા કોડ, GPS ફોટો અને વાર્ષિક રજીસ્ટર PDF + બેકઅપ.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <span className="material-symbols-outlined text-[20px] text-light-secondary mt-0.5" aria-hidden="true">
-                photo_camera
+                folder_open
               </span>
               <div>
                 <p className="text-[14px] font-semibold text-light-on-surface">
-                  GPS સ્થળ અને સમય સાથેનો પાસપોર્ટ ફોટો
+                  ગામ નમૂના નં. ૨, ૧૨, ૧૬ અને ચતુર્દિશાનો દાખલો
                 </p>
                 <p className="text-[13px] text-light-on-surface-variant">
-                  અરજદારના ફોટા પર અક્ષાંશ-રેખાંશ અને તારીખ આપોઆપ ઉમેરાય છે.
+                  ઉતારો, હક્કપત્રક નકલ, વાવેતરનો દાખલો, પિયત દાખલો અને નવીન બોર/કૂવો નોંધણી અરજી (પંચરોજકામ, એકરારનામું સહિત).
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="material-symbols-outlined text-[20px] text-light-primary mt-0.5" aria-hidden="true">
+                edit_calendar
+              </span>
+              <div>
+                <p className="text-[14px] font-semibold text-light-on-surface">
+                  મહેસૂલી તલાટી પ્રવાસ ડાયરી
+                </p>
+                <p className="text-[13px] text-light-on-surface-variant">
+                  દૈનિક ગામ મુલાકાત અને કામગીરીની નોંધ તથા એક ક્લિકમાં માસિક આડું PDF.
                 </p>
               </div>
             </div>
@@ -290,6 +303,56 @@ export function GuestLoginScreen({ initialUser, onLoginSuccess }: GuestLoginScre
           </form>
         </main>
       </div>
+
+      {/* Mobile Feature Highlights + Manager Attribution */}
+      <section className="lg:hidden rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-light-surface-container-high">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">
+              new_releases
+            </span>
+            <h3 className="text-[15px] leading-[20px] font-bold text-light-on-surface">
+              એપમાં ઉપલબ્ધ નવી સુવિધાઓ
+            </h3>
+          </div>
+          <span className="text-[11px] font-semibold text-light-secondary">૭ સેવાઓ</span>
+        </div>
+
+        <ul className="flex flex-col gap-2.5 text-[13px] leading-[18px] text-light-on-surface">
+          <li className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">
+              account_tree
+            </span>
+            <span>
+              <strong>ડિજિટલ પેઢીનામું અને રજીસ્ટર:</strong> ફેમિલી ટ્રી, પંચનામું, સ્વ-ઘોષણા (પરિશિષ્ટ), QR કોડ અને વાર્ષિક રજીસ્ટર PDF + બેકઅપ.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[18px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">
+              description
+            </span>
+            <span>
+              <strong>ગામ નમૂના નં. ૨ અને ૧૨:</strong> નમૂના નં. ૨ નો ઉતારો (આડું PDF), હક્કપત્રક નકલ અને નમૂના નં. ૧૨ વાવેતરનો દાખલો.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">
+              water_drop
+            </span>
+            <span>
+              <strong>ગામ નમૂના નં. ૧૬:</strong> પાણીના સાધનોનું પત્રક, પિયતનો દાખલો અને નવીન બોર/કૂવો નોંધણી અરજી (પંચરોજકામ, એકરારનામું, GPS ફોટો).
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[18px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">
+              explore
+            </span>
+            <span>
+              <strong>ચતુર્દિશાનો દાખલો અને પ્રવાસ ડાયરી:</strong> જમીનની ચતુર્દિશાનો દાખલો તથા તલાટી દૈનિક પ્રવાસ નોંધ અને માસિક આડું PDF.
+            </span>
+          </li>
+        </ul>
+      </section>
 
       {/* Bottom Manager Attribution on Mobile */}
       <div className="lg:hidden">

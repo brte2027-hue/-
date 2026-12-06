@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 interface RearCameraGpsPhotoProps {
+  label?: string;
   photo?: string;
   geo?: string;
   onChange: (photo?: string, geo?: string) => void;
 }
 
-export function RearCameraGpsPhoto({ photo, geo, onChange }: RearCameraGpsPhotoProps) {
+export function RearCameraGpsPhoto({ label, photo, geo, onChange }: RearCameraGpsPhotoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -126,7 +127,7 @@ export function RearCameraGpsPhoto({ photo, geo, onChange }: RearCameraGpsPhotoP
   return (
     <div className="flex flex-col gap-2 pt-1">
       <span className="text-[13px] leading-[18px] font-semibold text-light-on-surface">
-        પાસપોર્ટ સાઈઝ ફોટો (ચહેરો વચ્ચે રાખો — પાછળનો કેમેરો)
+        {label || 'પાસપોર્ટ સાઈઝ ફોટો (ચહેરો વચ્ચે રાખો — પાછળનો કેમેરો)'}
       </span>
 
       {cameraOpen && (

@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { GuestUser, PedhinamuFormData } from '../types';
+import { GuestUser, NamunaDocId, NamunaFolderKey, PedhinamuFormData } from '../types';
 import { formatGujaratiDate, toGujaratiDigits } from '../utils/gujarati';
 import { ManagerFooter } from './ManagerFooter';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -11,15 +10,12 @@ interface HomeScreenProps {
   onEditProfile: () => void;
   onOpenPedhinamu: (resumeDraft?: boolean) => void;
   onOpenRegister: () => void;
+  onOpenNamunaFolder: (folder: NamunaFolderKey) => void;
+  onOpenNamunaDoc: (docId: NamunaDocId) => void;
+  onOpenDiary: () => void;
   onViewSavedCertificate: (record: PedhinamuFormData) => void;
   onDeleteSavedRecord: (id: string) => void;
 }
-
-type UpcomingModalInfo = {
-  title: string;
-  subtitle: string;
-  details: string;
-} | null;
 
 export function HomeScreen({
   user,
@@ -28,11 +24,12 @@ export function HomeScreen({
   onEditProfile,
   onOpenPedhinamu,
   onOpenRegister,
+  onOpenNamunaFolder,
+  onOpenNamunaDoc,
+  onOpenDiary,
   onViewSavedCertificate,
   onDeleteSavedRecord,
 }: HomeScreenProps) {
-  const [upcomingModal, setUpcomingModal] = useState<UpcomingModalInfo>(null);
-
   return (
     <div className="min-h-screen flex flex-col justify-between max-w-md lg:max-w-5xl mx-auto px-4 lg:px-8 py-4 lg:py-8 gap-6">
       {/* Top App Header */}
@@ -77,7 +74,7 @@ export function HomeScreen({
             મહેસૂલી સેવાઓ
           </h2>
           <span className="text-[12px] leading-[16px] font-semibold text-light-on-surface-variant">
-            ૪ સેવાઓ
+            ૭ સેવાઓ
           </span>
         </div>
 
@@ -136,7 +133,7 @@ export function HomeScreen({
             </div>
           </div>
 
-          {/* Secondary Bento Column: પેઢીનામા રજીસ્ટર + નમૂનો ૨ & નમૂનો ૧૬ */}
+          {/* Secondary Bento Column: પેઢીનામા રજીસ્ટર + ગામ નમૂના નં. ૨ & ગામ નમૂના નં. ૧૬ */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 items-stretch">
             {/* પેઢીનામા રજીસ્ટર */}
             <button
@@ -167,72 +164,139 @@ export function HomeScreen({
               </span>
             </button>
 
-            {/* નમૂનો ૨ */}
+            {/* ગામ નમૂના નં. ૨ */}
             <button
               type="button"
-              onClick={() =>
-                setUpcomingModal({
-                  title: 'ગામ નમૂનો નં. ૨',
-                  subtitle: 'બિન-ખેતી / આકારણી રજિસ્ટર વિગત',
-                  details:
-                    'ગામ નમૂનો નં. ૨ (સનદ, બિન-ખેતી હુકમ અને મહેસૂલી આકારણીની વિગત) માટેનું ડિજિટલ મોડ્યુલ હાલમાં વિકાસ હેઠળ છે અને ટૂંક સમયમાં ઉપલબ્ધ થશે.',
-                })
-              }
-              className="text-left h-full rounded-[20px] bg-light-surface-container border border-light-outline-variant/60 p-4 flex flex-col justify-between gap-4 transition-colors duration-150 hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+              onClick={() => onOpenNamunaFolder('n2')}
+              className="text-left h-full rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col justify-between gap-4 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
             >
               <div className="flex items-start justify-between gap-1.5">
-                <div className="w-10 h-10 rounded-[14px] bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-[14px] bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     description
                   </span>
                 </div>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-warning-container text-on-warning-container text-[11px] leading-[16px] font-semibold shrink-0">
-                  અપકમિંગ
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-success-container text-on-success-container text-[11px] leading-[16px] font-semibold shrink-0">
+                  લાઈવ
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <h3 className="text-[18px] leading-[26px] font-bold text-light-on-surface">
-                  નમૂનો ૨
+                <h3 className="text-[17px] leading-[24px] font-bold text-light-on-surface">
+                  ગામ નમૂના નં. ૨
                 </h3>
                 <p className="text-[12px] leading-[18px] text-light-on-surface-variant text-balance">
-                  ગામ નમૂનો નં. ૨ ની આકારણી વિગત
+                  ઉતારો / હકપત્રક રજીસ્ટરની નકલ
                 </p>
               </div>
             </button>
 
-            {/* નમૂનો ૧૬ */}
+            {/* ગામ નમૂના નં. ૧૬ */}
             <button
               type="button"
-              onClick={() =>
-                setUpcomingModal({
-                  title: 'ગામ નમૂનો નં. ૧૬',
-                  subtitle: 'વારસાઈ / મહેસૂલી નોંધણી વિગત',
-                  details:
-                    'ગામ નમૂનો નં. ૧૬ ની ડિજિટલ વિગતો અને ઓટો-રિપોર્ટ મોડ્યુલ ટૂંક સમયમાં અહીં લાઈવ કરવામાં આવશે.',
-                })
-              }
-              className="text-left h-full rounded-[20px] bg-light-surface-container border border-light-outline-variant/60 p-4 flex flex-col justify-between gap-4 transition-colors duration-150 hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+              onClick={() => onOpenNamunaFolder('n16')}
+              className="text-left h-full rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col justify-between gap-4 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
             >
               <div className="flex items-start justify-between gap-1.5">
-                <div className="w-10 h-10 rounded-[14px] bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-[14px] bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    fact_check
+                    water_drop
                   </span>
                 </div>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-warning-container text-on-warning-container text-[11px] leading-[16px] font-semibold shrink-0">
-                  અપકમિંગ
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-success-container text-on-success-container text-[11px] leading-[16px] font-semibold shrink-0">
+                  લાઈવ
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <h3 className="text-[18px] leading-[26px] font-bold text-light-on-surface">
-                  નમૂનો ૧૬
+                <h3 className="text-[17px] leading-[24px] font-bold text-light-on-surface">
+                  ગામ નમૂના નં. ૧૬
                 </h3>
                 <p className="text-[12px] leading-[18px] text-light-on-surface-variant">
-                  ગામ નમૂનો નં. ૧૬ ની વિગત
+                  પાણીના સાધનો / પિયત / નોંધણી અરજી
                 </p>
               </div>
             </button>
           </div>
+        </div>
+
+        {/* Additional Live Revenue Services Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
+          {/* ગામ નમૂના નં. ૧૨ */}
+          <button
+            type="button"
+            onClick={() => onOpenNamunaDoc('n12')}
+            className="text-left rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 flex items-center justify-between gap-3 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-[14px] bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                  eco
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h3 className="text-[16px] leading-[22px] font-bold text-light-on-surface truncate">
+                  ગામ નમૂના નં. ૧૨
+                </h3>
+                <p className="text-[12px] leading-[17px] text-light-on-surface-variant truncate">
+                  વાવેતરનો દાખલો
+                </p>
+              </div>
+            </div>
+            <span className="material-symbols-outlined text-[18px] text-light-on-surface-variant shrink-0" aria-hidden="true">
+              arrow_forward
+            </span>
+          </button>
+
+          {/* ચતુર્દિશાનો દાખલો */}
+          <button
+            type="button"
+            onClick={() => onOpenNamunaDoc('chat')}
+            className="text-left rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 flex items-center justify-between gap-3 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-[14px] bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                  explore
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h3 className="text-[16px] leading-[22px] font-bold text-light-on-surface truncate">
+                  ચતુર્દિશાનો દાખલો
+                </h3>
+                <p className="text-[12px] leading-[17px] text-light-on-surface-variant truncate">
+                  ખેતરની ચારે દિશાની વિગત
+                </p>
+              </div>
+            </div>
+            <span className="material-symbols-outlined text-[18px] text-light-on-surface-variant shrink-0" aria-hidden="true">
+              arrow_forward
+            </span>
+          </button>
+
+          {/* મહેસૂલી તલાટીશ્રીની પ્રવાસ ડાયરી */}
+          <button
+            type="button"
+            onClick={onOpenDiary}
+            className="text-left rounded-[20px] bg-light-surface-container-lowest border border-light-secondary/35 p-4 flex items-center justify-between gap-3 shadow-sm transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-[14px] bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                  edit_calendar
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h3 className="text-[16px] leading-[22px] font-bold text-light-on-surface truncate">
+                  તલાટી પ્રવાસ ડાયરી
+                </h3>
+                <p className="text-[12px] leading-[17px] text-light-on-surface-variant truncate">
+                  રોજની નોંધ અને માસિક PDF
+                </p>
+              </div>
+            </div>
+            <span className="material-symbols-outlined text-[18px] text-light-on-surface-variant shrink-0" aria-hidden="true">
+              arrow_forward
+            </span>
+          </button>
         </div>
 
         {/* Saved Pedhinamu Certificates History (appears when records exist) */}
@@ -296,69 +360,6 @@ export function HomeScreen({
 
       {/* Bottom Manager Card (Clickable WhatsApp Link) */}
       <ManagerFooter variant="expanded" />
-
-      {/* Upcoming Service Modal */}
-      {upcomingModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={() => setUpcomingModal(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="upcoming-modal-title"
-            className="w-full max-w-md rounded-t-[24px] sm:rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-1 bg-light-outline-variant rounded-full mx-auto sm:hidden" />
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="self-start px-2 py-0.5 rounded-md bg-warning-container text-on-warning-container text-[11px] font-semibold">
-                  ટૂંક સમયમાં ઉપલબ્ધ
-                </span>
-                <h3 id="upcoming-modal-title" className="text-[20px] font-bold text-light-on-surface">
-                  {upcomingModal.title}
-                </h3>
-                <p className="text-[13px] font-medium text-light-on-surface-variant">
-                  {upcomingModal.subtitle}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setUpcomingModal(null)}
-                aria-label="બંધ કરો"
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full bg-light-surface-container text-light-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  close
-                </span>
-              </button>
-            </div>
-            <p className="text-[14px] leading-[22px] text-light-on-surface-variant">
-              {upcomingModal.details}
-            </p>
-            <div className="flex items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setUpcomingModal(null)}
-                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-full bg-light-surface-container-high text-light-on-surface text-[14px] font-semibold"
-              >
-                ઠીક છે
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUpcomingModal(null);
-                  onOpenPedhinamu(false);
-                }}
-                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary text-[14px] font-semibold"
-              >
-                પેઢીનામું ખોલો
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

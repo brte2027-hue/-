@@ -53,13 +53,15 @@ export function createEmptyPedhinamu(guest?: {
   taluka?: string;
   dist?: string;
 } | null): PedhinamuFormData {
-  const village = guest?.sejo ? guest.sejo.replace(/\s*સેજો\s*/g, '').trim() : '';
+  const seja = guest?.sejo || '';
+  const village = seja ? seja.replace(/\s*સેજો\s*/g, '').trim() : '';
   const taluka = guest?.taluka || '';
   const dist = guest?.dist || '';
 
   return {
     id: `PDH-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
     createdAt: new Date().toISOString(),
+    seja,
     village,
     taluka,
     dist,

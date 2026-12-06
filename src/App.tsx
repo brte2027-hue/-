@@ -3,13 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DiaryScreen } from './components/DiaryScreen';
 import { GuestLoginScreen } from './components/GuestLoginScreen';
 import { HomeScreen } from './components/HomeScreen';
+import { NamunaScreen } from './components/NamunaScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PedhinamuFormScreen } from './components/PedhinamuFormScreen';
 import { RegisterScreen } from './components/RegisterScreen';
-import { AppScreen, GuestUser, PedhinamuFormData } from './types';
+import { AppScreen, GuestUser, NamunaDocId, NamunaFolderKey, PedhinamuFormData } from './types';
 import { createEmptyPedhinamu } from './utils/gujarati';
 
 const GUEST_STORAGE_KEY = 'saral_guest_user';
@@ -34,6 +36,10 @@ export default function App() {
     return saved?.verified ? 'home' : 'login';
   });
 
+  const [namunaFolder, setNamunaFolder] = useState<NamunaFolderKey | null>(null);
+  const [namunaDocId, setNamunaDocId] = useState<NamunaDocId | null>(null);
+  const namunaBackRef = useRef<(() => boolean) | null>(null);
+
   const [savedRecords, setSavedRecords] = useState<PedhinamuFormData[]>(() => {
     return readJson<PedhinamuFormData[]>(RECORDS_STORAGE_KEY) ?? [];
   });
@@ -55,8 +61,17 @@ export default function App() {
   useEffect(() => {
     const win = window as unknown as { appBack?: () => boolean };
     win.appBack = () => {
-      if (screen === 'register' || screen === 'pedhinamu') {
-        document.body.classList.remove('preg', 'pdocs');
+      if (screen === 'namuna') {
+        document.body.classList.remove('preg', 'pdocs', 'pnm', 'pm-land', 'pm-port');
+        document.getElementById('regpage')?.remove();
+        if (namunaBackRef.current) {
+          return namunaBackRef.current();
+        }
+        setScreen('home');
+        return true;
+      }
+      if (screen === 'register' || screen === 'pedhinamu' || screen === 'diary') {
+        document.body.classList.remove('preg', 'pdocs', 'pnm', 'pm-land', 'pm-port');
         document.getElementById('regpage')?.remove();
         setScreen('home');
         return true;
@@ -92,6 +107,18 @@ export default function App() {
       }
     }
     setScreen('pedhinamu');
+  };
+
+  const handleOpenNamunaFolder = (folder: NamunaFolderKey) => {
+    setNamunaFolder(folder);
+    setNamunaDocId(null);
+    setScreen('namuna');
+  };
+
+  const handleOpenNamunaDoc = (docId: NamunaDocId) => {
+    setNamunaFolder(null);
+    setNamunaDocId(docId);
+    setScreen('namuna');
   };
 
   const handleFormChange = (updated: PedhinamuFormData) => {
@@ -152,6 +179,19 @@ export default function App() {
           user={guestUser}
           onBackHome={() => setScreen('home')}
         />
+      ) : screen === 'namuna' ? (
+        <NamunaScreen
+          user={guestUser}
+          initialFolder={namunaFolder}
+          initialDocId={namunaDocId}
+          backHandlerRef={namunaBackRef}
+          onBackHome={() => setScreen('home')}
+        />
+      ) : screen === 'diary' ? (
+        <DiaryScreen
+          user={guestUser}
+          onBackHome={() => setScreen('home')}
+        />
       ) : (
         <HomeScreen
           user={guestUser}
@@ -160,6 +200,9 @@ export default function App() {
           onEditProfile={() => setScreen('login')}
           onOpenPedhinamu={handleOpenPedhinamu}
           onOpenRegister={() => setScreen('register')}
+          onOpenNamunaFolder={handleOpenNamunaFolder}
+          onOpenNamunaDoc={handleOpenNamunaDoc}
+          onOpenDiary={() => setScreen('diary')}
           onViewSavedCertificate={handleViewSavedRecord}
           onDeleteSavedRecord={handleDeleteSavedRecord}
         />

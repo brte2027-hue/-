@@ -103,10 +103,18 @@ export function PedhinamuFormScreen({
     onChange(updated);
   };
 
-  const handleGlobalField = (field: 'village' | 'taluka' | 'dist', rawValue: string) => {
+  const handleGlobalField = (
+    field: 'seja' | 'village' | 'taluka' | 'dist',
+    rawValue: string
+  ) => {
     const v = rawValue;
     const trimmed = v.trim();
-    if (field === 'village') {
+    if (field === 'seja') {
+      markDirty({
+        ...formData,
+        seja: v,
+      });
+    } else if (field === 'village') {
       markDirty({
         ...formData,
         village: v,
@@ -411,6 +419,17 @@ export function PedhinamuFormScreen({
           {activeStep === 0 && (
             <div className="no-print flex flex-col gap-4">
               <section className="rounded-[20px] bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm">
+                <label className="flex flex-col gap-1">
+                  <span className="text-[13px] font-bold text-light-on-surface">સેજાનું નામ</span>
+                  <input
+                    type="text"
+                    value={formData.seja || ''}
+                    onChange={(e) => handleGlobalField('seja', e.target.value)}
+                    placeholder="દા.ત. રાનેર સેજો"
+                    className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[16px] text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                  />
+                </label>
+
                 <label className="flex flex-col gap-1">
                   <span className="text-[13px] font-bold text-light-on-surface">ગામનું નામ</span>
                   <input
@@ -1106,20 +1125,6 @@ export function PedhinamuFormScreen({
                   </div>
                 );
               })()}
-
-              <label className="flex flex-col gap-1">
-                <span className="text-[13px] font-semibold text-light-on-surface">
-                  સ્વ-ઘોષણા પરિશિષ્ટ (અરજીની PDF માં છપાશે: વારસાઈ → પરિશિષ્ટ-૧, હયાતીમાં હક દાખલ → પરિશિષ્ટ-૨)
-                </span>
-                <select
-                  value={formData.oth.appx || ''}
-                  onChange={(e) => updateOth({ appx: e.target.value as '' | '1' })}
-                  className="w-full rounded-[12px] bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 text-[15px] text-light-on-surface"
-                >
-                  <option value="">છાપવું નહીં</option>
-                  <option value="1">છાપવું</option>
-                </select>
-              </label>
 
               <DocProofSlots
                 label="જમીન / મિલકત / દાખલાનો પુરાવો"
