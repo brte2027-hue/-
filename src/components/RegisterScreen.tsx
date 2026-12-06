@@ -40,19 +40,27 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
 
   const regoutRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const originalTitleRef = useRef<string>(typeof document !== 'undefined' ? document.title : '');
 
   const cleanupRegisterPrint = () => {
-    document.body.classList.remove('preg');
+    document.body.classList.remove('preg', 'pm-land', 'pm-port');
     const styleEl = document.getElementById('regpage');
     if (styleEl) styleEl.remove();
+    document.title = originalTitleRef.current;
   };
 
   useEffect(() => {
-    const onAfterPrint = () => cleanupRegisterPrint();
+    const title0 = originalTitleRef.current;
+    const onAfterPrint = () => {
+      document.body.classList.remove('preg', 'pm-land', 'pm-port');
+      const styleEl = document.getElementById('regpage');
+      if (styleEl) styleEl.remove();
+      document.title = title0;
+    };
     window.addEventListener('afterprint', onAfterPrint);
     return () => {
       window.removeEventListener('afterprint', onAfterPrint);
-      cleanupRegisterPrint();
+      onAfterPrint();
     };
   }, []);
 
@@ -98,9 +106,11 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
 
     const styleEl = document.createElement('style');
     styleEl.id = 'regpage';
-    styleEl.textContent = '@page{size:A4 landscape;margin:8mm}';
+    styleEl.textContent =
+      '@page{size:A4 landscape;margin:8mm;@top-left{content:none!important}@top-center{content:none!important}@top-right{content:none!important}@bottom-left{content:none!important}@bottom-center{content:none!important}@bottom-right{content:none!important}}';
     document.head.append(styleEl);
     document.body.classList.add('preg');
+    document.title = 'પેઢીનામા રજીસ્ટર - ' + effectiveYear;
     window.scrollTo(0, 0);
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;

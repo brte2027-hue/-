@@ -252,13 +252,14 @@
   margin: 0 0 2px;
 }
 
+#out .page.land,
 #out .page.landscape,
 #out .page.cont.landscape {
   width: 279.2mm;
   height: 215.9mm;
-  padding: 8mm 18mm 12mm;
 }
 
+#out .page.land .rb,
 #out .page.landscape .rb {
   padding-bottom: 18mm;
 }
@@ -419,11 +420,23 @@
 @media print {
   @page {
     size: letter portrait;
-    margin: 0;
+    margin: 0 !important;
+    @top-left { content: none !important; }
+    @top-center { content: none !important; }
+    @top-right { content: none !important; }
+    @bottom-left { content: none !important; }
+    @bottom-center { content: none !important; }
+    @bottom-right { content: none !important; }
   }
   @page land {
     size: letter landscape;
-    margin: 0;
+    margin: 0 !important;
+    @top-left { content: none !important; }
+    @top-center { content: none !important; }
+    @top-right { content: none !important; }
+    @bottom-left { content: none !important; }
+    @bottom-center { content: none !important; }
+    @bottom-right { content: none !important; }
   }
   html > *:not(head):not(body) {
     display: none !important;
@@ -460,6 +473,7 @@
     break-after: page;
     page-break-after: always;
   }
+  #out .page.land,
   #out .page.landscape,
   #out .page.cont.landscape {
     page: land;
@@ -468,6 +482,18 @@
   #docs .page:last-child {
     break-after: auto;
     page-break-after: auto;
+  }
+  body.pm-land #out .page:not(.land) {
+    display: none !important;
+  }
+  body.pm-port #out .page.land {
+    display: none !important;
+  }
+  body.pm-land #out .page,
+  body.pm-port #out .page {
+    break-before: page;
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
   body:not(.pdocs):not(.preg) #out {
     display: block !important;

@@ -41,7 +41,8 @@ const idLine = (o: { idtype: IdType; idno: string }): string =>
 export const normalizeUseType = (val: string | undefined): PedhinamuUseType =>
   val === 'જમીન' || val === 'મિલકત' || val === 'જાતિના દાખલા' ? val : 'જમીન';
 
-export const noKids = (h: HeirNode): boolean => h.fam === 'unmarried';
+export const noHeirRel = (h: HeirNode): boolean => /(પત્ની|વધ[ુૂ]|વહુ)\s*$/.test(h.rel || '');
+export const noKids = (h: HeirNode): boolean => h.fam === 'unmarried' || noHeirRel(h);
 export const isSpouse = (h: HeirNode): boolean => /પત્ની|પતિ|પુત્રવધ[ુૂ]|વહુ/.test(h.rel || '');
 export const isWife = (h: HeirNode): boolean => /પત્ની|પુત્રવધ[ુૂ]/.test(h.rel || '');
 export const isMinor = (h: HeirNode): boolean => !h.dead && !!h.age && +digits(h.age) < 18;
@@ -329,6 +330,7 @@ export function renderPedhinamuToContainer(
   const { app: a, dead, p1, p2, oth: o, heirs } = data;
   const isHayati = data.type === 'hayati';
   const nos = serials(heirs);
+  const numbered = [...nos.keys()].some(isMinor);
   const useVal = normalizeUseType(o.use);
 
   const pic = (obj: { photo?: string; geo?: string }) =>
@@ -336,7 +338,7 @@ export function renderPedhinamuToContainer(
 
   const card = (h: HeirNode) => {
     const lines = [
-      `(${gn(nos.get(h) || 0)})`,
+      ...(numbered ? [`(${gn(nos.get(h) || 0)})`] : []),
       `<b>${isMinor(h) ? 'સગીર ' : ''}${esc(h.name)}</b>`,
       `(${esc(h.rel)})`,
     ];
@@ -465,7 +467,7 @@ ${guardianNotes(heirs)
     (q as HTMLElement).style.height = side;
   });
 
-  const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c4c4c4" transform="rotate(-8 55 13)">${code}</text></svg>`;
+  const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#000000" fill-opacity="0.11" transform="rotate(-8 55 13)">${code}</text></svg>`;
   const treeBox = outEl.querySelector('#treebox') as HTMLElement | null;
   const markBg = `url("data:image/svg+xml,${encodeURIComponent(mark)}")`;
   if (treeBox) treeBox.style.backgroundImage = markBg;
@@ -513,16 +515,21 @@ ${guardianNotes(heirs)
     const single = Boolean(pageEl && pageEl.classList.contains('single'));
     const GAP = single ? 4 : 8;
     const V = single ? 8 : 12;
+    const CAP =
+      pageEl && (pageEl.classList.contains('land') || pageEl.classList.contains('landscape'))
+        ? 12
+        : rowLimit;
 
     const painter = () => {
       const out: string[] = [];
       let right = 0;
       let height = 0;
+      const T = 1.7;
       const line = (x: number, y: number, w: number, h: number) =>
         out.push(
-          `<i style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${
-            w ? 'border-top' : 'border-left'
-          }:1px solid #000"></i>`
+          w
+            ? `<i style="position:absolute;left:${x - T / 2}px;top:${y - T / 2}px;width:${w + T}px;height:${T}px;background:#000"></i>`
+            : `<i style="position:absolute;left:${x - T / 2}px;top:${y}px;width:${T}px;height:${h}px;background:#000"></i>`
         );
       const put = (n: LayoutNode, x: number, y: number) => {
         out.push(
@@ -827,7 +834,7 @@ ${guardianNotes(heirs)
     };
     let part = 0;
     for (let at = 0; at < Math.max(1, trees.length); ) {
-      let take = trees.slice(at, at + rowLimit).length;
+      let take = trees.slice(at, at + CAP).length;
       let d = arrange(trees.slice(at, at + take), part);
       while (take > 1 && d.w > W / 0.62) {
         d = arrange(trees.slice(at, at + --take), part);
@@ -865,13 +872,13 @@ ${guardianNotes(heirs)
     ];
     inner.innerHTML = '';
     let page = first;
-    const isLand = first.classList.contains('landscape');
+    const isLand = first.classList.contains('land');
     groups.forEach((g) => {
       const i = page.firstElementChild as HTMLElement;
       i.append(...g);
       if (i.getBoundingClientRect().height > room(page) && i.children.length > g.length) {
         const next = document.createElement('div');
-        next.className = isLand ? 'page cont landscape' : 'page cont';
+        next.className = isLand ? 'page cont land' : 'page cont';
         const nextInner = document.createElement('div');
         nextInner.className = 'inner';
         next.append(nextInner);
@@ -883,7 +890,7 @@ ${guardianNotes(heirs)
     });
     if (outEl.querySelectorAll('.page').length === 2) {
       const next = document.createElement('div');
-      next.className = isLand ? 'page cont landscape' : 'page cont';
+      next.className = isLand ? 'page cont land' : 'page cont';
       const nextInner = document.createElement('div');
       nextInner.className = 'inner';
       next.append(nextInner);
@@ -906,95 +913,68 @@ ${guardianNotes(heirs)
   const rootCardEl = one.querySelector('.tree .root>.card');
   const rootHTML = rootCardEl ? rootCardEl.innerHTML : '';
 
-  let maxRowLen = heirs.length;
-  (function findMaxRow(list: HeirNode[]) {
-    if (list.length > maxRowLen) maxRowLen = list.length;
-    list.forEach((h) => {
-      if (h.dead) {
-        const k = kidsOf(h);
-        const effLen = k.length + (h.fam === 'nochild' && k.length ? 1 : 0);
-        if (effLen > maxRowLen) maxRowLen = effLen;
-        findMaxRow(k);
-      }
-    });
-  })(heirs);
+  const maxBranch = Math.max(
+    heirs.length,
+    ...[...nos.keys()].filter((h) => h.dead).map((h) => kidsOf(h).length)
+  );
 
-  const fitSingleOnPage = (p: HTMLElement, rowLimit: number, minF: number, minZoom: number): boolean => {
-    p.classList.add('single');
-    const innerEl = p.firstElementChild as HTMLElement;
+  const layout = (L: boolean): boolean => {
+    one.classList.toggle('land', L);
+    const innerEl = one.firstElementChild as HTMLElement;
     innerEl.style.zoom = '';
+    one.style.lineHeight = '';
     let f = 20.5;
-    setFont(p, f);
-    layoutTree(rootHTML, rowLimit);
-    while (tall(p) && f > minF) {
+    setFont(one, f);
+    layoutTree(rootHTML);
+    const single = nos.size <= 14;
+    one.classList.add('single');
+    setFont(one, f);
+    layoutTree(rootHTML);
+    const min = single ? 8.5 : 10;
+    while (tall(one) && f > min) {
       f -= 0.25;
-      setFont(p, f);
-      layoutTree(rootHTML, rowLimit);
+      setFont(one, f);
+      layoutTree(rootHTML);
     }
-    let y = 1;
-    while (tall(p) && y > minZoom) {
-      y -= 0.02;
-      innerEl.style.zoom = String(y);
-    }
-    if (!tall(p) && !innerEl.style.zoom) {
-      let lh = parseFloat(p.style.lineHeight);
-      while (!tall(p) && lh < 2.3) {
-        lh += 0.02;
-        p.style.lineHeight = String(lh);
+    if (single) {
+      let y = 1;
+      while (tall(one) && y > 0.5) {
+        y -= 0.02;
+        innerEl.style.zoom = String(y);
       }
-      if (tall(p)) p.style.lineHeight = String(lh - 0.02);
     }
-    return !tall(p);
-  };
-
-  const paginateFrom = (p: HTMLElement, rowLimit: number) => {
-    p.classList.remove('single');
-    (p.firstElementChild as HTMLElement).style.zoom = '';
-    let f = 20.5;
-    setFont(p, f);
-    layoutTree(rootHTML, rowLimit);
-    while (tall(p) && f > 13) {
-      f -= 0.25;
-      setFont(p, f);
-      layoutTree(rootHTML, rowLimit);
+    const paged = !single && tall(one);
+    if (paged) {
+      one.classList.remove('single');
+      f = 20.5;
+      setFont(one, f);
+      layoutTree(rootHTML);
+      while (tall(one) && f > 13) {
+        f -= 0.25;
+        setFont(one, f);
+        layoutTree(rootHTML);
+      }
     }
-    if (tall(p)) {
-      paginate(p);
+    if (!paged && !innerEl.style.zoom) {
+      let lh = parseFloat(one.style.lineHeight);
+      while (!tall(one) && lh < 2.3) {
+        lh += 0.02;
+        one.style.lineHeight = String(lh);
+      }
+      if (tall(one)) one.style.lineHeight = String(lh - 0.02);
     }
+    return paged;
   };
 
   const mode = options?.layoutMode ?? 'auto';
+  let paged: boolean;
   if (mode === 'landscape') {
-    one.classList.add('landscape');
-    const fits = fitSingleOnPage(one, 12, 8.5, 0.55);
-    if (!fits) paginateFrom(one, 12);
+    paged = layout(true);
   } else if (mode === 'portrait') {
-    one.classList.remove('landscape');
-    const minF = nos.size <= 14 ? 8.5 : 10;
-    const minZoom = nos.size <= 14 ? 0.5 : 1;
-    const fits = fitSingleOnPage(one, 8, minF, minZoom);
-    if (!fits) paginateFrom(one, 8);
+    paged = layout(false);
   } else {
-    if (maxRowLen <= 8) {
-      one.classList.remove('landscape');
-      const minF = nos.size <= 14 ? 8.5 : 10;
-      const minZoom = nos.size <= 14 ? 0.5 : 1;
-      const fitsPortrait = fitSingleOnPage(one, 8, minF, minZoom);
-      if (!fitsPortrait) {
-        one.classList.add('landscape');
-        const fitsLandscape = fitSingleOnPage(one, 12, 9, 0.7);
-        if (!fitsLandscape) {
-          one.classList.remove('landscape');
-          paginateFrom(one, 8);
-        }
-      }
-    } else {
-      one.classList.add('landscape');
-      const fitsLandscape = fitSingleOnPage(one, 12, 8.5, 0.62);
-      if (!fitsLandscape) {
-        paginateFrom(one, 12);
-      }
-    }
+    paged = layout(maxBranch > 8);
+    if (paged && !one.classList.contains('land')) paged = layout(true);
   }
 
   // Page 2 always stays strictly on 1 single portrait page
@@ -1008,6 +988,10 @@ ${guardianNotes(heirs)
   while (tall(two) && z > 0.5) {
     z -= 0.02;
     (two.firstElementChild as HTMLElement).style.zoom = String(z);
+  }
+
+  if (paged) {
+    paginate(one);
   }
 
   const all = outEl.querySelectorAll('.page');
@@ -1024,24 +1008,40 @@ ${guardianNotes(heirs)
         .filter(Boolean)
     ),
   ].join('/');
-  const info =
-    'સહી/સિક્કા અને ' + cards + '/મોબાઈલ નંબર સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય • ';
-  const unit = 'VERIFIED COPY • ';
+  const villageVal = data.village.trim() || a.addr || '';
+  const talukaVal = data.taluka.trim() || a.taluka || '';
+  const distVal = data.dist.trim() || a.dist || '';
+  const base =
+    'સહી/સિક્કા અને ' + cards + '/મોબાઈલ નંબર સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય';
+  const full =
+    base +
+    ' • મહેસૂલી તલાટીશ્રીની કચેરી, ' +
+    villageVal +
+    ', તા. ' +
+    talukaVal +
+    ', જિ. ' +
+    distVal +
+    ' • ' +
+    base;
   const cx = document.createElement('canvas').getContext('2d');
-  let size = 8.5;
-  let sideMicro = unit;
+  let iw = 400;
   if (cx) {
     cx.font = '8.5px sans-serif';
-    const iw = cx.measureText(info).width;
-    const uw = cx.measureText(unit).width;
-    size = Math.min(8.5, (8.5 * 975) / (iw + 2 * uw));
-    sideMicro = unit.repeat(Math.max(1, Math.floor(((975 * 8.5) / size - iw) / 2 / uw)));
+    iw = cx.measureText(full).width || 400;
   }
-  const micro = `<svg viewBox="0 0 12 1000" preserveAspectRatio="xMidYMid meet"><text transform="translate(3 500) rotate(90)" text-anchor="middle" font-size="${size}" font-family="sans-serif" fill="#888">${esc(sideMicro + info + sideMicro.slice(0, -3))}</text></svg>`;
+  const microFor = (len: number) => {
+    const size = Math.min(8.5, (8.5 * (len - 25)) / iw);
+    return `<svg viewBox="0 0 12 ${len}" preserveAspectRatio="xMidYMid meet"><text transform="translate(3 ${len / 2}) rotate(90)" text-anchor="middle" font-size="${size}" font-family="sans-serif" fill="#888">${esc(full)}</text></svg>`;
+  };
+  const micro = microFor(1000);
+  const microL = microFor(710);
   outEl.dataset.edge = micro;
 
+  all.forEach((p) => {
+    const m = p.classList.contains('land') ? microL : micro;
+    p.insertAdjacentHTML('beforeend', `<div class="micro l">${m}</div><div class="micro r">${m}</div>`);
+  });
   all.forEach((p, i) => {
-    p.insertAdjacentHTML('beforeend', `<div class="micro l">${micro}</div><div class="micro r">${micro}</div>`);
     p.insertAdjacentHTML(
       'beforeend',
       `<div class="bar">${barSvg(code)}<br>${code}</div><div class="pno">Page ${i + 1} of ${all.length}</div>`
@@ -1052,14 +1052,97 @@ ${guardianNotes(heirs)
     code,
     edge: micro,
     pageCount: all.length,
-    page1Landscape: one.classList.contains('landscape'),
+    page1Landscape: one.classList.contains('land'),
   };
+}
+
+function buildHeirRows(heirs: HeirNode[]): string[] {
+  const nos = serials(heirs);
+  const rows: string[] = [];
+  (function walk(l: HeirNode[], up: number) {
+    l.forEach((x) => {
+      const n = nos.get(x) || 1;
+      rows[n - 1] = `<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${
+        x.dead ? 'મૈયત' : x.age ? esc(x.age) : '—'
+      }</td><td>${esc(x.rel)}${up ? ' (ક્રમ ' + gn(up) + ' ના)' : ''}</td></tr>`;
+      if (x.dead) walk(kidsOf(x), n);
+    });
+  })(heirs, 0);
+  return rows;
+}
+
+function buildAppendixPageElement(data: PedhinamuFormData): HTMLElement {
+  const { app: a, dead, oth: o, heirs } = data;
+  const h = data.type === 'hayati';
+  const useVal = normalizeUseType(o.use);
+  const village = data.village.trim() || a.addr;
+  const taluka = data.taluka.trim() || a.taluka;
+  const dist = data.dist.trim() || a.dist;
+  const loc = `મોજે ${F(o.lvillage || village, 18)}, તાલુકો ${F(o.ltaluka || taluka, 16)}, જીલ્લો ${F(o.ldist || dist, 14)}`;
+  const lead = useVal === 'જમીન' ? (h ? 'હયાતીમાં હક દાખલના કામે' : 'વારસાઈ માટે') : useVal + ' માટે';
+  const useLine =
+    useVal === 'જમીન'
+      ? `${lead} / ${loc} ના ખાતા નંબર ${F(o.khata, 14)}, બ્લોક/ સર્વે નં. ${F(o.survey, 14)}`
+      : useVal === 'મિલકત'
+        ? `${lead} / ${loc} ની મિલકત : ${F(o.property, 30)}`
+        : `પેઢીનામાનો ઉપયોગ ${lead} કરવાનો છે.`;
+  const caste = useVal === 'જાતિના દાખલા';
+  const died =
+    dead.dmode === 'years'
+      ? `<span class="f">${ago(dead)}</span>`
+      : `${F(dshow(dead), 16)} ના રોજ`;
+  const addr = [a.addr, a.taluka && 'તાલુકો ' + a.taluka, a.dist && 'જીલ્લો ' + a.dist]
+    .filter(Boolean)
+    .join(', ');
+  const open = `આથી અમો નીચે સહી કરનાર ${F(a.name, 26)} ઉ.વ. ${F(a.age, 5)} ધંધો ${F(a.job, 14)} રહે. ${F(addr, 30)}. તે અમારા ધર્મના સોગંદ ઉપર જાહેર કરીએ છીએ કે, અમો ઉપરના સરનામે રહીએ છીએ,`;
+  const body = h
+    ? `${open} ${caste ? '' : 'અમારી માલિકીની/ કબજા ભોગવટાની સ્થાવર મિલકત નીચે મુજબ છે. '}${useLine} અમો અમારી હયાતીમાં ઉક્ત મિલકતની વહેંચણી કરવા માંગતા હોઈ અમારા સીધી લીટીના કાયદેસરના વારસદારના નામો નીચે મુજબના છે.`
+    : `${open} અમારા ${F(a.rel, 12)} નું ${died} અવસાન થયેલ છે. ${caste ? '' : 'મહુમની માલિકીની/ કબજા ભોગવટાની સ્થાવર મિલકત નીચે મુજબ છે. '}${useLine} અમો તેઓના કાયદેસરના નીચે મુજબના વારસદારો છીએ.`;
+  const tail =
+    (h ? '' : `આમ, અમો ઉપર મુજબના ${F(dead.name, 26)} મરનારના કાયદેસરના વારસદારો છીએ. `) +
+    'જેમાં પરિણિત/અપરિણિત દિકરીઓનો પણ સમાવેશ કરવામાં આવેલ છે. જેની અમો ખાત્રી આપીએ છીએ. તે સિવાય તેઓના અન્ય કોઈ વારસો નથી. તે સોગંદ ઉપર જાહેર કરીએ છીએ.';
+  const pic = (obj: { photo?: string; geo?: string }) =>
+    `<div class="photo"><img src="${obj.photo || ''}">${obj.geo || ''}</div>`;
+
+  const page = document.createElement('div');
+  page.className = 'page arji appx';
+  page.innerHTML = `<div class="inner">
+<div class="c at"><u>પરિશિષ્ટ–${h ? '૨' : '૧'}</u></div>
+<div class="c asub">સ્વ–ઘોષણા (Self-Declaration)</div>
+<div class="c">(સીધી લીટીના ${h ? 'વારસોની કૌટુંબિક વહેંચણી' : 'વારસદારોની વારસાઈ'}ના કિસ્સા માટે)</div>
+<p style="margin-top:4mm">${body}</p>
+<table class="alist"><tr><th>અનુ. નં</th><th>નામ</th><th>ઉ.વ.આ.</th><th>સંબંધ</th></tr>${buildHeirRows(heirs).join('')}</table>
+<p>${tail}</p>
+<p>આ સ્વ-ઘોષણામાં જણાવેલ હકીકત ખરી અને સાચી છે. જો કોઈપણ હકીકત ખોટી જણાય તો તે માટે હું જવાબદાર થઈશ. તે હું જાણું છું. ખોટી સ્વ-ઘોષણા કરવી તે ફોજદારી ગુન્હો બને છે. તે હું જાણું છું.</p>
+<div class="asign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F(dt(o.date))}</div>${pic(a)}<div>સહી...............................<br>(અરજદારની સહી)</div></div></div>`;
+  return page;
+}
+
+function addAppendixPage(host: HTMLElement, data: PedhinamuFormData): HTMLElement {
+  const p = buildAppendixPageElement(data);
+  host.append(p);
+  const tall = () => (p.firstElementChild as HTMLElement).getBoundingClientRect().height > room(p);
+  let f = 15;
+  const set = () => {
+    p.style.fontSize = f + 'px';
+    p.style.lineHeight = String(f > 13 ? 1.65 : 1.45);
+  };
+  set();
+  while (tall() && f > 10.5) {
+    f -= 0.25;
+    set();
+  }
+  let z = 1;
+  while (tall() && z > 0.6) {
+    z -= 0.02;
+    (p.firstElementChild as HTMLElement).style.zoom = String(z);
+  }
+  return p;
 }
 
 function buildArjiPageElement(data: PedhinamuFormData): HTMLElement {
   const { app: a, dead, oth: o, heirs } = data;
   const h = data.type === 'hayati';
-  const nos = serials(heirs);
   const useVal = normalizeUseType(o.use);
   const village = data.village.trim() || a.addr;
   const taluka = data.taluka.trim() || a.taluka;
@@ -1087,16 +1170,7 @@ function buildArjiPageElement(data: PedhinamuFormData): HTMLElement {
   const pic = (obj: { photo?: string; geo?: string }) =>
     `<div class="photo"><img src="${obj.photo || ''}">${obj.geo || ''}</div>`;
 
-  const rows: string[] = [];
-  (function walk(l: HeirNode[], up: number) {
-    l.forEach((x) => {
-      const n = nos.get(x) || 1;
-      rows[n - 1] = `<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${
-        x.dead ? 'મૈયત' : x.age ? esc(x.age) : '—'
-      }</td><td>${esc(x.rel)}${up ? ' (ક્રમ ' + gn(up) + ' ના)' : ''}</td></tr>`;
-      if (x.dead) walk(kidsOf(x), n);
-    });
-  })(heirs, 0);
+  const rows = buildHeirRows(heirs);
 
   const page = document.createElement('div');
   page.className = 'page arji';
@@ -1189,8 +1263,7 @@ export function buildProofList(
 export function renderProofsToContainer(
   docsEl: HTMLElement,
   data: PedhinamuFormData,
-  securityCode: string,
-  microSvg = ''
+  securityCode: string
 ): { ok: boolean; error?: string } {
   docsEl.innerHTML = '';
   if (!securityCode) {
@@ -1210,13 +1283,21 @@ export function renderProofsToContainer(
   arji.forEach((p, i) =>
     p.insertAdjacentHTML(
       'beforeend',
-      `<div class="micro l">${microSvg}</div><div class="micro r">${microSvg}</div><div class="bar">${barSvg(
-        securityCode
-      )}<br>${securityCode}</div><div class="pno">અરજી${
+      `<div class="bar">${barSvg(securityCode)}<br>${securityCode}</div><div class="pno">અરજી${
         arji.length > 1 ? ' ' + gn(i + 1) + '/' + gn(arji.length) : ''
       }</div>`
     )
   );
+  if (data.oth.appx === '1') {
+    const ap = addAppendixPage(host, data);
+    ap.insertAdjacentHTML(
+      'beforeend',
+      `<div class="bar">${barSvg(securityCode)}<br>${securityCode}</div><div class="pno">પરિશિષ્ટ–${
+        data.type === 'hayati' ? '૨' : '૧'
+      }</div>`
+    );
+    arji.push(ap);
+  }
   docsEl.append(...arji);
   host.remove();
 

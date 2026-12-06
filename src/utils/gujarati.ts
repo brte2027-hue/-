@@ -131,6 +131,7 @@ export function createEmptyPedhinamu(guest?: {
       khata: '',
       survey: '',
       property: '',
+      appx: '',
       docs: [null, null],
     },
   };

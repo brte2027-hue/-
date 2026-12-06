@@ -91,6 +91,7 @@ export interface OtherDetails {
   khata: string;
   survey: string;
   property: string;
+  appx?: '' | '1';
   docs: (string | null)[];
 }
 
