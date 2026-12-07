@@ -466,6 +466,7 @@
     margin: 0 !important;
     padding: 0 !important;
     width: auto !important;
+    min-width: 0 !important;
     max-width: none !important;
     min-height: 0 !important;
     height: auto !important;
@@ -484,9 +485,11 @@
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    zoom: 1 !important;
   }
   #out .page,
   #docs .page {
+    box-sizing: border-box !important;
     margin: 0 !important;
     box-shadow: none !important;
     break-after: page;
@@ -549,6 +552,7 @@
     padding: 0 !important;
   }
   body.pnm .nmp {
+    box-sizing: border-box !important;
     margin: 0 !important;
     box-shadow: none !important;
     break-after: page;
@@ -561,9 +565,18 @@
     break-after: auto;
     page-break-after: auto;
   }
+  #out #treebox,
+  #out .trow,
+  #out .p2 table,
+  .nmwm {
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 
@@ -601,10 +614,19 @@
 .nmin {
   height: calc(100% - 9mm);
   overflow: hidden;
-  background-repeat: repeat;
-  background-position: 0 0;
+}
+
+.nmwm {
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
+}
+
+.nmwm .nmt tr,
+.nmwm .nmt td,
+.nmwm .nmt th {
+  background: transparent !important;
 }
 
 .nmfoot {

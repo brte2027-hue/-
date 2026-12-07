@@ -38,6 +38,7 @@ export interface NamunaDirs {
 export interface NamunaDocData {
   rows?: Record<string, string>[];
   sno?: string;
+  skind?: 'નવો' | 'જુનો';
   sold?: string;
   area?: string;
   owners?: string;
@@ -74,6 +75,7 @@ export interface NamunaDocMeta {
   fname: string;
   land: boolean;
   photoApp?: boolean;
+  nocode?: boolean;
 }
 
 export const NAMUNA_FOLDERS: Record<
@@ -164,6 +166,7 @@ export const NAMUNA_DOCS: Record<NamunaDocId, NamunaDocMeta> = {
     fname: 'ગા.ન.૧૬ નોંધણી અરજી',
     land: false,
     photoApp: true,
+    nocode: true,
   },
   chat: {
     id: 'chat',
@@ -214,7 +217,7 @@ export function createInitialNamunaDocData(docId: NamunaDocId): NamunaDocData {
     case 'n2b':
       return { rows: [] };
     case 'n12':
-      return { crops: [], p1: {}, p2: {}, usePhoto: false };
+      return { skind: 'નવો', crops: [], p1: {}, p2: {}, usePhoto: false };
     case 'n16a':
       return { rows: [], prep: todayISOLocal() };
     case 'n16b':
@@ -251,7 +254,7 @@ const idText = (o: NamunaPanchPerson) =>
 
 function createNamunaBuilder(
   outEl: HTMLElement,
-  doc: { id: string; fname: string; land: boolean },
+  doc: { id: string; fname: string; land: boolean; nocode?: boolean },
   c: NamunaCommonData,
   d: NamunaDocData,
   appPhoto: NamunaPhotoPerson
@@ -261,8 +264,8 @@ function createNamunaBuilder(
   );
   const payload = [code, doc.fname, c.name || ''].join('|');
   const qr = qrSvg(payload);
-  const markSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c9c9c9" transform="rotate(-8 55 13)">${code}</text></svg>`;
-  const markBg = `url("data:image/svg+xml,${encodeURIComponent(markSvg)}")`;
+  const markSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c4c4c4" transform="rotate(-8 55 13)">${code}</text></svg>`;
+  const markBg = `url('data:image/svg+xml,${encodeURIComponent(markSvg)}')`;
   const foot = [
     'સહી/સિક્કા સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય',
     `મહેસૂલી તલાટીશ્રીની કચેરી, ${c.seja || ''}, તા. ${c.taluka || ''}, જિ. ${c.dist || ''}`,
@@ -284,8 +287,6 @@ function createNamunaBuilder(
     const use = (land ? 1055 : 816) - 70;
     const size = Math.min(8, (8 * use) / fw);
     p.innerHTML = `<div class="nmin">${html}</div><div class="nmfoot" style="font-size:${size}px">${esc(foot)}</div>`;
-    const inner = p.firstElementChild as HTMLElement | null;
-    if (inner) inner.style.backgroundImage = markBg;
     outEl.append(p);
     pages.push(p);
     return p;
@@ -313,13 +314,16 @@ function createNamunaBuilder(
     }
   };
 
+  const wm = (h: string): string =>
+    doc.nocode ? h : `<div class="nmwm" style="background-image:${markBg}">${h}</div>`;
+
   const mtl = () =>
     `<div class="c" style="margin:3mm 0">મોજે:- ${F(c.village, 20)} &nbsp; તાલુકો :- ${F(c.taluka, 20)} &nbsp; જિલ્લો :- ${F(c.dist, 20)}</div>`;
 
   const sign = (label?: string, noqr?: boolean) =>
     `<div class="nmsg"><div>સ્થળ :- ${F(c.village, 14)}<br>તારીખ :- ${F(dt(c.date), 12)}</div>${
-      noqr ? '<div></div>' : `<div class="nmq">${qr}<small>${code}</small></div>`
-    }<div class="r">${label || 'સહી/સીક્કાની જગ્યા'}</div></div>`;
+      noqr || doc.nocode ? '<div></div>' : `<div class="nmq">${qr}<small>${code}</small></div>`
+    }<div class="r">${label === '' ? '' : label || 'સહી/સીક્કાની જગ્યા'}</div></div>`;
 
   const textPage = (land: boolean, html: string, tail?: string) => {
     const p = page(land, html + (tail || ''));
@@ -332,31 +336,37 @@ function createNamunaBuilder(
     top: string,
     heads: string[],
     nums: string[] | null,
-    rows: string[][],
+    rows: (string[] | string)[],
     widths: number[],
-    after?: string
+    after?: string,
+    opts?: { nowm?: boolean; nosign?: boolean }
   ) => {
+    const o = opts || {};
+    const wt = (h: string) => (o.nowm ? h : wm(h));
     const th =
       `<tr>${heads.map((h, i) => `<th style="width:${widths[i]}%">${h}</th>`).join('')}</tr>` +
       (nums ? `<tr>${nums.map((x) => `<td>${x}</td>`).join('')}</tr>` : '');
-    const tr = (r: string[]) =>
-      `<tr>${r.map((x) => `<td style="height:9mm">${x}</td>`).join('')}</tr>`;
+    const tr = (r: string[] | string) =>
+      typeof r === 'string'
+        ? r
+        : `<tr>${r.map((x) => `<td style="height:9mm">${x}</td>`).join('')}</tr>`;
     const blank = heads.map(() => '');
     const dataRows = rows.length ? rows.map(tr) : [tr(blank), tr(blank)];
 
-    let p = page(land, top + `<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`);
+    let p = page(land, top + wt(`<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`));
     let tb = p.querySelector('tbody')!;
     dataRows.forEach((h) => {
       tb.insertAdjacentHTML('beforeend', h);
       if (over(p) && tb.rows.length > 1) {
         tb.lastElementChild?.remove();
-        p = page(land, `<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`);
+        p = page(land, wt(`<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`));
         tb = p.querySelector('tbody')!;
         tb.insertAdjacentHTML('beforeend', h);
       }
     });
 
-    const tail = `<div class="nmtail">${(after || '') + sign()}</div>`;
+    if (o.nosign && !after) return p;
+    const tail = `<div class="nmtail">${(after || '') + (o.nosign ? '' : sign())}</div>`;
     p.firstElementChild!.insertAdjacentHTML('beforeend', tail);
     if (over(p)) {
       p.querySelector('.nmtail')?.remove();
@@ -372,9 +382,8 @@ function createNamunaBuilder(
     const waterText = d.water || 'પિયત લાયક પાણી થઈ આવેલ છે';
     const land = `${F(c.taluka, 12)}(તાલુકાનું નામ) તાલુકાના ${F(c.village, 12)}(ગામનું નામ) ગામે અમો ખાતા નંબર:${F(d.khata, 8)} થી સર્વે નંબર:${F(d.sno, 8)} (હે-આર-ચોમી) ${F(d.area, 10)} મુજબની ખેતીની જમીન ધરાવીએ છીએ.`;
     const made = `જે ખેતીની જમીનમાં અમો દ્વારા પિયત હેતુ માટે જમીનની ${F(d.dir, 8)} દિશાએ ${F(d.when, 12)} પહેલા (${S}) કરવામાં આવેલ છે.`;
-    const hdr = `<div style="text-align:right;margin:0 0 3mm"><div style="display:inline-block;text-align:left;margin-right:20mm">મુ:- ${F(c.village, 12)}, તા. ${F(c.taluka, 10)}, જિ. ${F(c.dist, 10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile), 10)}<br>તારીખ:- ${F(dt(c.date), 10)}</div></div>`;
+    const hdr = `<div style="text-align:right;margin:0 0 3mm"><div style="display:inline-block;text-align:left;margin-right:20mm">મુ:- ${F(c.village, 12)}, તા. ${F(c.taluka, 10)}, જિ. ${F(c.dist, 10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile), 10)}<br>તારીખ:- ${F('', 10)}</div></div>`;
     const dl = `<ul class="nmdir"><li><b>પૂર્વ :-</b> ${F(dirs.e, 24)}</li><li><b>પશ્ચિમ :-</b> ${F(dirs.w, 24)}</li><li><b>ઉત્તર :-</b> ${F(dirs.n, 24)}</li><li><b>દક્ષિણ :-</b> ${F(dirs.s, 24)}</li></ul>`;
-    const ring = s === 'કૂવો';
     const out: HTMLElement[] = [];
 
     out.push(
@@ -382,15 +391,13 @@ function createNamunaBuilder(
         false,
         `<div class="c ttl"><u>નવીન ${S} ગામ નમુના નં.૧૬ માં નોંધણી કરવાની અરજી</u></div>
 <div class="atp"><div class="nmph2">${
-          appPhoto.photo ? `<img src="${appPhoto.photo}">${appPhoto.geo || ''}` : 'અરજદારનો<br>લાઈવ ફોટો'
-        }</div><div>અરજદારનું નામ:- ${F(c.name, 30)}<br>મુ:- ${F(c.village, 14)}, તા. ${F(c.taluka, 10)}, જિ. ${F(c.dist, 10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile), 10)}<br>તારીખ:- ${F(dt(c.date), 10)}</div></div>
+          appPhoto.photo ? `<img src="${appPhoto.photo}">` : 'અરજદારનો<br>લાઈવ ફોટો'
+        }</div><div>અરજદારનું નામ:- ${F(c.name, 30)}<br>મુ:- ${F(c.village, 14)}, તા. ${F(c.taluka, 10)}, જિ. ${F(c.dist, 10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile), 10)}<br>તારીખ:- ${F('', 10)}</div></div>
 <p style="text-indent:0">પ્રતિશ્રી,<br>મહેસૂલી તલાટીશ્રી,<br><u>${F(c.seja, 14)}</u> સેજો,<br>તા: ${F(c.taluka, 12)}, જિ: ${F(c.dist, 12)}</p>
 <div class="c" style="margin:4mm 0"><b><u>વિષય:- ગામ નમુના નંબર ૧૬ (પિયત સાધનોના પત્રક) માં નોંધ કરવા બાબત.</u></b></div>
 <p>સવિનય,<br>&emsp;&emsp;ઉપરોક્ત વિષય અન્વયે આપ સાહેબશ્રીને જણાવવાનું કે ${land} ${made} જેની ઊંડાઈ ${F(d.depth, 8)} ફૂટ છે. અને તે (${S}) માં ${esc(waterText)}. જે અમોની ઉપરોક્ત ખેતીની જમીનમાં કરવામાં આવેલ (${S}) ની નોંધ પિયતના સાધનના પત્રકમાં કરી આપવા વિનંતી.</p>
 <div style="text-align:right;margin:8mm 8mm 0 0">અરજદારની સહી.<br><br>.................................</div>
-<p style="text-indent:0;margin-top:5mm">બિડાણ:-<br>(૧) ૭/૧૨ અને ૮-અ (ઓરીજનલ)<br>(૨) આધાર કાર્ડની નકલ<br>(૩) એકરારનામું<br>(૪) પંચરોજકામ<br>(૫) ${S} ના ગૂગલ લોકેશન સાથેનો ફોટો${
-          ring ? '<br>(૬) સ્વ ઘોષણા (Self-Declaration)' : ''
-        }</p>`
+<p style="text-indent:0;margin-top:5mm">બિડાણ:-<br>(૧) ૭/૧૨ અને ૮-અ (ઓરીજનલ)<br>(૨) આધાર કાર્ડની નકલ<br>(૩) એકરારનામું<br>(૪) પંચરોજકામ<br>(૫) ${S} ના ગૂગલ લોકેશન સાથેનો ફોટો<br>(૬) સ્વ-ઘોષણા (Self-Declaration)</p>`
       )
     );
 
@@ -431,7 +438,7 @@ function createNamunaBuilder(
         })</p>
 <p style="text-indent:0;margin-top:3mm">&#10148; જે ખેતીની જમીનની ચતુર્દિશા નીચે મુજબ છે.</p>${dl}
 <p style="margin-top:3mm"><b>ઉપરોક્ત માહિતી અમોની જાણ મુજબ ખરી છે. તથા ખોટી માહિતી આપવી ગુન્હો બને છે જે અમો પંચોને જાણ છે. તથા આ પંચરોજકામ અમોને વાંચી સંભળાવેલ છે. તથા અમો દ્વારા વાંચી- સમજી ખાતરી પૂર્વક નીચે સહી કરી આપેલ છે.</b></p>
-<div class="nmsg2"><div>સ્થળ : ${F(c.village, 12)}<br>તારીખ :${F(dt(c.date), 10)}</div><div>${pn(
+<div class="nmsg2"><div>સ્થળ : ${F(c.village, 12)}<br>તારીખ :${F('', 10)}</div><div>${pn(
           p1,
           1
         )}${pn(p2, 2)}</div></div>
@@ -450,7 +457,7 @@ function createNamunaBuilder(
 <p>ઉપરોક્ત વિગતો અમો અરજદાર સંપૂર્ણ સભાન અવસ્થામાં તેમજ જવાબદારી પૂર્વક લખી આપીએ છીએ. ઉપરોક્ત વિગતો સંપૂર્ણ સત્ય હકીકત છે. ઉપરોક્ત નીચેની શરતો અમોને બંધનકર્તા રહેશે.</p>
 <ul class="nmcl"><li>અમોની જમીનમાં આવેલ (${S}) અમો ખુલ્લા રાખીશું નહિ. તથા જ્યારે ઉપયોગમાં ન હોય ત્યારે બોરકેપ કે અન્ય રીતે મજબુતાઈથી ચુસ્ત પણે બંધ રાખીશું.</li><li>વપરાશ બંધ કરવામાં આવેલ તથા બિનઉપયોગી (${S}) માટીથી પુરાણ કરવાની જવાબદારી અમોની રહેશે.</li><li>(${S}) માંથી મોટર-પંપસેટ વિગેરે રીપેરીંગ અર્થે કે અન્ય કામે કાઢવામાં આવે તો (${S}) ને વ્યવસ્થીત બોરકેપ કે અન્ય રીતે મજબુતાઈથી બંધ કરવાની જવાબદારી અમોની રહેશે.</li><li>(${S}) ના સમારકામ સમયે સાઇન બોર્ડ લગાવી તાર ફેન્સીંગ કરવાની જવાબદારી અમોની રહેશે.</li><li>અવાર-નવાર ખુલ્લા (${S}) માં પડવાની બનતી દુર્ઘટનાની સાવચેતી રૂપે નામદાર સુપ્રીમ કોર્ટની તા:-૧૧/૦૨/૨૦૨૦ તથા તા:-૦૬/૦૮/૨૦૧૦ ની માર્ગદર્શીકા નો અમલ કરવાની સંપૂર્ણ જવાબદારી અમોની રહેશે. તથા ભવિષ્યમાં કોઈ બનાવ બને તો તેની સંપૂર્ણ જવાબદારી અમો જમીન માલીક, ખાતેદારની રહેશે.</li><li>ભવિષ્યમાં આ બાબતે સરકારશ્રી અથવા અધિકારીશ્રી દ્વારા કોઈ નિયમો/કાયદા લાગુ કરવામાં આવે તો અમોને બંધનકર્તા રહેશે.</li></ul>`,
         `<div class="nmsg" style="margin-top:6mm"><div>સ્થળ :- ${F(c.village, 14)}<br>તારીખ :- ${F(
-          dt(c.date),
+          '',
           12
         )}</div><div></div><div class="r">અરજદારની સહી</div></div><div style="text-align:center;margin-top:4mm">અરજદારનું નામ:- ${F(
           c.name,
@@ -483,72 +490,66 @@ function createNamunaBuilder(
               : 'સ્થળનો લાઈવ લોકેશન વાળો ફોટો ગ્રાફ'
           }</div>`,
         `<div class="nmsg" style="margin-top:6mm"><div>સ્થળ :- ${F(c.village, 14)}<br>તારીખ :- ${F(
-          dt(c.date),
+          '',
           12
         )}</div><div></div><div class="r">અરજદારની સહી</div></div>`
       )
     );
 
-    if (ring) {
-      out.push(
-        textPage(
-          false,
-          `<div class="c ttl"><u>-:: રીંગદાર-કૂવો ચડાવી આપવા અંગેનું સ્વ ઘોષણા ::-</u></div><div class="c ttl" style="margin-top:2mm"><u>(Self-Declaration)</u></div>
+    out.push(
+      textPage(
+        false,
+        `<div class="c ttl"><u>-:: સ્વ-ઘોષણા ::-</u></div><div class="c ttl" style="margin-top:2mm"><u>(Self-Declaration)</u></div>
 <p style="margin-top:5mm">આથી હું નીચે સહી કરનાર ${F(c.name, 22)} (અરજદારનું નામ), ઉ.વ.આ:-${F(
-            d.age,
-            4
-          )} (અરજદારની ઉંમર), રહે. ${F(c.village, 12)} (ગામનું નામ), તા:, ${F(
-            c.taluka,
-            12
-          )} (તાલુકાનું નામ), જિ: ${F(
-            c.dist,
-            12
-          )} (જિલ્લાનું નામ) તે નીચે સહી કરી લખી આપું છું કે હું ${F(
-            c.taluka,
-            12
-          )} (તાલુકાનું નામ) તાલુકાના મોજે ${F(
-            c.village,
-            12
-          )} (ગામનું નામ) ગામે (સ્વતંત્ર/સંયુક્ત) ખેતીની જમીનના ખાતા નંબર: ${F(
-            d.khata,
-            8
-          )} (ખાતા નંબર) થી સર્વે નંબર: ${F(d.sno, 8)} (સર્વે નંબર), (હે-આર-ચોમી) ${F(
-            d.area,
-            10
-          )} (ક્ષેત્રફળ) થી ધારણ કરું છું.</p>
+          d.age,
+          4
+        )} (અરજદારની ઉંમર), રહે. ${F(c.village, 12)} (ગામનું નામ), તા:, ${F(
+          c.taluka,
+          12
+        )} (તાલુકાનું નામ), જિ: ${F(
+          c.dist,
+          12
+        )} (જિલ્લાનું નામ) તે નીચે સહી કરી લખી આપું છું કે હું ${F(
+          c.taluka,
+          12
+        )} (તાલુકાનું નામ) તાલુકાના મોજે ${F(
+          c.village,
+          12
+        )} (ગામનું નામ) ગામે (સ્વતંત્ર/સંયુક્ત) ખેતીની જમીનના ખાતા નંબર: ${F(
+          d.khata,
+          8
+        )} (ખાતા નંબર) થી સર્વે નંબર: ${F(d.sno, 8)} (સર્વે નંબર), (હે-આર-ચોમી) ${F(
+          d.area,
+          10
+        )} (ક્ષેત્રફળ) થી ધારણ કરું છું.</p>
 <p>મારી ખેતીની જમીનના ખાતા નંબર:${F(d.khata, 8)} (ખાતા નંબર) થી સર્વે નંબર: ${F(
-            d.sno,
-            8
-          )} (સર્વે નંબર), (હે-આર-ચોમી) ${F(
-            d.area,
-            10
-          )} (ક્ષેત્રફળ) માં અમો અરજદાર (${S}) ધરાવીએ છીએ. જેની નોંધ <b>ગામ નમુના નં.૧૬</b> માં કરાવવા આ સ્વ-ઘોષણા રજૂ કરેલ છે જેના ખાતા નંબર તથા સર્વે નંબર તેમજ (${S}) ની વિગત નીચે મુજબ છે.</p>
+          d.sno,
+          8
+        )} (સર્વે નંબર), (હે-આર-ચોમી) ${F(
+          d.area,
+          10
+        )} (ક્ષેત્રફળ) માં અમો અરજદાર (${S}) ધરાવીએ છીએ. જેની નોંધ <b>ગામ નમુના નં.૧૬</b> માં કરાવવા આ સ્વ-ઘોષણા રજૂ કરેલ છે જેના ખાતા નંબર તથા સર્વે નંબર તેમજ (${S}) ની વિગત નીચે મુજબ છે.</p>
 <table class="nmt"><tr><th>ખાતા નંબર</th><th>સર્વે નંબર</th><th>હે.આર.ચોમી</th><th>(${S}) ની ઊંડાઈ</th><th>(${S}) કરાવેલ સમય</th></tr><tr><td>${F(
-            d.khata,
-            6
-          )}</td><td>${F(d.sno, 6)}</td><td>${F(d.area, 8)}</td><td>${F(
-            d.depth,
-            6
-          )} ફૂટ</td><td>${F(d.when, 10)}</td></tr></table>
-<p style="margin-top:3mm">આમ ઉપરોક્ત અમારા સર્વે નંબરમાં અમો અરજદાર રીંગદાર/(${S}) કરાવેલ છે. અને આ (${S}) યોગ્ય રીતે ઢાંકેલ છે. જેની અમો આ સોગંદનામાંથી ખાત્રી આપીએ છીએ. ઉપર મુજબ ની તમામ વિગત હું મારા ધર્મના સોગંદ પૂર્વક જાહેર કરું છું.</p>
+          d.khata,
+          6
+        )}</td><td>${F(d.sno, 6)}</td><td>${F(d.area, 8)}</td><td>${F(
+          d.depth,
+          6
+        )} ફૂટ</td><td>${F(d.when, 10)}</td></tr></table>
+<p style="margin-top:3mm">આમ ઉપરોક્ત અમારા સર્વે નંબરમાં અમો અરજદાર (${S}) કરાવેલ છે. અને આ (${S}) યોગ્ય રીતે ઢાંકેલ છે. જેની અમો આ સોગંદનામાંથી ખાત્રી આપીએ છીએ. ઉપર મુજબ ની તમામ વિગત હું મારા ધર્મના સોગંદ પૂર્વક જાહેર કરું છું.</p>
 <p>આ સ્વ ઘોષણા (Self-Declaration) ગામ નમુના નંબર-૧૬ ના રજીસ્ટરમાં ઉપર મુજબના સર્વે નંબર માં (${S}) નોંધી આપવા માટે કરેલ છે.</p>
 <p>ઉપર જણાવેલ તમામ હકીકત સાચી અને ખરી છે.ખોટું સ્વ ઘોષણા (Self-Declaration) રજૂ કરવુ તે ફોજદારી ગુન્હો બને છે જેની મને જાણ અને સમજ છે.</p>`,
-          `<div class="nmsg" style="margin-top:8mm"><div>સ્થળ :- ${F(
-            c.village,
-            14
-          )}<br>તારીખ :- ${F(dt(c.date), 12)}</div><div></div><div class="r">અરજદારની સહી</div></div>`
-        )
-      );
-    }
-
-    out[0].firstElementChild!.insertAdjacentHTML(
-      'beforeend',
-      `<div class="nmq" style="position:absolute;right:14mm;bottom:20mm">${qr}<small>${code}</small></div>`
+        `<div class="nmsg" style="margin-top:8mm"><div>સ્થળ :- ${F(
+          c.village,
+          14
+        )}<br>તારીખ :- ${F('', 12)}</div><div></div><div class="r">અરજદારની સહી</div></div>`
+      )
     );
+
     return out;
   };
 
-  return { mtl, sign, textPage, tablePages, buildN16c, pages };
+  return { mtl, wm, sign, textPage, tablePages, buildN16c, pages };
 }
 
 export function renderNamunaToContainer(
@@ -635,24 +636,30 @@ export function renderNamunaToContainer(
       false,
       `<div class="c ttl"><u>ગામ નમૂનો નંબર ૧૨ માં વાવેતર અંગેનો દાખલો</u></div>
 <div class="c">ગામ:- ${F(c.village, 18)}, તાલુકો:- ${F(c.taluka, 18)}, જિલ્લો:- ${F(c.dist, 18)}</div>
-<p>સર્વે નંબર :- નવો ${F(d.sno, 8)}${d.sno ? `, જુનો ${F(d.sold, 8)}` : ''}, કુલ ક્ષેત્રફળ (હે.આર.ચો.મી):- ${F(d.area, 14)}</p>
+<p>સર્વે નંબર :- ${esc(d.skind || 'નવો')} ${F(d.sno, 8)}${
+        (d.skind || 'નવો') === 'નવો' && d.sold ? `, જુનો ${F(d.sold, 8)}` : ''
+      }, કુલ ક્ષેત્રફળ (હે.આર.ચો.મી):- ${F(d.area, 14)}</p>
 <p>હાલના ખાતેદારોના નામ :- ${F(d.owners, 50)}</p>
 <p><b>પાકની વિગતો:-</b></p>
-<table class="nmt"><tr><th>વર્ષ</th><th>મોસમ</th><th>પાકનું નામ</th><th>પાકનો વિસ્તાર<br>(હે.આરે.ચો.મી)</th><th>સિંચાઈનો સ્ત્રોત અને<br>સિંચાઈનું સાધન</th></tr>${cr
-        .map(
-          (r) =>
-            `<tr>${['y', 's', 'c', 'a', 'i']
-              .map((k) => `<td style="height:9mm">${esc(r[k] || '')}</td>`)
-              .join('')}</tr>`
-        )
-        .join('')}</table>
+${B.wm(
+  `<table class="nmt"><tr><th>વર્ષ</th><th>મોસમ</th><th>પાકનું નામ</th><th>પાકનો વિસ્તાર<br>(હે.આરે.ચો.મી)</th><th>સિંચાઈનો સ્ત્રોત અને<br>સિંચાઈનું સાધન</th></tr>${cr
+    .map(
+      (r) =>
+        `<tr>${['y', 's', 'c', 'a', 'i']
+          .map((k) => `<td style="height:9mm">${esc(r[k] || '')}</td>`)
+          .join('')}</tr>`
+    )
+    .join('')}</table>`
+)}
 <p style="margin-top:3mm">આજરોજ અમો નીચે મુજબના પંચોએ ઉપર જણાવેલ સર્વે નંબરમાં ખાતેદારોએ કોષ્ટકમાં જણાવેલ વિગતો મુજબનું વાવેતર કરેલ છે. જેની અમો ખાત્રી કરીએ છીએ જે બદલ અમોએ નીચે સહી કરી આપેલ છે.</p>
 <p><b>પંચોની વિગત:-</b></p>
-<table class="nmt"><tr><th>અ.નં.</th><th>નામ, મોબાઈલ નંબર અને સરનામું<br>(સરનામામાં ગામનું નામ, તાલુકાનું નામ, જિલ્લાનું નામ)</th><th>ઉ.વ.</th><th>વ્યવસાય</th><th>${
-        ph ? 'ફોટો' : 'ઓળખકાર્ડ'
-      }</th><th>સહી</th></tr>${P.map(prow).join('')}</table>
+${B.wm(
+  `<table class="nmt"><tr><th>અ.નં.</th><th>નામ, મોબાઈલ નંબર અને સરનામું<br>(સરનામામાં ગામનું નામ, તાલુકાનું નામ, જિલ્લાનું નામ)</th><th>ઉ.વ.</th><th>વ્યવસાય</th><th>${
+    ph ? 'ફોટો' : 'ઓળખકાર્ડ'
+  }</th><th>સહી</th></tr>${P.map(prow).join('')}</table>`
+)}
 <p style="margin-top:2mm"><b>નોંધ:-</b> સદરહું દાખલો ઉપર મુજબના પંચોથી ખાત્રી કરી આપવામાં આવેલ છે.</p>`,
-      B.sign()
+      B.sign('')
     );
   } else if (docId === 'n16a') {
     const rows = d.rows || [];
@@ -711,7 +718,7 @@ export function renderNamunaToContainer(
         d.src,
         10
       )} માંથી પિયત થાય છે,${two} જે ${esc(d.ver)} દાખલો લખી આપવામાં આવે છે.</p>`,
-      B.sign()
+      B.wm(`<div style="min-height:150mm;padding-top:10mm">${B.sign()}</div>`)
     );
   } else if (docId === 'n16c') {
     B.buildN16c();
@@ -722,17 +729,17 @@ export function renderNamunaToContainer(
     B.textPage(
       false,
       `<div class="c ttl">// <u>ચતુર્દિશાનો દાખલો</u> //</div>
-<p style="margin-top:8mm;line-height:2.2">${F(c.village, 14)}(ગામનું નામ), તા.${F(
+<p style="margin-top:8mm;line-height:2.2">${F(c.village, 14)}, તા.${F(
         c.taluka,
         12
-      )}(તાલુકાનું નામ), જિ.${F(c.dist, 12)}(જિલ્લાનું નામ) ના ખાતેદાર શ્રી ${F(
+      )}, જિ.${F(c.dist, 12)} ના ખાતેદાર શ્રી ${F(
         d.owner,
         30
       )} ની માલિકીની સીમ જમીન સર્વે નંબર ${F(
         d.sno,
         14
       )} ની ચતુર્દિશાની વિગત નીચે મુજબ છે.</p>
-${row('પૂર્વ', D.e)}${row('પશ્ચિમ', D.w)}${row('ઉત્તર', D.n)}${row('દક્ષિણ', D.s)}
+${B.wm(row('પૂર્વ', D.e) + row('પશ્ચિમ', D.w) + row('ઉત્તર', D.n) + row('દક્ષિણ', D.s))}
 <div style="text-align:right;margin-top:12mm">(અરજદારની સહી)</div>`,
       B.sign()
     );
@@ -745,6 +752,48 @@ ${row('પૂર્વ', D.e)}${row('પશ્ચિમ', D.w)}${row('ઉત્�
   }
 
   return { pageCount: B.pages.length, land: doc.land };
+}
+
+export function dayRows(
+  entries: DiaryEntry[],
+  y: string,
+  m: string,
+  sejaFallback: string
+): (string[] | string)[] {
+  const by: Record<string, DiaryEntry[]> = {};
+  entries.forEach((x) => {
+    (by[x.date] = by[x.date] || []).push(x);
+  });
+  const n = new Date(+y, +m, 0).getDate();
+  const out: (string[] | string)[] = [];
+  let sat = 0;
+  for (let day = 1; day <= n; day++) {
+    const k = `${y}-${m}-${String(day).padStart(2, '0')}`;
+    const w = new Date(+y, +m - 1, day).getDay();
+    let hol = w === 0;
+    if (w === 6) {
+      sat++;
+      hol = sat === 2 || sat === 4;
+    }
+    if (by[k]) {
+      by[k].forEach((x) =>
+        out.push([
+          formatDiaryDay(x.date),
+          esc(x.seja || sejaFallback || ''),
+          esc(x.village || ''),
+          esc(x.work),
+          esc(x.note || ''),
+        ])
+      );
+    } else if (hol) {
+      out.push(
+        `<tr><td style="height:9mm">${formatDiaryDay(
+          k
+        )}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા</td></tr>`
+      );
+    }
+  }
+  return out;
 }
 
 export function renderDiaryToContainer(
@@ -770,7 +819,7 @@ export function renderDiaryToContainer(
 
   const B = createNamunaBuilder(
     outEl,
-    { id: 'diary', fname: 'પ્રવાસ ડાયરી', land: true },
+    { id: 'diary', fname: 'પ્રવાસ ડાયરી', land: true, nocode: true },
     common,
     {},
     {}
@@ -793,15 +842,10 @@ export function renderDiaryToContainer(
       'વિશેષ નોંધ',
     ],
     null,
-    entries.map((x) => [
-      formatDiaryDay(x.date),
-      esc(x.seja || user.sejo || ''),
-      esc(x.village || ''),
-      esc(x.work),
-      esc(x.note || ''),
-    ]),
+    dayRows(entries, y, m, user.sejo || ''),
     [16, 14, 16, 40, 14],
-    ''
+    '',
+    { nowm: true, nosign: true }
   );
 
   const z = Math.min(1, (window.innerWidth - 8) / 1075);

@@ -28,7 +28,7 @@ type RowCol = {
   key: string;
   label: string;
   type?: 'text' | 'number' | 'tel' | 'date';
-  options?: string[];
+  options?: (string | [string, string])[];
 };
 
 const INPUT_CLASS =
@@ -70,9 +70,13 @@ const N16A_COLS: RowCol[] = [
   { key: 'no', label: 'નમુના નં. ૧૬ ના રજીસ્ટરનો નંબર (મરજીયાત)' },
   { key: 'name', label: 'ખાતેદારનું નામ' },
   { key: 'place', label: 'સ્થળ (રેવન્યુ સર્વે નંબરની વિગત)' },
-  { key: 'kind', label: 'પાકો કે કાચો', options: ['પાકો', 'કાચો'] },
+  { key: 'kind', label: 'પાકો કે કાચો', options: [['', '— પસંદ કરો —'], 'પાકો', 'કાચો'] },
   { key: 'use', label: 'શા કામ માટે ઉપયોગ થાય છે', options: ['ખેતીમાં પિયત માટે'] },
-  { key: 'gov', label: 'સરકારી કે ખાનગી', options: ['ખાનગી', 'સરકારી', 'અન્ય'] },
+  {
+    key: 'gov',
+    label: 'સરકારી કે ખાનગી',
+    options: [['', '— પસંદ કરો —'], 'સરકારી', 'ખાનગી', 'અન્ય'],
+  },
   { key: 'rem', label: 'શેરો (વિગત લખાયેલ હોય તો જ ભરવી)' },
 ];
 
@@ -390,7 +394,10 @@ export function NamunaScreen({
               <span className="text-[13px] font-semibold text-light-on-surface">{col.label}</span>
               {col.options ? (
                 <select
-                  value={row[col.key] ?? col.options[0]}
+                  value={
+                    row[col.key] ??
+                    (Array.isArray(col.options[0]) ? col.options[0][0] : col.options[0])
+                  }
                   onChange={(e) => {
                     const next = rows.map((item, i) =>
                       i === idx ? { ...item, [col.key]: e.target.value } : item
@@ -399,11 +406,14 @@ export function NamunaScreen({
                   }}
                   className={INPUT_CLASS}
                 >
-                  {col.options.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
+                  {col.options.map((opt) => {
+                    const [val, lbl] = Array.isArray(opt) ? opt : [opt, opt];
+                    return (
+                      <option key={val} value={val}>
+                        {lbl}
+                      </option>
+                    );
+                  })}
                 </select>
               ) : (
                 <input
@@ -735,7 +745,22 @@ export function NamunaScreen({
             {activeDocId === 'n12' && activeTabName === 'જમીન / પાક' && (
               <>
                 <label className="flex flex-col gap-1">
-                  <span className="text-[13px] font-bold text-light-on-surface">સર્વે નંબર (નવો)</span>
+                  <span className="text-[13px] font-bold text-light-on-surface">
+                    સર્વે નંબરનો પ્રકાર
+                  </span>
+                  <select
+                    value={docData.skind || 'નવો'}
+                    onChange={(e) =>
+                      updateDoc({ skind: e.target.value as 'નવો' | 'જુનો' })
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="નવો">નવો</option>
+                    <option value="જુનો">જુનો</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-[13px] font-bold text-light-on-surface">સર્વે નંબર</span>
                   <input
                     type="text"
                     value={docData.sno || ''}
@@ -743,10 +768,10 @@ export function NamunaScreen({
                     className={INPUT_CLASS}
                   />
                 </label>
-                {Boolean(docData.sno?.trim()) && (
+                {(docData.skind || 'નવો') === 'નવો' && (
                   <label className="flex flex-col gap-1">
                     <span className="text-[13px] font-bold text-light-on-surface">
-                      સર્વે નંબર (જૂનો)
+                      જુનો સર્વે નંબર
                     </span>
                     <input
                       type="text"
@@ -813,7 +838,7 @@ export function NamunaScreen({
                   N16A_COLS,
                   '+ ખાતેદાર ઉમેરો',
                   (rows) => updateDoc({ rows }),
-                  { kind: 'પાકો', use: 'ખેતીમાં પિયત માટે', gov: 'ખાનગી' }
+                  { kind: '', use: 'ખેતીમાં પિયત માટે', gov: '' }
                 )}
                 <label className="flex flex-col gap-1 pt-2">
                   <span className="text-[13px] font-bold text-light-on-surface">
