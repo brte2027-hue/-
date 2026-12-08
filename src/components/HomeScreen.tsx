@@ -8,6 +8,7 @@ interface HomeScreenProps {
   savedRecords: PedhinamuFormData[];
   hasDraft: boolean;
   onEditProfile: () => void;
+  onLogout: () => void;
   onOpenPedhinamu: (resumeDraft?: boolean) => void;
   onOpenRegister: () => void;
   onOpenNamunaFolder: (folder: NamunaFolderKey) => void;
@@ -22,6 +23,7 @@ export function HomeScreen({
   savedRecords,
   hasDraft,
   onEditProfile,
+  onLogout,
   onOpenPedhinamu,
   onOpenRegister,
   onOpenNamunaFolder,
@@ -60,6 +62,16 @@ export function HomeScreen({
                   edit
                 </span>
                 <span>વિગતો એડિટ કરો</span>
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container text-[11px] leading-[16px] font-semibold hover:bg-light-error hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-error"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  logout
+                </span>
+                <span>લોગઆઉટ</span>
               </button>
             </div>
           </div>

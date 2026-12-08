@@ -107,6 +107,16 @@ export default function App() {
     setScreen('home');
   };
 
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem(GUEST_STORAGE_KEY);
+    } catch {
+      // ignore storage issues
+    }
+    setGuestUser(null);
+    setScreen('login');
+  };
+
   const handleOpenPedhinamu = (resumeDraft = false) => {
     if (resumeDraft && draft && draft.app) {
       setActiveForm(draft);
@@ -214,6 +224,7 @@ export default function App() {
           savedRecords={savedRecords}
           hasDraft={Boolean(draft && draft.app && (draft.app.name || draft.village))}
           onEditProfile={() => setScreen('login')}
+          onLogout={handleLogout}
           onOpenPedhinamu={handleOpenPedhinamu}
           onOpenRegister={() => setScreen('register')}
           onOpenNamunaFolder={handleOpenNamunaFolder}
