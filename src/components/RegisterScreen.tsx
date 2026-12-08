@@ -115,11 +115,13 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;
 
-    setTimeout(() => {
-      document.documentElement.scrollLeft = 0;
-      document.body.scrollLeft = 0;
-      window.print();
-    }, 60);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        window.print();
+      }, 120);
+    });
   };
 
   const handleBackup = () => {
@@ -163,21 +165,36 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
       <div className="no-print min-h-screen flex flex-col max-w-md lg:max-w-4xl mx-auto pb-10">
         {/* Sticky Header */}
         <header className="sticky top-0 z-20 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => {
                 cleanupRegisterPrint();
                 onBackHome();
               }}
-              aria-label="હોમ સ્ક્રીન પર પાછા જાઓ"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
+              aria-label="પાછળ જાઓ"
+              title="પાછળ"
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 arrow_back
               </span>
             </button>
-            <div className="flex flex-col min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                cleanupRegisterPrint();
+                onBackHome();
+              }}
+              aria-label="હોમ સ્ક્રીન પર જાઓ"
+              title="હોમ"
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                home
+              </span>
+            </button>
+            <div className="flex flex-col min-w-0 pl-1">
               <h1 className="text-[20px] leading-[28px] font-bold text-light-on-surface truncate">
                 પેઢીનામા રજીસ્ટર
               </h1>
@@ -367,19 +384,31 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
             </div>
           </section>
 
-          <button
-            type="button"
-            onClick={() => {
-              cleanupRegisterPrint();
-              onBackHome();
-            }}
-            className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-high text-light-on-surface text-[14px] font-semibold hover:bg-light-surface-container-highest transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              home
-            </span>
-            <span>હોમ સ્ક્રીન પર જાઓ</span>
-          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                cleanupRegisterPrint();
+                onBackHome();
+              }}
+              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-high text-light-on-surface text-[14px] font-semibold hover:bg-light-surface-container-highest transition-colors"
+            >
+              <span>← પાછળ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cleanupRegisterPrint();
+                onBackHome();
+              }}
+              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-high text-light-on-surface text-[14px] font-semibold hover:bg-light-surface-container-highest transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                home
+              </span>
+              <span>હોમ</span>
+            </button>
+          </div>
         </main>
       </div>
 

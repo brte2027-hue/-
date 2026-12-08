@@ -67,6 +67,7 @@ export interface NamunaDocData {
   rel?: string;
   age?: string;
   job?: string;
+  basis?: string;
 }
 
 export interface NamunaDocMeta {
@@ -206,9 +207,14 @@ export const GUJ_MONTHS = [
 export const todayISOLocal = (): string => new Date().toLocaleDateString('en-CA');
 
 export function formatDiaryDay(s: string): string {
+  const parts = s.split('-');
+  const fdate =
+    parts.length === 3
+      ? `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`
+      : dt(s);
   const d = new Date(s + 'T00:00');
-  if (Number.isNaN(d.getTime())) return gn(dt(s));
-  return `${gn(dt(s))} ${GUJ_WEEKDAYS[d.getDay()] || ''}`;
+  if (Number.isNaN(d.getTime())) return gn(fdate);
+  return `${gn(fdate)} ${GUJ_WEEKDAYS[d.getDay()] || ''}`;
 }
 
 export function createInitialNamunaDocData(docId: NamunaDocId): NamunaDocData {
@@ -219,7 +225,7 @@ export function createInitialNamunaDocData(docId: NamunaDocId): NamunaDocData {
     case 'n12':
       return { skind: 'નવો', crops: [], p1: {}, p2: {}, usePhoto: false };
     case 'n16a':
-      return { rows: [], prep: todayISOLocal() };
+      return { rows: [], prep: todayISOLocal(), basis: '' };
     case 'n16b':
       return {
         mode: 'own',
@@ -323,7 +329,7 @@ function createNamunaBuilder(
   const sign = (label?: string, noqr?: boolean) =>
     `<div class="nmsg"><div>સ્થળ :- ${F(c.village, 14)}<br>તારીખ :- ${F(dt(c.date), 12)}</div>${
       noqr || doc.nocode ? '<div></div>' : `<div class="nmq">${qr}<small>${code}</small></div>`
-    }<div class="r">${label === '' ? '' : label || 'સહી/સીક્કાની જગ્યા'}</div></div>`;
+    }<div class="r">${label || ''}</div></div>`;
 
   const textPage = (land: boolean, html: string, tail?: string) => {
     const p = page(land, html + (tail || ''));
@@ -686,7 +692,7 @@ ${B.wm(
         esc(r.rem || ''),
       ]),
       [10, 18, 18, 11, 17, 13, 13],
-      `<p style="margin-top:4mm">(અસલ રજીસ્ટર ઉપરથી ખરી નકલ / સ્થળ ખાત્રીના આધારે) તૈયાર કર્યા તારીખ : ${F(
+      `<p style="margin-top:4mm">${d.basis ? '(' + esc(d.basis) + ') ' : ''}તૈયાર કર્યા તારીખ : ${F(
         dt(d.prep),
         12
       )}</p>`
@@ -756,44 +762,22 @@ ${B.wm(row('પૂર્વ', D.e) + row('પશ્ચિમ', D.w) + row('ઉ�
 
 export function dayRows(
   entries: DiaryEntry[],
-  y: string,
-  m: string,
   sejaFallback: string
 ): (string[] | string)[] {
-  const by: Record<string, DiaryEntry[]> = {};
-  entries.forEach((x) => {
-    (by[x.date] = by[x.date] || []).push(x);
-  });
-  const n = new Date(+y, +m, 0).getDate();
-  const out: (string[] | string)[] = [];
-  let sat = 0;
-  for (let day = 1; day <= n; day++) {
-    const k = `${y}-${m}-${String(day).padStart(2, '0')}`;
-    const w = new Date(+y, +m - 1, day).getDay();
-    let hol = w === 0;
-    if (w === 6) {
-      sat++;
-      hol = sat === 2 || sat === 4;
-    }
-    if (by[k]) {
-      by[k].forEach((x) =>
-        out.push([
+  return entries.map((x) =>
+    x.hol
+      ? `<tr><td style="height:9mm">${formatDiaryDay(
+          x.date
+        )}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા</td></tr>`
+      : [
           formatDiaryDay(x.date),
-          esc(x.seja || sejaFallback || ''),
+          esc(x.seja || sejaFallback || '') +
+            (x.seja2 ? '<br>વધારાનો હવાલો : ' + esc(x.seja2) : ''),
           esc(x.village || ''),
           esc(x.work),
           esc(x.note || ''),
-        ])
-      );
-    } else if (hol) {
-      out.push(
-        `<tr><td style="height:9mm">${formatDiaryDay(
-          k
-        )}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા</td></tr>`
-      );
-    }
-  }
-  return out;
+        ]
+  );
 }
 
 export function renderDiaryToContainer(
@@ -825,12 +809,16 @@ export function renderDiaryToContainer(
     {}
   );
 
+  const extra = [...new Set(entries.map((x) => x.seja2).filter(Boolean))].join(', ');
+
   B.tablePages(
     true,
     `<div class="c ttl" style="font-size:1.5em"><u>મહેસૂલી તલાટી શ્રીની પ્રવાસ ડાયરી</u></div><div class="c" style="margin:3mm 0">મહેસૂલી તલાટી શ્રી ${F(
       user.name,
       16
-    )}, ${F(user.sejo, 14)} સેજો, તા. ${F(user.taluka, 12)}, જિ. ${F(
+    )}, ${F(user.sejo, 14)} સેજો${
+      extra ? ', વધારાનો હવાલો : ' + F(extra, 14) + ' સેજો' : ''
+    }, તા. ${F(user.taluka, 12)}, જિ. ${F(
       user.dist,
       12
     )} ની માહે ${F(`${monthLabel} ${gn(y)}`, 14)} ની પ્રવાસ ડાયરી</div>`,
@@ -842,7 +830,7 @@ export function renderDiaryToContainer(
       'વિશેષ નોંધ',
     ],
     null,
-    dayRows(entries, y, m, user.sejo || ''),
+    dayRows(entries, user.sejo || ''),
     [16, 14, 16, 40, 14],
     '',
     { nowm: true, nosign: true }

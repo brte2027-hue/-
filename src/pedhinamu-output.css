@@ -471,6 +471,8 @@
     min-height: 0 !important;
     height: auto !important;
     overflow: visible !important;
+    zoom: 1 !important;
+    transform: none !important;
   }
   .no-print {
     display: none !important;
@@ -486,6 +488,7 @@
     margin: 0 !important;
     padding: 0 !important;
     zoom: 1 !important;
+    transform: none !important;
   }
   #out .page,
   #docs .page {
@@ -513,7 +516,6 @@
   }
   body.pm-land #out .page,
   body.pm-port #out .page {
-    break-before: page;
     break-after: auto !important;
     page-break-after: auto !important;
   }

@@ -90,6 +90,20 @@ export default function App() {
     } catch {
       // ignore storage quota issues
     }
+    setActiveForm((prev) => {
+      if (!prev.app?.name && !prev.village) {
+        return {
+          ...prev,
+          seja: user.sejo,
+          taluka: user.taluka,
+          dist: user.dist,
+          app: { ...prev.app, taluka: user.taluka, dist: user.dist },
+          p1: { ...prev.p1, taluka: user.taluka, dist: user.dist },
+          p2: { ...prev.p2, taluka: user.taluka, dist: user.dist },
+        };
+      }
+      return prev;
+    });
     setScreen('home');
   };
 
@@ -165,6 +179,8 @@ export default function App() {
       {screen === 'login' || !guestUser ? (
         <GuestLoginScreen
           initialUser={guestUser}
+          isEditing={Boolean(guestUser?.verified)}
+          onCancelEdit={() => setScreen('home')}
           onLoginSuccess={handleLoginSuccess}
         />
       ) : screen === 'pedhinamu' ? (

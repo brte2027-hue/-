@@ -290,12 +290,14 @@ export function PedhinamuFormScreen({
     window.scrollTo(0, 0);
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;
-    setTimeout(() => {
-      if (outRef.current) outRef.current.scrollLeft = 0;
-      document.documentElement.scrollLeft = 0;
-      document.body.scrollLeft = 0;
-      window.print();
-    }, 50);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (outRef.current) outRef.current.scrollLeft = 0;
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        window.print();
+      }, 120);
+    });
   };
 
   const handlePrintPedhinamu = () => {
@@ -337,12 +339,14 @@ export function PedhinamuFormScreen({
     window.scrollTo(0, 0);
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;
-    setTimeout(() => {
-      if (docsRef.current) docsRef.current.scrollLeft = 0;
-      document.documentElement.scrollLeft = 0;
-      document.body.scrollLeft = 0;
-      window.print();
-    }, 80);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (docsRef.current) docsRef.current.scrollLeft = 0;
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        window.print();
+      }, 120);
+    });
   };
 
   const moveStep = (delta: number) => {
@@ -360,18 +364,30 @@ export function PedhinamuFormScreen({
       {/* Sticky Header */}
       <header className="no-print sticky top-0 z-20 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 px-4 lg:px-8 py-3 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={onBackHome}
-              aria-label="હોમ સ્ક્રીન પર પાછા જાઓ"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
+              onClick={() => (currentIdx > 0 ? moveStep(-1) : onBackHome())}
+              aria-label="પાછળ જાઓ"
+              title="પાછળ"
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 arrow_back
               </span>
             </button>
-            <div className="flex flex-col min-w-0">
+            <button
+              type="button"
+              onClick={onBackHome}
+              aria-label="હોમ સ્ક્રીન પર જાઓ"
+              title="હોમ"
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                home
+              </span>
+            </button>
+            <div className="flex flex-col min-w-0 pl-1">
               <h1 className="text-[20px] leading-[28px] font-bold text-light-on-surface truncate">
                 વારસાઈ પેઢીનામું
               </h1>

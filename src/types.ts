@@ -12,6 +12,7 @@ export interface GuestUser {
   name: string;
   mobile: string;
   sejo: string;
+  extraSejo?: string;
   taluka: string;
   dist: string;
   verified: boolean;
@@ -152,9 +153,12 @@ export type NamunaDocId = 'n2a' | 'n2b' | 'n12' | 'n16a' | 'n16b' | 'n16c' | 'ch
 export interface DiaryEntry {
   id: number;
   date: string;
+  hol?: boolean;
   seja: string;
+  seja2?: string;
   village: string;
   work: string;
   note: string;
 }
+
 

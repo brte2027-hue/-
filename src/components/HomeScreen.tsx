@@ -45,9 +45,23 @@ export function HomeScreen({
             <h1 className="font-display text-[28px] leading-[36px] lg:text-[34px] lg:leading-[42px] font-extrabold text-light-primary">
               સરળ મહેસૂલી સેવા
             </h1>
-            <p className="text-[13px] leading-[18px] text-light-on-surface-variant">
-              {user.name} · {user.sejo} · {user.taluka}, {user.dist}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[13px] leading-[18px] text-light-on-surface-variant">
+                {user.name} · {user.sejo}
+                {user.extraSejo ? ` (વધારાનો હવાલો: ${user.extraSejo})` : ''} · {user.taluka},{' '}
+                {user.dist}
+              </p>
+              <button
+                type="button"
+                onClick={onEditProfile}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container text-[11px] leading-[16px] font-semibold hover:bg-light-secondary hover:text-light-on-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  edit
+                </span>
+                <span>વિગતો એડિટ કરો</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -55,8 +69,8 @@ export function HomeScreen({
             <button
               type="button"
               onClick={onEditProfile}
-              aria-label="ગેસ્ટ પ્રોફાઈલ બદલો"
-              title="ગેસ્ટ પ્રોફાઈલ બદલો"
+              aria-label="વિગતો એડિટ કરો"
+              title="વિગતો એડિટ કરો"
               className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-150 hover:bg-light-surface-container-high shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
             >
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
@@ -359,7 +373,7 @@ export function HomeScreen({
       </main>
 
       {/* Bottom Manager Card (Clickable WhatsApp Link) */}
-      <ManagerFooter variant="expanded" />
+      <ManagerFooter variant="expanded" user={user} />
     </div>
   );
 }

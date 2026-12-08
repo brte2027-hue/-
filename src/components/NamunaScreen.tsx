@@ -135,8 +135,18 @@ export function NamunaScreen({
   const [errorMsg, setErrorMsg] = useState<string>('');
 
   const nmoutRef = useRef<HTMLDivElement>(null);
+  const savedZoomRef = useRef<string>('');
   const tabNavRef = useRef<HTMLElement>(null);
   const originalTitleRef = useRef<string>(typeof document !== 'undefined' ? document.title : '');
+
+  useEffect(() => {
+    setCommon((prev) => ({
+      ...prev,
+      seja: prev.seja || user.sejo || '',
+      taluka: prev.taluka || user.taluka || '',
+      dist: prev.dist || user.dist || '',
+    }));
+  }, [user.sejo, user.taluka, user.dist]);
 
   useEffect(() => {
     setFolder(initialFolder);
@@ -146,6 +156,7 @@ export function NamunaScreen({
     setStep(0);
     setRenderedReady(false);
     setErrorMsg('');
+    savedZoomRef.current = '';
     if (nmoutRef.current) {
       nmoutRef.current.innerHTML = '';
       nmoutRef.current.style.zoom = '';
@@ -158,6 +169,10 @@ export function NamunaScreen({
       document.body.classList.remove('pnm', 'preg', 'pdocs', 'pm-land', 'pm-port');
       document.getElementById('regpage')?.remove();
       document.title = title0;
+      if (nmoutRef.current && savedZoomRef.current) {
+        nmoutRef.current.style.zoom = savedZoomRef.current;
+        savedZoomRef.current = '';
+      }
     };
     window.addEventListener('afterprint', cleanup);
     return () => {
@@ -169,6 +184,7 @@ export function NamunaScreen({
   const clearPreview = () => {
     setRenderedReady(false);
     setErrorMsg('');
+    savedZoomRef.current = '';
     if (nmoutRef.current) {
       nmoutRef.current.innerHTML = '';
       nmoutRef.current.style.zoom = '';
@@ -292,16 +308,22 @@ export function NamunaScreen({
         .replace(/\s+/g, ' ')
         .trim() || docMeta.fname;
     document.title = cleanTitle;
+    if (nmoutRef.current) {
+      savedZoomRef.current = nmoutRef.current.style.zoom || '';
+      nmoutRef.current.style.zoom = '';
+      nmoutRef.current.scrollLeft = 0;
+    }
     window.scrollTo(0, 0);
     document.documentElement.scrollLeft = 0;
     document.body.scrollLeft = 0;
-    if (nmoutRef.current) nmoutRef.current.scrollLeft = 0;
-    setTimeout(() => {
-      if (nmoutRef.current) nmoutRef.current.scrollLeft = 0;
-      document.documentElement.scrollLeft = 0;
-      document.body.scrollLeft = 0;
-      window.print();
-    }, 60);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (nmoutRef.current) nmoutRef.current.scrollLeft = 0;
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        window.print();
+      }, 120);
+    });
   };
 
   // Folder sub-menu view (e.g., નમૂનો ૨ / નમૂનો ૧૬)
@@ -309,18 +331,30 @@ export function NamunaScreen({
     const folderInfo = NAMUNA_FOLDERS[folder];
     return (
       <div className="no-print min-h-screen flex flex-col max-w-md lg:max-w-4xl mx-auto px-4 lg:px-8 py-4 lg:py-6 gap-5 pb-10">
-        <header className="sticky top-0 z-20 -mx-4 lg:-mx-8 px-4 lg:px-8 py-3 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 flex items-center gap-3">
+        <header className="sticky top-0 z-20 -mx-4 lg:-mx-8 px-4 lg:px-8 py-3 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 flex items-center gap-2">
           <button
             type="button"
             onClick={onBackHome}
-            aria-label="હોમ સ્ક્રીન પર પાછા જાઓ"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
+            aria-label="પાછળ જાઓ"
+            title="પાછળ"
+            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
               arrow_back
             </span>
           </button>
-          <div className="flex flex-col min-w-0">
+          <button
+            type="button"
+            onClick={onBackHome}
+            aria-label="હોમ સ્ક્રીન પર જાઓ"
+            title="હોમ"
+            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              home
+            </span>
+          </button>
+          <div className="flex flex-col min-w-0 pl-1">
             <h1 className="text-[20px] leading-[28px] font-bold text-light-on-surface truncate">
               {folderInfo.title}
             </h1>
@@ -587,18 +621,30 @@ export function NamunaScreen({
         {/* Sticky Header & Step Tabs */}
         <header className="sticky top-0 z-20 bg-light-background/95 backdrop-blur-sm border-b border-light-outline-variant/60 px-4 lg:px-8 py-3 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={handleBackAction}
-                aria-label="પાછા જાઓ"
-                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
+                aria-label="પાછળ જાઓ"
+                title="પાછળ"
+                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                   arrow_back
                 </span>
               </button>
-              <div className="flex flex-col min-w-0">
+              <button
+                type="button"
+                onClick={onBackHome}
+                aria-label="હોમ સ્ક્રીન પર જાઓ"
+                title="હોમ"
+                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant transition-colors hover:bg-light-surface-container-high shrink-0"
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  home
+                </span>
+              </button>
+              <div className="flex flex-col min-w-0 pl-1">
                 <h1 className="text-[18px] leading-[24px] font-bold text-light-on-surface truncate">
                   {docMeta?.title || ''}
                 </h1>
@@ -850,6 +896,23 @@ export function NamunaScreen({
                     onChange={(e) => updateDoc({ prep: e.target.value })}
                     className={INPUT_CLASS}
                   />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-[13px] font-bold text-light-on-surface">
+                    ટેબલ નીચેનું લખાણ (આધાર)
+                  </span>
+                  <select
+                    value={docData.basis || ''}
+                    onChange={(e) => updateDoc({ basis: e.target.value })}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="">— પસંદ કરો —</option>
+                    <option value="અસલ રજીસ્ટર પરથી ખરી નકલ">અસલ રજીસ્ટર પરથી ખરી નકલ</option>
+                    <option value="સ્થળ ખાત્રીના આધારે">સ્થળ ખાત્રીના આધારે</option>
+                    <option value="અસલ રજીસ્ટર પરથી ખરી નકલ / સ્થળ ખાત્રીના આધારે">
+                      અસલ રજીસ્ટર પરથી ખરી નકલ / સ્થળ ખાત્રીના આધારે
+                    </option>
+                  </select>
                 </label>
               </>
             )}

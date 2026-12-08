@@ -1,0 +1,2722 @@
+<!doctype html>
+<html lang="gu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>સરળ મહેસૂલ સેવા</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Gujarati","Shruti",sans-serif;background:#eef0f2;color:#111}
+#form{max-width:640px;margin:auto;padding:12px}
+section,.node{background:#fff;border:1px solid #ccd;border-radius:8px;padding:10px;margin:10px 0}
+.node .node{margin-left:8px;border-left:3px solid #567}
+h2{font-size:17px;margin:0 0 6px}
+label{display:block;font-size:13px;margin:6px 0}
+input,select{display:block;width:100%;padding:8px;font-size:16px;font-family:inherit}
+input[type=checkbox]{display:inline;width:auto}
+button{padding:10px 14px;font-size:15px;margin:4px 4px 4px 0;font-family:inherit}
+.ok{color:#075;font-size:12px}
+img.pv{width:105px}
+video.cam{display:block;width:210px;aspect-ratio:7/9;object-fit:cover;background:#000}
+video[hidden]{display:none}
+#err{color:#a00;font-size:14px}
+#out{overflow-x:auto}
+.page{width:210mm;height:297mm;background:#fff;margin:10px auto;padding:9mm 16mm 8mm 20mm;overflow:hidden;font-size:14px;line-height:1.45;text-align:justify}
+.page p{margin:6px 0;text-indent:10mm}
+.box{border-bottom:2px solid #000;text-align:center;font-weight:bold;padding:2px;font-size:14px;white-space:nowrap;letter-spacing:-.1px}
+.c{text-align:center;font-weight:bold}
+.f{font-weight:bold;border-bottom:1px dotted #000;padding:0 4px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:3px 5px;text-align:left}th{text-decoration:underline}
+.sign{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:8px 0;text-align:left}
+.photo{width:26mm;text-align:center;font-size:6.5px;line-height:1.2;flex:none}
+.photo img{width:26mm;height:31mm;object-fit:cover;border:1px solid #000;display:block}
+#treebox{overflow:hidden;margin:6px 0}
+.tree li.root:before,.tree li.root:after{display:none}
+.psign{display:grid;grid-template-columns:1fr 26mm 1.5fr;column-gap:7mm;row-gap:3mm;align-items:start;margin:2px 0;text-align:left;line-height:2}
+.tree{display:inline-block;transform-origin:top left;line-height:1.3;font-size:11px}
+.tree ul{display:flex;justify-content:center;padding:12px 0 0;margin:0;position:relative;list-style:none}
+.tree li{position:relative;padding:12px 4px 0;text-align:center}
+.tree li:before,.tree li:after{content:"";position:absolute;top:0;width:50%;height:12px;border-top:1px solid #000}
+.tree li:before{right:50%}
+.tree li:after{left:50%;border-left:1px solid #000}
+.tree li:first-child:before,.tree li:last-child:after{border-top:0}
+.tree li:last-child:before{border-right:1px solid #000}
+.tree li:only-child:before{border:0}
+.tree li:only-child:after{border-top:0}
+.tree ul ul:before{content:"";position:absolute;top:0;left:50%;height:12px;border-left:1px solid #000}
+.card{display:inline-block;border:1px solid #000;padding:3px 5px;min-width:24mm;text-align:center}
+ul.rem{margin:4px 0;padding-left:18px}
+@media print{@page{size:letter portrait;margin:0}html>*:not(head):not(body){display:none!important}body>*:not(#out){display:none!important}body{background:#fff}#form{display:none}.page{margin:0;break-after:page}.page:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.page{width:215.9mm;height:279.2mm;padding:9mm 23mm 6mm;font-size:13px;line-height:1.36}
+.page p{margin:0;text-indent:11mm}
+.box{font-size:15.5px;margin:0 -5mm}
+.page .psign{grid-template-columns:62mm 26mm 1fr;column-gap:5mm;line-height:1.7}
+.psign .sg{padding-top:7mm}
+.p2 .box{border:0;text-decoration:underline}
+.p2 table{margin-bottom:5mm}
+.p2 .aff{margin-top:12mm}
+ul.rem{list-style:"➢  ";padding-left:9mm;margin:0}
+.page .tree{font-size:.88em}
+.psign>div{white-space:nowrap}.psign .photo{white-space:normal}
+svg.qr{display:block;width:28mm;height:28mm;margin:0 auto}
+.rb{width:44mm;margin:1mm 0 0 16mm;text-align:center;line-height:1.4;padding-bottom:26mm}
+.page{position:relative}.pno{position:absolute;right:10mm;bottom:5mm;font:11px sans-serif}
+[hidden]{display:none!important}
+.seal{font-size:10.5px;line-height:1.4;text-align:center;border:1px solid #000;padding:1px 4px;margin:1px 0}
+.card{background:transparent}
+.bar{position:absolute;left:0;right:0;bottom:2mm;text-align:center;font:9px/1.1 monospace}.bar svg{display:inline-block}
+.card{max-width:36mm}
+.trow{margin:2px 0 5px;text-align:center}.trow .tree{display:inline-block;vertical-align:top}
+#treebox{overflow:visible}
+.trow .root>.card{max-width:none}
+.page{padding-bottom:13mm}
+.page.single .card{min-width:5em;max-width:7.6em;padding:1px 2px}
+.page.single .tree{line-height:1.2}
+.page.single .tree ul{padding-top:8px}.page.single .tree li{padding-top:8px}.page.single .tree li:before,.page.single .tree li:after,.page.single .tree ul ul:before{height:8px}
+.page.single .trow{margin:0 0 2px}
+.page.single .tree li{padding-left:2px;padding-right:2px}
+.page.land{width:279.2mm;height:215.9mm}
+.micro{position:absolute;top:8mm;bottom:8mm;width:3.2mm}.micro.l{left:7mm}.micro.r{right:7mm}.micro svg{display:block;width:100%;height:100%}
+.slots{border:1px dashed #99a;border-radius:6px;padding:6px;margin:6px 0;font-size:13px}
+#docs{display:none;overflow-x:auto}
+.page.proof{text-align:center;padding:10mm 14mm 13mm}
+.proof figure{margin:3mm 0 0;height:80mm;border:1px solid #999;padding:1mm}
+.proof figcaption{height:7mm;overflow:hidden}
+.proof figure div{display:flex;gap:3mm;height:70mm;justify-content:center;align-items:center}
+.proof figure img{width:calc(50% - 2mm);height:100%;object-fit:contain}
+.proof figure.full{height:244mm}
+.proof figure.full div{flex-direction:column;height:234mm}
+.proof figure.full img{width:100%;height:auto;flex:1;min-height:0}
+@media print{body.pdocs>#out{display:none!important}body.pdocs>#docs{display:block!important}}
+.page .trow .card{min-width:6em;max-width:7.8em;padding:2px 3px}.page .trow .root>.card{max-width:none}
+.page .trow li{padding-left:2px;padding-right:2px}
+@media screen{
+.off{display:none!important}
+body{background:#faf7f4}
+#form{padding-bottom:90px}
+#tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;background:#faf7f4;padding:10px 0;border-bottom:1px solid #dcc}
+#tabs button{flex:none;border:0;border-radius:30px;background:#eee8e4;margin:0;padding:10px 16px;color:#222}
+#tabs button.on{background:#1f5c4a;color:#fff;font-weight:bold}
+#form section{border-radius:18px;border-color:#dcccc4;padding:16px}
+#form input,#form select{border:1px solid #d3c3bc;border-radius:12px;background:#f7f3f0;padding:11px}
+#form input[type=checkbox]{width:auto}
+#stepbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;justify-content:center;background:#fff;padding:10px 14px;border-top:1px solid #dcc}
+#stepbar button{margin:0;border-radius:30px;border:1px solid #1f5c4a;background:#fff;color:#1f5c4a;padding:13px 18px;max-width:420px}
+#stepbar button.primary{flex:1;background:#1f5c4a;color:#fff;font-weight:bold}
+}
+#login,#home,#register,#regout{display:none}
+#regout table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;line-height:1.35;text-align:left}
+#regout th,#regout td{border:1px solid #000;padding:2px 3px;vertical-align:top;overflow-wrap:anywhere;text-decoration:none}
+#regout th{background:#eee;text-align:center}
+#regout tr{break-inside:avoid}#regout thead{display:table-header-group}
+#regout h1{font-size:15px;text-align:center;margin:0 0 3px}#regout .sub{font-size:10px;text-align:center;margin-bottom:5px}
+@media print{body.preg>*:not(#regout){display:none!important}body.preg>#regout{display:block!important}}
+@media screen{
+body.v-login #login,body.v-home #home,body.v-reg #register{display:block}
+.rec{background:#fff;border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:0 6px 18px #6d28d91a;font-size:14px}
+.rec input{margin:6px 0}
+body:not(.v-form) #form,body:not(.v-form) #out,body:not(.v-form) #docs{display:none!important}
+.screen{max-width:520px;margin:0 auto;padding:0 12px 30px}
+.screen header{background:#1f5c4a;color:#fff;font-size:21px;font-weight:bold;text-align:center;padding:18px;margin:0 -12px 14px;border-radius:0 0 18px 18px}
+.screen section{border-radius:18px;border-color:#dcccc4;padding:16px}
+.screen input{border:1px solid #d3c3bc;border-radius:12px;background:#f7f3f0;padding:11px;box-sizing:border-box}
+.screen .big{width:100%;border-radius:30px;border:1px solid #1f5c4a;background:#1f5c4a;color:#fff;font-weight:bold;padding:13px;margin:10px 0 0}
+.screen .big.out{background:#fff;color:#b00020;border-color:#b00020;margin-top:24px}
+.tile{display:block;width:100%;text-align:left;border:1px solid #1f5c4a;border-left-width:8px;border-radius:16px;background:#fff;color:#111;padding:18px 16px;margin:12px 0}
+.tile b{display:block;font-size:18px}.tile span{font-size:13px}
+.tile:disabled{border-color:#bbb;background:#f0eeec;color:#777}
+#loginerr{color:#b00020;font-size:13px;white-space:pre-line}
+#gohome{margin:10px 0 0;border:1px solid #1f5c4a;border-radius:30px;background:#fff;color:#1f5c4a}
+}
+@media print{#gohome{display:none}}
+.page.arji{padding:11mm 23mm 13mm}
+.arji .at{font-size:1.3em;margin-bottom:2mm}
+.atop{display:flex;justify-content:space-between;align-items:flex-start;text-align:left;margin-bottom:3mm}
+.atop>div:last-child{max-width:95mm}
+.arji .asub{margin:3mm 0 2mm}
+.arji p{margin:0 0 2mm}
+.alist{margin-bottom:3mm;line-height:1.35;text-align:left}.alist td,.alist th{padding:1px 4px;vertical-align:top}
+.asign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:9mm;text-align:left}.asign>div:last-child{text-align:center}
+@media screen{
+:root{--g:linear-gradient(120deg,#6d28d9,#c026d3 55%,#db2777)}
+body{background:linear-gradient(160deg,#f3e8ff,#fdf2f8 45%,#e0f2fe) fixed}
+.screen header{background:var(--g);font-size:23px;padding:26px 18px;border-radius:0 0 30px 30px;box-shadow:0 10px 28px #a21caf44}
+.screen header:before{content:"⚡ ";}
+.screen section,#form section{background:#ffffffd9;border:1px solid #fff;border-radius:24px;box-shadow:0 8px 24px #6d28d91a}
+.screen input,#form input,#form select{border:2px solid #ede9fe;border-radius:14px;background:#faf8ff}
+.screen input:focus,#form input:focus,#form select:focus{outline:0;border-color:#a855f7;box-shadow:0 0 0 4px #a855f72b}
+#form h1{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px!important}
+#tabs{background:#f7efffee;border-bottom:0;border-radius:0 0 18px 18px}
+#tabs button{background:#fff;box-shadow:0 2px 8px #6d28d91f}
+#tabs button.on{background:var(--g)}
+#nm-tabs button{background:#fff;box-shadow:0 2px 8px #6d28d91f}#nm-tabs button.on{background:var(--g);color:#fff}
+#stepbar,#nm-bar{background:#fffffff2;border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 22px #6d28d926}
+#stepbar button,#gohome,#nm-bar button{border:2px solid #a855f7;color:#6d28d9}
+#stepbar button.primary,#nm-bar button.primary,.screen .big,#make,#print{border:0;background:var(--g);color:#fff;font-weight:bold;box-shadow:0 8px 20px #c026d340}
+#make,#print,#proofs{border-radius:30px;padding:13px 20px}
+#proofs{border:2px solid #a855f7;background:#fff;color:#6d28d9}
+.screen .big.out{background:#fff;color:#be123c;border:2px solid #fda4af;box-shadow:none}
+.tile{border:0;border-radius:26px;padding:22px 18px;color:#fff;background:var(--g);box-shadow:0 12px 26px #a21caf40}
+.tile:before{content:"🌳";float:right;font-size:34px}
+.tile:disabled{background:#ffffffb3;color:#6b6280;box-shadow:0 4px 14px #6d28d914;border:2px dashed #d8b4fe}
+.tile:disabled:before{content:"⏳"}
+#open-reg:before{content:"📒"}
+.tile:active,#stepbar button:active,.screen .big:active{transform:scale(.97)}
+}
+@media print{body.pm-land #out .page:not(.land){display:none!important}body.pm-port #out .page.land{display:none!important}body.pm-land #out .page,body.pm-port #out .page{break-before:page;break-after:auto!important}}
+#landnote{font-size:13px;margin:6px 0}
+#nm,#nmout{display:none}body.v-nm #nm{display:block}body.v-nm #nmout{display:block;padding-bottom:90px}
+#nm-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}#nm-tabs button{flex:none;border:0;border-radius:30px;background:#eee8e4;margin:0;padding:10px 16px;color:#222}#nm-tabs button.on{background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;font-weight:bold}
+#nm-bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;justify-content:center;background:#fff;padding:10px 14px;border-top:1px solid #dcc}
+#nm-bar button{margin:0;border-radius:30px;border:2px solid #a855f7;background:#fff;color:#6d28d9;padding:13px 18px;max-width:420px}#nm-bar button.primary{flex:1;border:0;background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;font-weight:bold}
+#nm select{width:100%;font:inherit;border:1px solid #d3c3bc;border-radius:12px;background:#f7f3f0;padding:11px}
+.nmh{font-size:18px;font-weight:bold;margin:4px 0 8px}#nm-err{color:#b00020;font-size:14px;margin:6px 0}
+#nm .node button,#nm section>button{margin-top:6px}#nm textarea{width:100%;font:inherit;padding:8px;border:1px solid #d3c3bc;border-radius:12px;background:#f7f3f0;box-sizing:border-box}
+.nmp{position:relative;background:#fff;margin:10px auto;overflow:hidden;font-size:15px;line-height:1.7;text-align:justify;box-sizing:border-box;width:215.9mm;height:279.2mm;padding:11mm 14mm 0;box-shadow:0 1px 6px #0003}
+.nmp.land{width:279.2mm;height:215.9mm}.nmin{height:calc(100% - 9mm);overflow:hidden}
+.nmfoot{position:absolute;left:0;right:0;bottom:3.5mm;text-align:center;white-space:nowrap;color:#222}
+.nmp p{margin:0 0 2mm}.ttl{font-size:1.25em;font-weight:bold;margin:0 0 3mm;text-align:center}
+.nmt{width:100%;border-collapse:collapse;text-align:center;line-height:1.4;table-layout:fixed}.nmt th,.nmt td{border:1px solid #000;padding:3px 4px;vertical-align:top;font-size:.82em;font-weight:normal;overflow-wrap:anywhere;text-decoration:none}.nmt th{font-weight:bold}.nmt thead{display:table-header-group}.nmt tr{break-inside:avoid}
+.nmbox{border:1px solid #000;text-align:center;font-weight:bold;padding:3mm;margin-bottom:3mm}
+.nmsg{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-top:8mm;text-align:left}.nmsg .r{text-align:right}
+.nmq{border:1px solid #000;padding:1.5mm;text-align:center;font:7px/1.1 monospace;background:#fff}.nmq svg.qr{width:22mm!important;height:22mm!important;margin:0 auto}
+.nmph img{width:22mm;height:26mm;object-fit:cover;border:1px solid #000;display:block;margin:auto}.nmph{font-size:6px;line-height:1.1}
+.nmph2{width:34mm;min-height:34mm;border:1px solid #000;border-radius:5mm;text-align:center;font-size:6.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm;flex:none}.nmph2 img{width:26mm;height:30mm;object-fit:cover;display:block}
+.atp{display:flex;gap:8mm;align-items:flex-start;text-align:left;margin-bottom:3mm}
+.pcs{display:flex;gap:4mm;align-items:center;margin-bottom:3mm;text-align:left}.nmsg2{display:grid;grid-template-columns:30mm 1fr;margin-top:3mm;text-align:left}
+.nmsite{border:1px solid #000;border-radius:8mm;min-height:110mm;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:4mm 0;overflow:hidden;text-align:center;font-size:12px}.nmsite img{max-width:100%;max-height:105mm;object-fit:contain}
+.nmdir{list-style:none;margin:0 0 2mm 8mm;padding:0}.nmcl{margin:0;padding-left:7mm;text-align:justify}.nmcl li{margin-bottom:2mm}
+@media print{body.pnm>*:not(#nmout){display:none!important}body.pnm>#nmout{display:block!important;zoom:1!important;padding:0!important}body.pnm .nmp{margin:0;box-shadow:none;break-after:page}body.pnm .nmp:last-child{break-after:auto}}
+
+</style></head><body class="v-login">
+<div id="login" class="screen">
+<header>સરળ મહેસૂલ સેવા</header>
+<form id="loginform" novalidate><section><h2>ગેસ્ટ લોગીન</h2>
+<label><b>નામ</b><input id="l-name" autocomplete="name"></label><label><b>મોબાઈલ નંબર</b><input id="l-mobile" type="tel" inputmode="numeric" maxlength="10"></label><label><b>સેજાનું નામ</b><input id="l-seja"></label><label><b>તાલુકો</b><input id="l-taluka"></label><label><b>જીલ્લો</b><input id="l-dist"></label><label><b>ખાસ કોડ</b><input id="l-code" type="password" autocomplete="off" autocapitalize="off"></label>
+<div id="loginerr" role="alert"></div>
+<button class="big">લોગીન કરો</button></section></form>
+</div>
+<div id="home" class="screen">
+<header>સરળ મહેસૂલ સેવા</header>
+<section><b id="who"></b><div id="whereabouts"></div></section>
+<button type="button" class="tile" id="open-pedhi"><b>પેઢીનામું</b><span>વારસાઈ / હયાતી પેઢીનામું બનાવો →</span></button>
+<button type="button" class="tile" id="open-reg"><b>પેઢીનામા રજીસ્ટર</b><span>વર્ષવાર નોંધ અને A4 PDF →</span></button>
+<button type="button" class="tile" id="t-n2"><b>ગામ નમૂના નં. ૨</b><span>ઉતારો / હકપત્રક રજીસ્ટરની નકલ →</span></button>
+<button type="button" class="tile" id="t-n12"><b>ગામ નમૂના નં. ૧૨</b><span>વાવેતરનો દાખલો →</span></button>
+<button type="button" class="tile" id="t-n16"><b>ગામ નમૂના નં. ૧૬</b><span>પાણીના સાધનોનું પત્રક / પિયતનો દાખલો / નોંધણીની અરજી →</span></button>
+<button type="button" class="tile" id="t-chat"><b>ચતુર્દિશાનો દાખલો</b><span>ખેતરની ચારે દિશાની વિગત →</span></button>
+<button type="button" class="tile" id="t-diary"><b>મહેસૂલી તલાટીશ્રીની પ્રવાસ ડાયરી</b><span>રોજની નોંધ અને માસિક PDF →</span></button>
+<button type="button" class="big out" id="logout">લોગ આઉટ</button>
+</div>
+<div id="register" class="screen">
+<header>પેઢીનામા રજીસ્ટર</header>
+<section><label><b>વર્ષ (જાન્યુઆરી થી ડીસેમ્બર)</b><select id="reg-year"></select></label><b id="reg-count"></b>
+<button type="button" class="big" id="reg-pdf">રજીસ્ટરની PDF બનાવો (A4 આડું)</button></section>
+<div id="reg-list"></div>
+<section><b>બેકઅપ</b><p style="font-size:12px">નોંધ ફક્ત આ ફોનમાં સચવાય છે. સમયાંતરે બેકઅપ લઈ સુરક્ષિત રાખો.</p>
+<button type="button" id="reg-backup">બેકઅપ ફાઈલ સાચવો</button><button type="button" id="reg-restore">બેકઅપ પાછો લાવો</button><input type="file" id="reg-file" accept=".json,application/json" hidden><div id="reg-msg" class="ok"></div></section>
+<button type="button" class="big out" id="reg-home">⌂ હોમ</button>
+</div>
+<div id="regout"></div>
+<div id="nm" class="screen"><header>ગામ નમૂના</header>
+<div id="nm-menu" style="display:none"></div>
+<div id="nm-wiz" hidden><h1 id="nm-title" style="font-size:18px"></h1><nav id="nm-tabs"></nav><div id="nm-body"></div><div id="nm-err"></div></div>
+<div id="nm-diary" hidden></div>
+<div id="nm-bar" hidden><button type="button" id="nm-back">← પાછળ</button><button type="button" id="nm-next" class="primary">આગળ વધો →</button></div>
+</div>
+<div id="nmout"></div>
+<div id="form">
+<button type="button" id="gohome">⌂ હોમ</button>
+<h1 style="font-size:20px">વારસાઈ પેઢીનામું</h1>
+<section><label><b>ગામનું નામ</b><input id="g-village"></label><label><b>તાલુકાનું નામ</b><input id="g-taluka"></label><label><b>જીલ્લાનું નામ</b><input id="g-dist"></label></section>
+<section><label><b>પેઢીનામાનો પ્રકાર</b><select id="type"><option value="varsai">વારસાઈ માટે પેઢીનામું</option><option value="hayati">હયાતીમાં હક દાખલ માટે પેઢીનામું</option></select></label></section>
+<section id="s-app"><h2>અરજદાર</h2></section>
+<section id="s-dead"><h2>મુખ્ય ગુજરનાર</h2></section>
+<section><h2>વારસદારો (ફેમિલી ટ્રી)</h2><p style="font-size:12px">પહેલાં મુખ્ય વ્યક્તિના બધા વારસદાર ઉમેરો. કોઈ મરણ પામેલ હોય તો તેમના વારસદાર નીચે અલગ ખાનામાં ઉમેરવા.</p><div id="heirs"></div><button id="addheir">+ વારસદાર ઉમેરો</button><div id="subheirs"></div></section>
+<section id="s-p1"><h2>પંચ-૧</h2></section>
+<section id="s-p2"><h2>પંચ-૨</h2></section>
+<section id="s-oth"><h2>અન્ય વિગત (ખાલી રાખશો તો હાથથી લખવાની જગ્યા રહેશે)</h2></section>
+<section id="s-gen"><h2>PDF બનાવો</h2>
+<button id="make"><b>પેઢીનામું તૈયાર કરો</b></button>
+<button id="print" hidden>PDF સેવ કરો</button>
+<button id="print2" hidden>પાનું ૨ (ઊભું) PDF સેવ કરો</button>
+<div id="landnote" hidden>ટ્રી મોટું હોવાથી પાનું ૧ આડું (Landscape) બન્યું છે. તેથી PDF બે ફાઈલમાં સેવ કરવી: પહેલાં "પાનું ૧", પછી "પાનું ૨". પાનું ૨ હંમેશા ઊભું રહેશે.</div>
+<button id="proofs">અરજીની PDF બનાવો</button>
+<div id="err"></div>
+</section>
+</div>
+<div id="out"></div>
+<div id="docs"></div>
+<script>
+// QR code generator (c) 2009 Kazuhiko Arase, MIT license
+const QR=(()=>{const M={},C={};const req=n=>{n=n.replace('./','');if(!C[n]){const m=C[n]={exports:{}};M[n](m,req)}return C[n].exports};
+M['QR8bitByte']=function(module,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M['QRBitBuffer']=function(module,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M['QRErrorCorrectLevel']=function(module,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M['QRMaskPattern']=function(module,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M['QRMath']=function(module,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M['QRMode']=function(module,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M['QRPolynomial']=function(module,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M['QRRSBlock']=function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M['QRUtil']=function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M['index']=function(module,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+return {Code:req('index'),Level:req('QRErrorCorrectLevel')}})();
+function qrSvg(text){
+  const q=new QR.Code(-1,QR.Level.L);q.addData(unescape(encodeURIComponent(text)));q.make();
+  const n=q.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+  return `<svg class="qr" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}"/></svg>`;
+}
+const $=s=>document.querySelector(s);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gn=s=>String(s).replace(/\d/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]);
+const digits=s=>String(s||'').replace(/[૦-૯]/g,d=>'૦૧૨૩૪૫૬૭૮૯'.indexOf(d)).replace(/\s/g,'');
+const dt=s=>s?s.split('-').reverse().join('/'):'';
+let dirty=false,stopCam=()=>{};
+const changed=()=>{dirty=true;$('#out').innerHTML='';$('#print').hidden=true;$('#print2').hidden=true;$('#landnote').hidden=true};
+function field(box,obj,key,label,type='text'){
+  const i=el('input',{type,value:obj[key]||''});i.dataset.k=key;
+  if(type==='number'){i.min=0;i.max=120}
+  i.oninput=()=>{obj[key]=i.value.trim();changed()};
+  box.append(el('label',{},label,i));
+}
+const ID={aadhaar:['આધારકાર્ડ',/^\d{12}$/,'12 અંક'],pan:['પાનકાર્ડ',/^[A-Z]{5}\d{4}[A-Z]$/,'ABCDE1234F મુજબ'],voter:['ચૂંટણીકાર્ડ',/^[A-Z0-9\/]{8,20}$/,''],dl:['ડ્રાઈવિંગ લાયસન્સ',/^[A-Z0-9\/-]{8,20}$/,''],passport:['પાસપોર્ટ',/^[A-Z]\d{7}$/,'A1234567 મુજબ']};
+const idNo=o=>digits(o.idno).toUpperCase();
+const idLine=o=>(ID[o.idtype]?ID[o.idtype][0]:'ઓળખકાર્ડ')+' નંબર :- '+F(idNo(o))+'<br>';
+function pick(box,obj,key,label,opts,after){
+  const q=el('select',{},...opts.map(([v,t])=>el('option',{value:v,textContent:t})));
+  q.value=obj[key]||opts[0][0];obj[key]=q.value;
+  q.onchange=()=>{obj[key]=q.value;changed();if(after)after()};
+  box.append(el('label',{},label,q));
+}
+// optional: two photos of the supporting proof; they never change the pedhinamu itself
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),m=new Image();
+  m.onload=()=>{const k=Math.min(1,1600/Math.max(m.width,m.height)),c=el('canvas',{width:Math.round(m.width*k),height:Math.round(m.height*k)});c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};
+  m.onerror=no;m.src=u})}
+function docSlots(box,obj,key,label){
+  const list=obj[key]=obj[key]||[],w=el('div',{className:'slots'},el('div',{textContent:label+' - ૨ ફોટો (મરજિયાત)'}));
+  [0,1].forEach(n=>{
+    const cam=el('input',{type:'file',accept:'image/*',hidden:true}),i=el('input',{type:'file',accept:'image/*',hidden:true});
+    cam.setAttribute('capture','environment');
+    const pv=el('img',{className:'pv'}),msg=el('span',{className:'ok'}),del=el('button',{type:'button',textContent:'ફોટો કાઢો'});
+    const shoot=el('button',{type:'button',textContent:'📷 કેમેરા',onclick:()=>cam.click()}),pickBtn=el('button',{type:'button',textContent:'ગેલેરી',onclick:()=>i.click()});
+    const show=()=>{if(list[n])pv.src=list[n];pv.hidden=del.hidden=!list[n];$('#docs').innerHTML=''};
+    for(const f of [cam,i])f.onchange=async()=>{if(!f.files[0])return;try{list[n]=await shrink(f.files[0]);msg.textContent=''}catch(e){msg.textContent='ફોટો ખુલ્યો નહીં, ફરી લો'}f.value='';dirty=true;show()};
+    del.onclick=()=>{list[n]=null;show()};
+    w.append(el('div',{},'ફોટો '+(n+1)+': ',shoot,pickBtn,del),cam,i,pv,msg);show();
+  });
+  box.append(w);
+}
+function proofList(){
+  const out=[],add=(who,what,a)=>{const srcs=(a||[]).filter(Boolean);if(srcs.length)out.push({title:who+' - '+what,srcs,full:what!=='ઓળખકાર્ડ'})};
+  add('અરજદાર '+(app.name||''),'ઓળખકાર્ડ',app.docs);
+  if(!hayati())add('અવસાન પામનાર '+(dead.name||''),'મરણનો પુરાવો',dead.docs);
+  (function walk(l){l.forEach(h=>{
+    const who='વારસદાર '+(h.name||'')+(h.rel?' ('+h.rel+')':'');
+    if(h.dead){add(who,'મરણનો પુરાવો',h.deathdocs);walk(kidsOf(h))}else add(who,'ઓળખકાર્ડ',h.iddocs);
+  })})(heirs);
+  add('પંચ-૧ '+(p1.name||''),'ઓળખકાર્ડ',p1.docs);add('પંચ-૨ '+(p2.name||''),'ઓળખકાર્ડ',p2.docs);
+  add('પેઢીનામાનો ઉપયોગ '+oth.use+' માટે','પુરાવો',oth.docs);
+  return out;
+}
+function makeProofs(){
+  const list=proofList(),box=$('#docs'),code=$('#out').innerHTML?$('#out').dataset.code:'';
+  box.innerHTML='';
+  if(!code){$('#err').textContent='પહેલાં "પેઢીનામું તૈયાર કરો" દબાવો (અરજી આ PDF ના પહેલા પાને આવશે)';return false}
+  $('#err').textContent='';
+  // measured while visible inside #out, then moved to the proofs document
+  const host=el('div');$('#out').append(host);
+  const arji=addArji(host);
+  arji.forEach((p,i)=>p.insertAdjacentHTML('beforeend',`<div class="pno">અરજી${arji.length>1?' '+gn(i+1)+'/'+gn(arji.length):''}</div>`));
+  if(oth.basis==='self'){const ap=addAppendix(host);ap.insertAdjacentHTML('beforeend',`<div class="pno">પરિશિષ્ટ–${hayati()?'૨':'૧'}</div>`);arji.push(ap)}
+  box.append(...arji);host.remove();
+  const ids=list.filter(x=>!x.full),pages=[];
+  for(let i=0;i<ids.length;i+=3)pages.push(ids.slice(i,i+3));
+  list.filter(x=>x.full).forEach(x=>pages.push([x]));
+  let no=0;
+  pages.forEach((items,p)=>{
+    const figs=items.map(x=>`<figure${x.full?' class="full"':''}><figcaption>${++no}. ${esc(x.title)}</figcaption><div>${x.srcs.map(u=>`<img src="${u}">`).join('')}</div></figure>`).join('');
+    box.insertAdjacentHTML('beforeend',`<div class="page proof"><b>પેઢીનામાના પુરાવા - અરજદાર : ${esc(app.name)} | સુરક્ષા કોડ : ${code}</b>${figs}<div class="pno">Page ${p+1} of ${pages.length}</div></div>`);
+  });
+  return true;
+}
+function idFields(box,obj){
+  pick(box,obj,'idtype','ઓળખકાર્ડનો પ્રકાર (ફરજીયાત)',[['','-- પસંદ કરો --'],...Object.entries(ID).map(([k,v])=>[k,v[0]])]);
+  field(box,obj,'idno','ઓળખકાર્ડ નંબર (મરજીયાત)');docSlots(box,obj,'docs','ઓળખકાર્ડ');
+}
+function deathFields(box,obj){
+  const w=el('div');
+  const draw=()=>{
+    w.innerHTML='';
+    if(obj.dmode==='years')field(w,obj,'dyears','કેટલાં વર્ષ અગાઉ','number');
+    else{
+      field(w,obj,'dtext','મરણ તારીખ (DD/MM/YYYY)');
+      const i=w.querySelector('input');i.placeholder='DD/MM/YYYY';i.inputMode='numeric';i.maxLength=10;
+      i.oninput=e=>{
+        let v=digits(i.value);
+        if(!(e.inputType||'').startsWith('delete')){
+          if(/^\d{8}$/.test(v))v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+          else if(/^(\d\d|\d\d\/\d\d)$/.test(v))v+='/';
+        }
+        i.value=v;obj.dtext=v;changed();
+      };
+    }
+  };
+  pick(box,obj,'dmode','મરણ સમય કેવી રીતે લખવો',[['date','તારીખ (DD/MM/YYYY)'],['years','અમુક વર્ષ અગાઉ']],draw);
+  box.append(w);draw();
+}
+function parseDate(t){
+  const m=digits(t).match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)return null;
+  const d=new Date(+m[3],m[2]-1,+m[1]);
+  return d.getDate()===+m[1]&&d.getMonth()===m[2]-1&&+m[3]>=1850?d.toLocaleDateString('en-CA'):null;
+}
+function deathError(o){
+  if(o.dmode==='years')return /^\d{1,3}$/.test(digits(o.dyears))&&+digits(o.dyears)>0?'':'કેટલાં વર્ષ અગાઉ મરણ થયું તે લખો';
+  const d=parseDate(o.dtext);
+  if(!d)return 'મરણ તારીખ DD/MM/YYYY મુજબ સાચી લખો';
+  return d>new Date().toLocaleDateString('en-CA')?'મરણ તારીખ ભવિષ્યની છે':'';
+}
+const ago=o=>'આશરે '+esc(digits(o.dyears))+' વર્ષ અગાઉ';
+const dshow=o=>dt(parseDate(o.dtext));
+const STATUS={unmarried:'અપરિણીત/કુંવારા ગુજરી ગયેલ છે',nochild:'નિ:સંતાન ગુજરી ગયેલ છે'};
+const noHeirRel=h=>/(પત્ની|વધ[ુૂ]|વહુ)\s*$/.test(h.rel||'');
+const noKids=h=>h.fam==='unmarried'||noHeirRel(h);
+const isSpouse=h=>/પત્ની|પતિ|પુત્રવધ[ુૂ]|વહુ/.test(h.rel||'');
+const isChild=h=>/^(પુત્ર|પુત્રી)$/.test(h.rel||'');
+const isMinor=h=>!h.dead&&!!h.age&&+digits(h.age)<18;
+function serials(){const m=new Map(),q=[heirs];while(q.length)q.shift().forEach(h=>{m.set(h,m.size+1);if(h.dead)q.push(kidsOf(h))});return m}
+let nos=new Map(),edge='',numbered=false;
+const joinNos=a=>a.length>1?a.slice(0,-1).join(', ')+' અને '+a[a.length-1]:a[0];
+function guardianNotes(){
+  nos=serials();
+  const groups=new Map();
+  (function walk(list,above){
+    const levels=[list,...above];
+    let auto='';
+    for(const l of levels){
+      const adults=l.filter(h=>!h.dead&&!isMinor(h)&&h.name);
+      const g=adults.find(isSpouse)||adults[0];
+      if(g){auto=g.name;break}
+    }
+    list.forEach(h=>{
+      if(isMinor(h)){const g=h.guardian||auto;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(gn(nos.get(h)))}
+      if(h.dead)walk(kidsOf(h),levels);
+    });
+  })(heirs,[]);
+  const num=v=>+v.replace(/[૦-૯]/g,d=>'૦૧૨૩૪૫૬૭૮૯'.indexOf(d));
+  return [...groups].map(([g,m])=>[g,m.sort((a,b)=>num(a)-num(b))]).sort((a,b)=>num(a[1][0])-num(b[1][0]));
+}
+const kidsOf=h=>noKids(h)?[]:h.fam==='nochild'?[...h.kids].sort((a,b)=>isSpouse(b)-isSpouse(a)):h.kids;
+function photo(box,obj,label){
+  const v=el('video',{playsInline:true,muted:true,hidden:true,className:'cam'}),pv=el('img',{className:'pv'}),s=el('div',{className:'ok'});
+  const open=el('button',{textContent:'📷 કેમેરા ચાલુ કરો'}),snap=el('button',{textContent:'ફોટો ક્લિક કરો',hidden:true});
+  let stream;
+  const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.hidden=snap.hidden=true;open.hidden=false};
+  const start=async()=>{
+    stopCam();stopCam=stop;s.textContent='';open.hidden=true;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+      v.srcObject=stream;v.hidden=snap.hidden=false;await v.play();
+    }catch(e){stop();s.textContent='પાછળનો કેમેરા ચાલુ ન થયો. https લિંક પર ખોલો અને Camera ની પરવાનગી આપો.'}
+  };
+  open.onclick=()=>{obj.photo=null;pv.removeAttribute('src');changed();start()};
+  snap.onclick=()=>{
+    if(!v.videoWidth)return;
+    const c=el('canvas',{width:700,height:900}),k=Math.max(700/v.videoWidth,900/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;
+    c.getContext('2d').drawImage(v,(700-w)/2,(900-h)/2,w,h);
+    const shot=c.toDataURL('image/jpeg',.9),taken=new Date();
+    stop();pv.src=shot;s.textContent='GPS લોકેશન મેળવાય છે...';
+    navigator.geolocation.getCurrentPosition(p=>{
+      obj.photo=shot;
+      obj.geo=`Lat ${p.coords.latitude.toFixed(6)}, Long ${p.coords.longitude.toFixed(6)}<br>${taken.toLocaleString('en-IN')} (±${Math.round(p.coords.accuracy)}m)`;
+      s.innerHTML=obj.geo;changed();
+    },()=>{pv.removeAttribute('src');s.textContent='લોકેશન મળ્યું નહીં. Location ચાલુ કરી ફરી ફોટો લો.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  };
+  box.append(el('label',{},label||'પાસપોર્ટ સાઈઝ ફોટો (ચહેરો વચ્ચે રાખો)'),v,pv,s,open,snap);
+}
+const app={},dead={},p1={},p2={},oth={},heirs=[];
+let b=$('#s-app');
+[['name','પૂરું નામ'],['age','ઉંમર','number'],['job','ધંધો'],['addr','રહેઠાણ (ગામ)'],['taluka','તાલુકો'],['dist','જિલ્લો'],['rel','ગુજરનાર અરજદારના શું થાય'],['mobile','મોબાઈલ નંબર (મરજીયાત)','tel']].forEach(a=>field(b,app,...a));idFields(b,app);
+photo(b,app);
+b=$('#s-dead');field(b,dead,'name','પૂરું નામ');field(b,dead,'place','મરણ સ્થળ');deathFields(b,dead);docSlots(b,dead,'docs','મરણનો પુરાવો');
+for(const [id,o] of [['#s-p1',p1],['#s-p2',p2]]){
+  b=$(id);[['name','પૂરું નામ'],['age','આજની ઉંમર','number'],['job','ધંધો'],['addr','રહેવાસી (ગામ)'],['taluka','તાલુકો'],['dist','જીલ્લો'],['mobile','મોબાઈલ નંબર (મરજીયાત)','tel']].forEach(a=>field(b,o,...a));idFields(b,o);
+  const c=el('input',{type:'checkbox'});c.onchange=()=>{o.confirm=c.checked;changed()};
+  b.append(el('label',{},c,' ઉંમર સરહદ પર હોય તો: ઓળખકાર્ડ જોઈ ખાતરી કરી છે કે મરણ તારીખે 18 વર્ષ પૂરાં હતાં'));
+  photo(b,o);
+}
+{
+  const box=$('#s-oth'),aff=el('div'),self=el('div');
+  [['place','સ્થળ'],['date','તારીખ','date']].forEach(a=>field(box,oth,...a));
+  const show=()=>{aff.hidden=oth.basis==='self';self.hidden=!aff.hidden};
+  pick(box,oth,'basis','પેઢીનામું શેના આધારે બનાવવું છે',[['affidavit','સોગંદનામાના આધારે'],['self','સ્વ-ઘોષણાના આધારે']],show);
+  [['stamp','સ્ટેમ્પ પેપર રૂ.'],['notary','નોટરીશ્રીનું નામ'],['serial','સોગંદનામા સીરીયલ ક્રમાંક'],['book','બુક નં.'],['pg','પેજ નં.'],['adate','સોગંદનામા તારીખ','date']].forEach(a=>field(aff,oth,...a));
+  field(self,oth,'selfdate','સ્વ-ઘોષણાની તારીખ','date');
+  box.append(aff,self);field(box,oth,'sdate','રૂબરૂ જવાબ તારીખ','date');show();
+  {
+    const where=el('div'),land=el('div'),prop=el('div');
+    const show=()=>{where.hidden=oth.use==='જાતિના દાખલા';land.hidden=oth.use!=='જમીન';prop.hidden=oth.use!=='મિલકત'};
+    pick(box,oth,'use','પેઢીનામાનો ઉપયોગ',[['જમીન','જમીન માટે'],['મિલકત','મિલકત માટે'],['જાતિના દાખલા','જાતિના દાખલા માટે']],show);
+    [['lvillage','મોજે (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)'],['ltaluka','તાલુકો (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)'],['ldist','જીલ્લો (ખાલી રાખો તો પ્રાથમિક વિગત મુજબ)']].forEach(a=>field(where,oth,...a));
+    field(land,oth,'khata','ખાતા નં.');field(land,oth,'survey','બ્લોક / સર્વે નં.');field(prop,oth,'property','મિલકતની વિગત');
+    where.append(land,prop);box.append(where);show();
+  }
+
+  docSlots(box,oth,'docs','જમીન / મિલકત / દાખલાનો પુરાવો');
+}
+const hayati=()=>$('#type').value==='hayati';
+function showType(){
+  const h=hayati();
+  $('#s-dead').hidden=h;
+  for(const l of document.querySelectorAll('#s-app label'))if(l.textContent.startsWith('ગુજરનાર'))l.hidden=h;
+  for(const c of document.querySelectorAll('#s-p1 input[type=checkbox],#s-p2 input[type=checkbox]'))c.parentElement.hidden=h;
+}
+$('#type').onchange=()=>{showType();changed()};
+for(const [id,targets] of [
+  ['#g-village',[['#s-app',app,'addr'],['#s-p1',p1,'addr'],['#s-p2',p2,'addr'],['#s-oth',oth,'place']]],
+  ['#g-taluka',[['#s-app',app,'taluka'],['#s-p1',p1,'taluka'],['#s-p2',p2,'taluka']]],
+  ['#g-dist',[['#s-app',app,'dist'],['#s-p1',p1,'dist'],['#s-p2',p2,'dist']]]]){
+  $(id).oninput=e=>{
+    for(const [sec,obj,key] of targets){const v=e.target.value.trim();obj[key]=v;$(sec+' input[data-k="'+key+'"]').value=v}
+    changed();
+  };
+}
+showType();
+function toHayati(){
+  const a=app,o=oth,[one,two]=document.querySelectorAll('.page'),n=gn(living(heirs));
+  const P=one.querySelectorAll('p'),Q=two.querySelectorAll('p');
+  one.querySelector('.c').innerHTML='<u>હયાતી પેઢીનામું</u>';
+  P[0].innerHTML=`આથી હું નીચે સહી કરનાર ${F(a.name)} ઉ.વ ${F(a.age)} ધંધો. ${F(a.job)} રહે. ${F(a.addr)} તાલુકો ${F(a.taluka)} જીલ્લો ${F(a.dist)}ના આજરોજ રૂબરૂ હાજર થઈ પુછવાથી લખાવું છું કે મારા સીધીના વારસદારો જાહેર કરતું પેઢીનામું નીચે પ્રમાણે છે.`;
+  const by=o.basis==='self'
+    ?`તારીખ ${F(dt(o.selfdate),15)} ના સ્વ-ઘોષણા (પરિશિષ્ટ -૧,૨) મુજબના લખેલ છે.`
+    :`રૂ. ${F(o.stamp,10)} ના સ્ટેમ્પ પેપર ઉપર નોટરીશ્રી ${F(o.notary,30)} સમક્ષના સોગંદનામા સીરીયલ ક્રમાંક ${F(o.serial,15)}, બુક નં. ${F(o.book,8)}, પેજ નં. ${F(o.pg,8)} તારીખ ${F(dt(o.adate),15)} થી કરેલ સોગંદનામા મુજબના લખેલ છે.`;
+  P[1].innerHTML=`ઉપરોકત દર્શાવેલ કુલ હયાત - <span class="f">${n}</span> વારસદારો અમો અરજદારએ ${by} જે બરાબર છે. નામદાર ગુજરાત સરકારના મહેસૂલ વિભાગનો પરિપત્ર તા.૧૪/૦૫/૨૦૧૪ અમોએ વાંચી/વંચાવી સમજેલ છે. જેથી ખોટી હકીકત લખાવવી કે છુપાવવી તે સરકારશ્રીના પરિપત્રનો અનાદર કરવાનો ગુનો બને છે. તેની અમોને જાણ છે. જેથી ખોટા વારસદારો આવેલા નથી કે સાચા વારસદારો બતાવવાના બાકી રાખેલા નથી. જેની હું ખાત્રી આપુ છું તેમજ ભવિષ્યમાં આ પેઢીનામા બાબતે કોઈ પ્રશ્ન કે વિવાદ કે કોઈ કોર્ટ કેસ ઉપસ્થિત થશે તો તેની સઘળી જવાબદારી આ પેઢીનામામાં સહી કરનાર/સોગંદનામું કરનારની રહેશે. ખોટુ પેઢીનામું લખાવવું તે ફોજદારી ગુન્હો બને છે જેની અમોને સમજ છે. રૂબરૂમાં સહી કરનાર તલાટીશ્રીની કોઈ જવાબદારી રહેશે નહિ/ તલાટીશ્રી લેશ માત્ર જવાબદાર નથી. જો આ પેઢીનામું ખોટુ ઠરે તેમાં અમો અરજદાર તથા પંચો જવાબદારી છીએ. જેની અમો બાહેધરી આપી છીએ.`;
+  P[2].textContent='ઉપર મુજબનું પેઢીનામું અમોએ લખાવ્યા મુજબનું શુધ્ધ, બુધ્ધીથી, અક્કલ, હોશીયારીથી, કોઈપણ જાતના દબાણ કે લોભ લાલચ સિવાયનું લખાવ્યા મુજબનું સાચા અને ખરા છે જે હકીકત અમોએ વાંચી, સમજી, સાંભળી, વિચારીને બીન-કેફીયતમાં રૂબરૂમાં નીચે સહી કરી આપેલ છે. જે બરાબર છે.';
+  const panchPara=Q[1].textContent.trim(),truth=Q[2].textContent;
+  const cut=truth.indexOf('ફોજદારી ગુન્હો બને છે.')+'ફોજદારી ગુન્હો બને છે.'.length;
+  Q[0].innerHTML=`આજરોજ રૂબરૂ હાજર થઈ મજકૂર ગામના રહીશ શ્રી ${F(a.name,40)} ને અમો આશરે <span class="f">${gn(Math.min(+digits(p1.age),+digits(p2.age))-10)}</span> વર્ષોથી તેમના કુટુંબીજનોને અને વારસદારોને સારી રીતે ઓળખીએ છીએ. અરજદારનો જવાબ અમારી રૂબરૂ લેવામાં આવ્યો છે. આ જવાબ દર્શાવેલ પેઢીનામામાં જણાવેલ કુલ :- <span class="f">${n}</span> સીધી લીટીના વારસદારો બરાબર છે. જેની અમો તમામ પંચોએ ખાતરી/ચકાસણી કરેલ છે. જે વિગતે આ સિવાય સાચા વારસદારો લખાવવાના બાકી રહી જતાં નથી અને કોઈ ખોટા વારસદારો દર્શાવેલા નથી. ખોટી હકીકત લખાવવી કે જાહેર કરવી, અગર સાચી હકીકત છુપાવવી એ ફોજદારી ગુન્હો બને છે. તેની અમોને સમજ છે. જે અમો તમામ પંચોને કબૂલ મંજુર અને બંધનકર્તા છે.`;
+  Q[1].textContent=truth.slice(0,cut)+' '+panchPara+' જે અમોને કબૂલ મંજૂર છે.';
+  Q[2].remove();
+  one.querySelector('.tree .root>.card').innerHTML=`<b>${esc(a.name)}</b> (હયાત)`;
+  const li=two.querySelectorAll('ul.rem li')[1];li.textContent=li.textContent.replace('જમીનમાં વારસાઇના કામે','જમીનમાં હયાતીમાં હક દાખલના કામે');
+}
+const isWife=h=>/પત્ની|પુત્રવધ[ુૂ]/.test(h.rel||'');
+function heirUI(box,list,h,wifeOnly){
+  const n=el('div',{className:'node'});h.kids=h.kids||[];
+  field(n,h,'name','નામ');if(wifeOnly)pick(n,h,'rel','સંબંધ',[['પત્ની','પત્ની'],['પુત્રવધૂ','પુત્રવધૂ']]);else field(n,h,'rel','સંબંધ (પત્ની, પુત્ર, પુત્રી...)');field(n,h,'age','ઉંમર (ખબર ન હોય તો ખાલી રાખો)','number');field(n,h,'guardian','સગીર હોય તો વાલીનું નામ (ખાલી રાખશો તો આપમેળે)');
+  const s=el('select',{},el('option',{value:'',textContent:'હયાત'}),el('option',{value:'1',textContent:'મરણ પામેલ'}));
+  const extra=el('div'),kids=el('div');
+  const draw=()=>{
+    extra.innerHTML='';
+    if(h.dead){
+      deathFields(extra,h);docSlots(extra,h,'deathdocs','મરણનો પુરાવો');
+      const add=el('button',{textContent:'+ આ વ્યક્તિના વારસદાર',onclick:()=>{const k={};h.kids.push(k);heirUI(kids,h.kids,k,h.fam==='nochild');show();changed()}});
+      const show=()=>{kids.hidden=noKids(h);add.hidden=noKids(h)||(h.fam==='nochild'&&h.kids.length>0);add.textContent=h.fam==='nochild'?'+ પત્ની / પુત્રવધૂ ઉમેરો':'+ આ વ્યક્તિના વારસદાર'};
+      pick(extra,h,'fam','મરણ પામનારની સ્થિતિ (પસંદ કરો તે જ છપાશે)',[['','-- કંઈ નહીં --'],...Object.entries(STATUS)],show);
+      kids.addEventListener('removed',show);
+      let sub=subBlocks.get(h);
+      if(!sub){sub=el('div',{className:'node sub'},el('b'));subBlocks.set(h,sub)}
+      sub.replaceChildren(sub.firstChild,kids,add);show();
+      const note=el('p',{className:'subnote',textContent:'આ વ્યક્તિના વારસદાર, મુખ્ય વારસદારોની યાદી પછી નીચે ઉમેરો.'});sub.note=note;note.hidden=noKids(h);
+      extra.append(note);
+    }else docSlots(extra,h,'iddocs','ઓળખકાર્ડ');
+  };
+  s.onchange=()=>{h.dead=!!s.value;draw();changed();refreshSubs()};
+  n.append(el('label',{},'સ્થિતિ',s),extra,el('button',{textContent:'દૂર કરો',onclick:()=>{list.splice(list.indexOf(h),1);n.remove();box.dispatchEvent(new Event('removed'));changed();refreshSubs()}}));
+  n.addEventListener('change',()=>refreshSubs());
+  draw();box.append(n);refreshSubs();
+}
+const subBlocks=new WeakMap();
+// keeps the sub-heir blocks in serial-number order without disturbing the one being typed in
+function refreshSubs(){
+  const area=$('#subheirs'),m=serials(),want=[];
+  m.forEach((n,h)=>{const b=h.dead&&subBlocks.get(h);if(b){b.firstChild.textContent='('+gn(n)+') '+(h.name||'')+' ના વારસદાર';b.hidden=noKids(h);if(b.note)b.note.hidden=noKids(h);want.push(b)}});
+  [...area.children].forEach(c=>{if(!want.includes(c))c.remove()});
+  want.forEach((b,i)=>{if(area.children[i]!==b)area.insertBefore(b,area.children[i]||null)});
+}
+$('#heirs').closest('section').addEventListener('input',()=>refreshSubs());
+$('#addheir').onclick=()=>{const h={};heirs.push(h);heirUI($('#heirs'),heirs,h);changed()};
+const living=l=>l.reduce((n,h)=>n+(h.dead?living(kidsOf(h)):1),0);
+function yearsSince(d){const a=new Date(d+'T00:00'),t=new Date();let y=t.getFullYear()-a.getFullYear();if(t.getMonth()<a.getMonth()||(t.getMonth()===a.getMonth()&&t.getDate()<a.getDate()))y--;return y}
+function validate(){
+  const e=[],today=new Date().toLocaleDateString('en-CA');
+  const person=(o,who,keys)=>{
+    if(keys.some(k=>!o[k]))e.push(who+': બધી વિગત ભરો');
+    const t=ID[o.idtype];
+    if(!t)e.push(who+': ઓળખકાર્ડનો પ્રકાર પસંદ કરો');
+    else if(idNo(o)&&!t[1].test(idNo(o)))e.push(who+': '+t[0]+' નંબર સાચો લખો '+(t[2]?'('+t[2]+')':''));
+    if(digits(o.mobile)&&!/^\d{10}$/.test(digits(o.mobile)))e.push(who+': મોબાઈલ નંબર 10 અંકનો જોઈએ');
+    if(!o.photo)e.push(who+': GPS વાળો ફોટો લો');
+  };
+  person(app,'અરજદાર',['name','age','job','addr','taluka','dist',...(hayati()?[]:['rel'])]);
+  person(p1,'પંચ-૧',['name','age','job','addr']);person(p2,'પંચ-૨',['name','age','job','addr']);
+  if(+app.age<18)e.push('અરજદાર 18 વર્ષથી નાના ન હોઈ શકે');
+  if(hayati())[[p1,'પંચ-૧'],[p2,'પંચ-૨']].forEach(([p,w])=>{if(p.age&&+p.age<18)e.push(w+': ઉંમર 18 વર્ષથી ઓછી ન ચાલે')});
+  else{
+  if(!dead.name||!dead.place)e.push('ગુજરનાર: બધી વિગત ભરો');
+  const de=deathError(dead);if(de)e.push('ગુજરનાર: '+de);
+  if(!de){
+    const y=dead.dmode==='years'?+digits(dead.dyears):yearsSince(parseDate(dead.dtext));
+    [[p1,'પંચ-૧'],[p2,'પંચ-૨']].forEach(([p,w])=>{
+      if(!p.age)return;const max=p.age-y;
+      if(+p.age<18||max<18)e.push(w+': મરણ તારીખે ઉંમર 18 વર્ષથી ઓછી છે, બીજા પંચ પસંદ કરો');
+      else if(max===18&&y>=0&&!p.confirm)e.push(w+': ઓળખકાર્ડ જોઈ ઉંમરની ખાતરી કરી ટીક કરો');
+    });
+  }
+  }
+  if(!heirs.length)e.push('ઓછામાં ઓછા એક વારસદાર ઉમેરો');
+  (function walk(l){l.forEach(h=>{
+    const w=h.name||'વારસદાર';
+    if(!h.name||!h.rel)e.push(w+': નામ અને સંબંધ ભરો');
+    if(h.dead){
+      const x=deathError(h);if(x)e.push(w+': '+x);
+      if(h.fam==='nochild'&&!h.kids.some(isWife))e.push(w+': નિ:સંતાન માટે પત્ની / પુત્રવધૂ વારસદાર તરીકે ઉમેરવી ફરજિયાત');
+      if(h.fam==='nochild'&&h.kids.length>1)e.push(w+': નિ:સંતાન માં ફક્ત એક જ વારસદાર રાખી શકાય, વધારાના "દૂર કરો"');
+      if(h.fam==='nochild'&&h.kids.some(k=>!isWife(k)))e.push(w+': નિ:સંતાન માં ફક્ત પત્ની / પુત્રવધૂ જ રાખી શકાય, બીજા વારસદાર "દૂર કરો"');
+      walk(kidsOf(h));
+    }
+  })})(heirs);
+  if(guardianNotes().some(([g])=>!g))e.push('સગીર માટે વાલીનું નામ લખો');
+  return e;
+}
+const F=(v,w=20)=>v?`<span class="f">${esc(v)}</span>`:'.'.repeat(w);
+const pic=(o,geo)=>`<div class="photo"><img src="${o.photo}">${geo===false?'':o.geo}</div>`;
+const card=h=>{
+  const lines=[...(numbered?['('+gn(nos.get(h))+')']:[]),'<b>'+(isMinor(h)?'સગીર ':'')+esc(h.name)+'</b>','('+esc(h.rel)+')'];
+  if(h.dead){lines.push(h.dmode==='years'?'મરણ: '+ago(h):'મરણ: '+dshow(h));if(h.fam==='unmarried')lines.push(STATUS.unmarried)}
+  else if(h.age)lines.push('ઉ.વ. '+esc(h.age));
+  return lines.join('<br>');
+};
+const branch=(l,childless)=>l.length?'<ul>'+l.map(h=>`<li><div class="card">${card(h)}</div>${h.dead?branch(kidsOf(h),h.fam==='nochild'):''}</li>`).join('')+(childless?'<li><div class="card">નિ:સંતાન અવસાન<br>પામેલા છે</div></li>':'')+'</ul>':'';
+const head='ગુજરાત સરકારના મહેસુલ વિભાગના તા.૧૪/૦૫/૨૦૧૪ના પરિ૫ત્ર ક્રમાંક હકપ/૧૦૨૦૧૪/૭૫૬/જ મુજબ';
+const rubaru=o=>`<div class="rb"><div class="sqr"></div><b>રૂબરૂ</b></div>`;
+function hashCode(t){
+  let a=0x811c9dc5,b=0x01000193;
+  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519)}
+  const x=((a>>>0).toString(16).padStart(8,'0').slice(0,4)+(b>>>0).toString(16).padStart(8,'0').slice(0,4)).toUpperCase();
+  return x.slice(0,4)+'-'+x.slice(4);
+}
+// tamper evidence: full tree in the QR, matching code on tree and both pages
+// Code 128 (set B) barcode
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function barSvg(t){
+  const v=[...t].map(c=>c.charCodeAt(0)-32);
+  const sum=v.reduce((n,x,i)=>n+x*(i+1),104)%103;
+  let x=10,d='';
+  for(const k of [104,...v,sum,106])[...C128[k]].forEach((w,i)=>{if(!(i%2))d+=`M${x} 0h${w}v1h-${w}z`;x+=+w});
+  return `<svg viewBox="0 0 ${x+10} 1" preserveAspectRatio="none" shape-rendering="crispEdges" style="width:${(x+10)*.33}mm;height:7mm"><path d="${d}"/></svg>`;
+}
+function secure(){
+  const rows=[];let total=0;
+  (function walk(l){l.forEach(h=>{
+    total++;
+    const st=h.dead?'મરણ '+(h.dmode==='years'?digits(h.dyears)+' વર્ષ અગાઉ':dshow(h))+(h.fam==='unmarried'?' અપરિણીત':h.fam==='nochild'?' નિ:સંતાન':''):(h.age?'ઉ.'+digits(h.age):'હયાત');
+    rows.push(nos.get(h)+'.'+h.name+','+h.rel+','+st);
+    if(h.dead)walk(kidsOf(h));
+  })})(heirs);
+  const alive=living(heirs),made=new Date().toLocaleString('en-IN');
+  const main=hayati()?'અરજદાર (હયાત): '+app.name:'ગુજરનાર: '+dead.name+', મરણ '+(dead.dmode==='years'?digits(dead.dyears)+' વર્ષ અગાઉ':dshow(dead))+'\nઅરજદાર: '+app.name;
+  const body=[main,...rows,'કુલ વ્યક્તિ '+total+', હયાત '+alive,[p1,p2].map(p=>[p.name,p.age,p.job,p.addr].join(',')).join(';'),oth.use||'',[oth.lvillage,oth.ltaluka,oth.ldist,oth.khata,oth.survey,oth.property].join(','),made].join('\n');
+  const code=hashCode(body);
+  const svg=qrSvg([code,total,oth.use+' માટે'].join('|'));
+  document.querySelectorAll('.sqr').forEach(e=>e.innerHTML=svg);
+  // size follows the amount of data (number of heirs): about 0.34mm per module
+  const side=Math.min(42,Math.max(20,Math.round(+svg.match(/viewBox="0 0 (\d+)/)[1]*.34)))+'mm';
+  document.querySelectorAll('.sqr svg').forEach(q=>{q.style.width=q.style.height=side});
+  const mark=`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c4c4c4" transform="rotate(-8 55 13)">${code}</text></svg>`;
+  const box=$('#treebox');
+  box.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(mark)}")`;
+  document.querySelector('.p2 table').style.backgroundImage=box.style.backgroundImage;
+  return code;
+}
+function render(){
+const a=app,o=oth;
+nos=serials();numbered=[...nos.keys()].some(isMinor);
+const row=(p,n)=>`<tr><td>(${n})</td><td>${esc(p.name)}</td><td>${esc(p.age)}</td><td>${esc(p.job)}</td><td>${esc(p.addr)}</td></tr>`;
+const panch=(p,n)=>`<div>પંચ-${n} ..................................................<br>${idLine(p)}મોબાઈલ નં. ${F(digits(p.mobile))}</div>`;
+$('#out').innerHTML=`
+<div class="page"><div class="inner">
+<div class="box">${head}....</div>
+<div class="c">વારસાઈ પેઢીનામું</div><div class="c">રૂબરૂ જવાબ</div>
+<p>હું નીચે સહી કરનાર ${F(a.name)} ઉ.વ ${F(a.age)} ધંધો. ${F(a.job)} રહે. ${F(a.addr)} તાલુકો ${F(a.taluka)} જીલ્લો ${F(a.dist)}ના તે આજરોજ રૂબરૂ હાજર થઈ પુછવાથી લખાવું છું કે શ્રી ${F(dead.name)} મારા ${F(a.rel)} થાય છે. તેઓનું ${F(dead.place)} મુકામે ${dead.dmode==='years'?'<span class="f">'+ago(dead)+'</span>':'તારીખ '+F(dshow(dead))+' ના રોજ'} અવસાન થયેલુ છે. તે સંદર્ભે આજરોજ લખાવું છું કે ગુજરનારના વારસદારો જાહેર કરતું પેઢીનામું નીચે પ્રમાણે છે.</p>
+<div id="treebox"><div class="tree"><ul style="padding:0"><li style="padding-top:0" class="root"><div class="card"><b>${esc(dead.name)}</b><br>${dead.dmode==='years'?'મરણ :- '+ago(dead):'મરણ તારીખ :- '+dshow(dead)}</div>${branch(heirs)}</li></ul></div></div>
+${guardianNotes().map(([g,m])=>`<div><b>નોંધ :</b> સગીર અનુક્રમ નં. ${joinNos(m)} ના વાલી તરીકે <b>${esc(g)}</b> ના ઓને નિમેલ છે.</div>`).join('')}
+<p>ઉપર પ્રમાણેનું પેઢીનામું અમો આ કામના અરજદાર તથા પંચોના લખાવ્યા મુજબનું બરાબર છે અને જો આ પેઢીનામું ખોટુ ઠરે તેમાં અમો અરજદાર તથા પંચો જવાબદારી છીએ. સદર પેઢીનામામાં અમો અરજદાર કે પંચોએ ખોટા વારસદારો આવેલા નથી કે સાચા વારસદારો બતાવવાના બાકી રાખેલા નથી. ખોટુ પેઢીનામું લખાવવું તે ફોજદારી ગુન્હો બને છે જેની અમોને સમજ છે. રૂબરૂમાં સહી કરનાર તલાટીશ્રીની કોઈ જવાબદારી રહેશે નહિ/ તલાટીશ્રી લેશ માત્ર જવાબદાર નથી. જો આ પેઢીનામું ખોટુ ઠરે તેમાં અમો અરજદાર તથા પંચો જવાબદારી છીએ. જેની અમો બાહેધરી આપી છીએ.</p>
+<p>ઉપર મુજબનું પેઢીનામું અમોએ લખાવ્યા મુજબનું શુધ્ધ, બુધ્ધીથી, અક્કલ, હોશીયારીથી, કોઈપણ જાતના દબાણ કે લોભ લાલચ સિવાયનું લખાવ્યા મુજબનું સાચું અને ખરૂ છે જે અમોએ વાંચી, સમજી, સાંભળી, વિચારીને નીચે સહી કરી આપેલ છે જે બરાબર છે.</p>
+<div class="psign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F(dt(o.date))}${rubaru(o)}</div>${pic(a)}<div class="sg">..................................................<br>( પેઢીનામું લખાવનારની સહી )<br>${idLine(a)}મોબાઈલ નંબર :- ${F(digits(a.mobile))}</div></div></div></div>
+<div class="page p2"><div class="inner">
+<div class="box">. ${head}.</div><div class="c">રૂબરૂ પંચનામું</div>
+<table><tr><th>અ.નં.</th><th>નામ</th><th>ઉ.વ.આ.</th><th>ધંધો</th><th>રહેવાસી</th></tr>${row(p1,'૧')}${row(p2,'૨')}</table>
+<p>અમો નીચે સહી કરનાર આજરોજ રૂબરૂ હાજર થઈ લખાવીએ છીએ કે........ અમો અરજદાર તથા તેમના કુટુંબીજનોને અને વારસદારોને સારી રીતે ઓળખીએ છીએ. અરજદારનો જવાબ અમારી રૂબરૂ લેવામાં આવ્યો છે. જેમાં તેમણે પાના નંબર :- ૧ ઉપર લખાવેલ પેઢીનામાની ખાતરી કરતાં તેમાં દર્શાવેલ કુલ હયાત <span class="f">${gn(living(heirs))}</span> વારસદારો છે. જેમાં કોઈ વારસદારો લખાવાના રહી જતા નથી અને તેમાં કોઈ ખોટા વારસદાર દર્શાવેલ નથી. તેની અમો પંચો ખાતરી આપીએ છીએ. ખોટું પેઢીનામું લખાવવું તે ફોજદારી ગુન્હો બને છે. તેની અમોને સમજ છે.</p>
+<p>ઉપર મુજબનું પંચનામુ અમોએ લખાવ્યા મુજબનું શુદ્ધ બુધ્ધિથી, અક્કલ, હોશિયારીથી, કોઈપણ જાતના દબાણ કે લોભ લાલચ સિવાયનું લખાવ્યા મુજબ સાચુ અને ખરું છે. જે અમોએ વાંચી, વંચાવીને, સમજી, સાંભળી, વિચારીને નીચે સહી કરી આપેલ છે. જે બરાબર છે.</p>
+<p>આ પેઢીનામું બનાવતી વખતે વારસદારોની ખાતરી કરવા અંગે જરૂરી સાધનિક પુરાવા રજૂ થયેલ નથી. જેથી આ પેઢીનામું નિર્ણાયક પુરાવા તરીકે ગણાશે નહી અને જે કચેરીમાં રજૂ થાય તે કચેરીના અધિકારીશ્રીએ આ પેઢીનામાની જરૂર જણાયે ખાતરી કરવાની રહેશે. આ પેઢીનામામાં અરજદાર અથવા અમો પંચોએ કોઈ હકીકત છુપાવ્યાનું જાહેર થશે તો આ પેઢીનામું આપોઆપ રદ બાતલ થયેલું ગણાશે જેની અમો ખાત્રી આપીએ છીએ. ખોટી હકીકત લખાવવી કે સાચી હકીકત છુપાવવી તે ફોજદારી ગુન્હો બને છે. જેની અમોને સમજ છે. જે અમોને કબુલ મંજુર છે. જે અમોએ વાંચી, વંચાવીને, સમજી, સાભળી, વિચારીને નીચે સહી કરી આપેલ છે. જે અમોને કબૂલ મંજૂર છે.</p>
+<div class="psign"><div style="grid-row:span 2">સ્થળ :- ${F(o.place)}<br>તારીખ :- ${F(dt(o.date))}${rubaru(o)}</div>${pic(p1)}<div><b><u>પંચોની સહી :-</u></b><br>${panch(p1,'૧')}</div>${pic(p2)}${panch(p2,'૨')}</div>
+<p class="aff">ઉપર પ્રમાણેનું પેઢીનામું ${o.basis==='self'?`અમો આ કામના અરજદારશ્રી ${F(a.name,30)} ના ઓ દ્વારા તારીખ ${F(dt(o.selfdate),15)} ના સ્વ-ઘોષણા (પરિશિષ્ટ -૧,૨) મુજબ`:`આ કામના અરજદારએ રૂ. ${F(o.stamp,10)} ના સ્ટેમ્પ પેપર ઉપર નોટરીશ્રી ${F(o.notary,30)} ના રૂબરૂના સોગંદનામા સીરીયલ ક્રમાંક ${F(o.serial,15)}, બુક નં. ${F(o.book,8)}, પેજ નં. ${F(o.pg,8)} તારીખ ${F(dt(o.adate),15)} થી કરેલ સોગંદનામા`} અને અરજદારનો તારીખ ${F(dt(o.sdate),15)} નો રૂબરૂ જવાબ તથા પંચોના લખાવ્યા મુજબનું સદર પેઢીનામું તૈયાર કરી આપેલ છે. જેમાં મહેસૂલી તલાટીશ્રી લેશ માત્ર જવાબદાર નથી.</p>
+<b><u>શેરો :-</u></b><ul class="rem"><li>સદર પેઢીનામું વારસાઈ પ્રમાણપત્ર કે પ્રોબેટ નથી. કોઈપણ કોર્ટના કામમાં ઉપયોગ કરી શકાશે નહિ.</li><li>જમીનમાં વારસાઇના કામે સક્ષમ અધિકારીશ્રીએ જ.મ.કા.ગુ.જ.મ.નિ. તથા સરકારશ્રીના વખતોવખતના ઠરાવ/પરિપત્રો/યાદી વિગેરે ધ્યાને લઈ તે મુજબના જ નામ દાખલ કરી શકાશે. અન્યથા જે તે અધિકારીશ્રીની જવાબદારી રહેશે.</li><li>મિલકત તબદીલ/નાંણા વ્યવહાર/કોર્ટ કચેરીના કામે સક્ષમ અધિકારીશ્રી પાસેથી ઈલાયદા વારસાઈ પ્રમાણપત્ર મેળવીને આગળની કાર્યવાહી કરવાની જવાબદારી અરજદારશ્રીની રહેશે.</li></ul>
+</div></div>`;
+if(hayati())toHayati();
+const code=secure();
+$('#out').dataset.code=code;
+fit();
+}
+// draws the tree at normal text size: wide generations wrap into rows, very wide branches get their own section
+function layoutTree(rootHTML){
+  const box=$('#treebox'),W=box.clientWidth-4;
+  const probe=el('div',{className:'tree'});probe.style.cssText='position:absolute;visibility:hidden;width:3000px;text-align:left';
+  box.innerHTML='';box.append(el('div',{className:'trow'},probe));
+  const make=(html,kids,root)=>{
+    probe.innerHTML=`<div class="${root?'root':''}"><div class="card">${html}</div></div>`;
+    const b=probe.firstChild.firstChild.getBoundingClientRect();
+    return {html,kids,root,w:Math.ceil(b.width)+1,h:Math.ceil(b.height)};
+  };
+  const build=(h)=>{
+    const kids=h.dead?kidsOf(h).map(build):[];
+    if(h.dead&&h.fam==='nochild')kids.push(make('નિ:સંતાન અવસાન<br>પામેલા છે',[]));
+    return make(card(h),kids);
+  };
+  const single=box.closest('.page').classList.contains('single');
+  const GAP=single?4:8,V=single?8:12,CAP=box.closest('.page').classList.contains('land')?12:8;
+  function painter(){
+    const out=[];let right=0,height=0;
+    const T=1.7,line=(x,y,w,h)=>out.push(w?`<i style="position:absolute;left:${x-T/2}px;top:${y-T/2}px;width:${w+T}px;height:${T}px;background:#000"></i>`:`<i style="position:absolute;left:${x-T/2}px;top:${y}px;width:${T}px;height:${h}px;background:#000"></i>`);
+    const put=(n,x,y)=>{
+      out.push(`<div class="${n.root?'root':''}" style="position:absolute;left:${x}px;top:${y}px;text-align:left"><div class="card" style="box-sizing:border-box;width:${n.w}px;text-align:center">${n.html}</div></div>`);
+      right=Math.max(right,x+n.w);height=Math.max(height,y+n.h);
+    };
+    return {line,put,result:()=>({html:out.join(''),w:right+1,h:height+1})};
+  }
+  function draw(root){
+    const rowH=[];
+    (function walk(n,d){rowH[d]=Math.max(rowH[d]||0,n.h);n.kids.forEach(k=>walk(k,d+1))})(root,0);
+    const top=[0];rowH.forEach((h,d)=>top[d+1]=top[d]+h+2*V);
+    // each branch is packed against its neighbours level by level, so it stays under its own parent
+    function pack(n,d){
+      const L=[],R=[];L[d]=-n.w/2;R[d]=n.w/2;n.x=0;
+      if(!n.kids.length)return {L,R};
+      const all={L:[],R:[]},at=[];
+      n.kids.forEach((k,i)=>{
+        const p=pack(k,d+1);let shift=i?-Infinity:0;
+        p.L.forEach((v,j)=>{if(all.R[j]!==undefined)shift=Math.max(shift,all.R[j]+GAP-v)});
+        at.push(shift);
+        p.L.forEach((v,j)=>{all.L[j]=all.L[j]===undefined?v+shift:Math.min(all.L[j],v+shift)});
+        p.R.forEach((v,j)=>{all.R[j]=all.R[j]===undefined?v+shift:Math.max(all.R[j],v+shift)});
+      });
+      const mid=(at[0]+at[at.length-1])/2;
+      n.kids.forEach((k,i)=>k.x=at[i]-mid);
+      all.L.forEach((v,j)=>L[j]=v-mid);all.R.forEach((v,j)=>R[j]=all.R[j]-mid);
+      return {L,R};
+    }
+    const p=pack(root,0),min=Math.min(...p.L.filter(v=>v!==undefined)),g=painter();
+    (function place(n,cx,d){
+      g.put(n,cx-n.w/2,top[d]);
+      if(!n.kids.length)return;
+      const from=top[d]+n.h,bar=top[d]+rowH[d]+V,next=top[d+1],xs=n.kids.map(k=>cx+k.x),a=Math.min(cx,...xs),b=Math.max(cx,...xs);
+      g.line(cx,from,0,bar-from);g.line(a,bar,b-a,0);
+      n.kids.forEach((k,i)=>{g.line(xs[i],bar,0,next-bar);place(k,xs[i],d+1)});
+    })(root,-min,0);
+    return g.result();
+  }
+  // each family is one horizontal row; rows that cannot sit side by side go on a lower line,
+  // arranged so that no connecting line runs through another box or family
+  function stagger(root){
+    const rowW=l=>l.reduce((t,k)=>t+k.w+GAP,-GAP);
+    const first=root.kids.filter(k=>k.kids.length),base=Math.max(rowW(root.kids),root.w);
+    const orders=[first,[...first].reverse(),[...first].sort((a,b)=>rowW(a.kids)-rowW(b.kids)),[...first].sort((a,b)=>rowW(b.kids)-rowW(a.kids))];
+    if(first.length<=4)(function perm(done,rest){if(!rest.length)orders.push(done);else rest.forEach((x,i)=>perm([...done,x],rest.filter((_,j)=>j!==i)))})([],first);
+    const inside=(x,list)=>list.some(([a,b])=>x>a-4&&x<b+4),hit=(a,b,list)=>list.some(([c,d])=>a<d+GAP&&b>c-GAP);
+    function attempt(order,C){
+      const tiers=[],tier=t=>tiers[t]||(tiers[t]={cards:[],bars:[],drops:[]}),placed=[];
+      const rootPos={n:root,cx:C/2,t:0};
+      let x=(C-rowW(root.kids))/2;
+      const top=root.kids.map(k=>{const p={n:k,cx:x+k.w/2,t:1};tier(1).cards.push([x,x+k.w]);x+=k.w+GAP;return p});
+      placed.push({parent:rootPos,kids:top,t:1});
+      const queue=order.map(n=>top.find(p=>p.n===n));
+      let bad=0,far=0;
+      while(queue.length){
+        const p=queue.shift(),W2=rowW(p.n.kids),px=p.cx;
+        let best=null;
+        for(let t=p.t+1;!best&&t<p.t+14;t++){
+          let blocked=false;
+          for(let k=p.t+1;k<t;k++)if(inside(px,tier(k).cards)||inside(px,tier(k).bars))blocked=true;
+          const forced=t===p.t+13;
+          if(blocked&&!forced)continue;
+          const ideal=Math.max(0,Math.min(C-W2,px-W2/2)),starts=[ideal];
+          // rows may also hang out to either side when there is no room inside
+          for(let v=-W2;v<=C;v+=6)starts.push(v);
+          starts.push(C-W2);
+          for(const start of starts){
+            const first=start+p.n.kids[0].w/2,last=start+W2-p.n.kids[p.n.kids.length-1].w/2,a=Math.min(px,first),b=Math.max(px,last);
+            const free=!hit(start,start+W2,tier(t).cards)&&!hit(a,b,tier(t).bars)&&!tier(t).drops.some(d=>d>a-4&&d<b+4||d>start-4&&d<start+W2+4);
+            if(free||forced){
+              // leave room for the lines of the families still to be placed
+              const covers=queue.filter(q=>q.cx>start-6&&q.cx<start+W2+6||q.cx>a-4&&q.cx<b+4).length;
+              const off=Math.abs(start+W2/2-px)+covers*1e5+(Math.max(0,-start)+Math.max(0,start+W2-C))*3;
+              if(!best||off<best.off)best={start,off,t,a,b,bad:free&&!blocked?0:1};
+            }
+          }
+        }
+        if(!best)best={start:0,off:C,t:p.t+14,a:0,b:px,bad:1};
+        const t=best.t;bad+=best.bad;far+=best.off;
+        for(let k=p.t+1;k<t;k++)tier(k).drops.push(px);
+        tier(t).bars.push([best.a,best.b]);
+        let cx=best.start;
+        const kids=p.n.kids.map(n=>{const q={n,cx:cx+n.w/2,t};tier(t).cards.push([cx,cx+n.w]);cx+=n.w+GAP;if(n.kids.length)queue.push(q);return q});
+        placed.push({parent:p,kids,t});
+      }
+      const depth=Math.max(...placed.map(f=>f.t));
+      const edges=placed.flatMap(f=>f.kids.flatMap(k=>[k.cx-k.n.w/2,k.cx+k.n.w/2])),span=Math.max(...edges)-Math.min(...edges);
+      return {placed,rootPos,depth,score:bad*1e9+Math.max(1,span/W)*5e5+depth*1e5+far%1e5};
+    }
+    const widest=(function find(n){return Math.max(n.kids.length?rowW(n.kids):0,...n.kids.map(find))})(root);
+    let best=null;
+    [1,1.15,1.3,1.5,1.75,2.1].forEach(m=>{const C=Math.max(base*m,widest);orders.forEach(o=>{const a=attempt(o,C);if(!best||a.score<best.score)best=a})});
+    // never draw a line through a box: if no clean arrangement exists, keep the side-by-side tree
+    if(best.score>=1e9)return null;
+    const rowH=[root.h];
+    best.placed.forEach(f=>f.kids.forEach(k=>rowH[k.t]=Math.max(rowH[k.t]||0,k.n.h)));
+    const y=[0];for(let t=0;t<=best.depth;t++)y[t+1]=y[t]+(rowH[t]||0)+2*V;
+    const shift=Math.min(best.rootPos.cx-root.w/2,...best.placed.flatMap(f=>f.kids.map(k=>k.cx-k.n.w/2))),g=painter();
+    g.put(root,best.rootPos.cx-root.w/2-shift,0);
+    best.placed.forEach(f=>{
+      const px=f.parent.cx-shift,from=y[f.parent.t]+f.parent.n.h,bar=y[f.t]-V,xs=f.kids.map(k=>k.cx-shift),a=Math.min(px,...xs),b=Math.max(px,...xs);
+      g.line(px,from,0,bar-from);g.line(a,bar,b-a,0);
+      f.kids.forEach((k,i)=>{g.line(xs[i],bar,0,V);g.put(k.n,xs[i]-k.n.w/2,y[f.t])});
+    });
+    return g.result();
+  }
+  const trees=heirs.map(build),rows=[],label=rootHTML.split('<br>')[0]+' (ચાલુ)';
+  const arrange=(kids,part)=>{
+    const root=make(part?label:rootHTML,kids,true);
+    let d=draw(root);
+    if(d.w>W/.78&&kids.some(k=>k.kids.length)){const low=stagger(root);if(low&&low.w<d.w)d=low}
+    return d;
+  };
+  let part=0;
+  for(let at=0;at<Math.max(1,trees.length);){
+    let take=trees.slice(at,at+CAP).length,d=arrange(trees.slice(at,at+take),part);
+    // very large families: fewer heirs per line (each keeps its whole branch) so that letters stay readable
+    while(take>1&&d.w>W/.62)d=arrange(trees.slice(at,at+--take),part);
+    rows.push({...d,zoom:Math.min(1,W/(d.w+2))});
+    at+=take||1;part++;
+  }
+  box.innerHTML=rows.map(x=>`<div class="trow"><div class="tree" style="zoom:${x.zoom}"><div style="position:relative;width:${x.w}px;height:${x.h}px">${x.html}</div></div></div>`).join('');
+}
+const room=p=>{const cs=getComputedStyle(p);return p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-14};
+// moves what does not fit on page 1 to continuation pages
+function paginate(first){
+  const box=$('#treebox'),mark=box.style.backgroundImage;
+  box.querySelectorAll('.trow').forEach(t=>{t.style.backgroundImage=mark;box.before(t)});box.remove();
+  const blocks=[...first.firstElementChild.children];
+  // the last paragraph always stays with the signature block
+  const sign=blocks.pop(),last=blocks.pop(),groups=[...blocks.map(x=>[x]),[last,sign]];
+  first.firstElementChild.innerHTML='';
+  let page=first;
+  groups.forEach(g=>{
+    const i=page.firstElementChild;i.append(...g);
+    if(i.getBoundingClientRect().height>room(page)&&i.children.length>g.length){
+      const next=el('div',{className:'page cont'},el('div',{className:'inner'}));
+      next.style.cssText=first.style.cssText;next.classList.toggle('land',first.classList.contains('land'));page.after(next);page=next;next.firstElementChild.append(...g);
+    }
+  });
+}
+function heirRows(){
+  const rows=[];
+  (function walk(l,up){l.forEach(x=>{
+    const n=nos.get(x);
+    rows[n-1]=(`<tr><td>${gn(n)}</td><td>${esc(x.name)}</td><td>${x.dead?'મૈયત':x.age?esc(x.age):'—'}</td><td>${esc(x.rel)}${up?' (ક્રમ '+gn(up)+' ના)':''}</td></tr>`);
+    if(x.dead)walk(kidsOf(x),n);
+  })})(heirs,0);
+  return rows;
+}
+// self-declaration appendix: 1 for inheritance, 2 for sharing during lifetime
+function appendixPage(){
+  const a=app,o=oth,h=hayati(),g=id=>$(id).value.trim();
+  const village=g('#g-village')||a.addr,taluka=g('#g-taluka')||a.taluka,dist=g('#g-dist')||a.dist;
+  const loc=`મોજે ${F(o.lvillage||village,18)}, તાલુકો ${F(o.ltaluka||taluka,16)}, જીલ્લો ${F(o.ldist||dist,14)}`;
+  const lead=o.use==='જમીન'?(h?'હયાતીમાં હક દાખલના કામે':'વારસાઈ માટે'):o.use+' માટે';
+  const useLine=o.use==='જમીન'?`${lead} / ${loc} ના ખાતા નંબર ${F(o.khata,14)}, બ્લોક/ સર્વે નં. ${F(o.survey,14)}`
+    :o.use==='મિલકત'?`${lead} / ${loc} ની મિલકત : ${F(o.property,30)}`
+    :`પેઢીનામાનો ઉપયોગ ${lead} કરવાનો છે.`;
+  const caste=o.use==='જાતિના દાખલા';
+  const died=dead.dmode==='years'?`<span class="f">${ago(dead)}</span>`:`${F(dshow(dead),16)} ના રોજ`;
+  const addr=[a.addr,a.taluka&&'તાલુકો '+a.taluka,a.dist&&'જીલ્લો '+a.dist].filter(Boolean).join(', ');
+  const open=`આથી અમો નીચે સહી કરનાર ${F(a.name,26)} ઉ.વ. ${F(a.age,5)} ધંધો ${F(a.job,14)} રહે. ${F(addr,30)}. તે અમારા ધર્મના સોગંદ ઉપર જાહેર કરીએ છીએ કે, અમો ઉપરના સરનામે રહીએ છીએ,`;
+  const body=h
+    ?`${open} ${caste?'':'અમારી માલિકીની/ કબજા ભોગવટાની સ્થાવર મિલકત નીચે મુજબ છે. '}${useLine} અમો અમારી હયાતીમાં ઉક્ત મિલકતની વહેંચણી કરવા માંગતા હોઈ અમારા સીધી લીટીના કાયદેસરના વારસદારના નામો નીચે મુજબના છે.`
+    :`${open} અમારા ${F(a.rel,12)} નું ${died} અવસાન થયેલ છે. ${caste?'':'મહુમની માલિકીની/ કબજા ભોગવટાની સ્થાવર મિલકત નીચે મુજબ છે. '}${useLine} અમો તેઓના કાયદેસરના નીચે મુજબના વારસદારો છીએ.`;
+  const tail=(h?'':`આમ, અમો ઉપર મુજબના ${F(dead.name,26)} મરનારના કાયદેસરના વારસદારો છીએ. `)+'જેમાં પરિણિત/અપરિણિત દિકરીઓનો પણ સમાવેશ કરવામાં આવેલ છે. જેની અમો ખાત્રી આપીએ છીએ. તે સિવાય તેઓના અન્ય કોઈ વારસો નથી. તે સોગંદ ઉપર જાહેર કરીએ છીએ.';
+  return el('div',{className:'page arji appx',innerHTML:`<div class="inner">
+<div class="c at"><u>પરિશિષ્ટ–${h?'૨':'૧'}</u></div>
+<div class="c asub">સ્વ–ઘોષણા (Self-Declaration)</div>
+<div class="c">(સીધી લીટીના ${h?'વારસોની કૌટુંબિક વહેંચણી':'વારસદારોની વારસાઈ'}ના કિસ્સા માટે)</div>
+<p style="margin-top:4mm">${body}</p>
+<table class="alist"><tr><th>અનુ. નં</th><th>નામ</th><th>ઉ.વ.આ.</th><th>સંબંધ</th></tr>${heirRows().join('')}</table>
+<p>${tail}</p>
+<p>આ સ્વ-ઘોષણામાં જણાવેલ હકીકત ખરી અને સાચી છે. જો કોઈપણ હકીકત ખોટી જણાય તો તે માટે હું જવાબદાર થઈશ. તે હું જાણું છું. ખોટી સ્વ-ઘોષણા કરવી તે ફોજદારી ગુન્હો બને છે. તે હું જાણું છું.</p>
+<div class="asign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F('',14)}</div>${pic(a,false)}<div>સહી...............................<br>(અરજદારની સહી)</div></div></div>`});
+}
+function addAppendix(host){
+  const p=appendixPage();host.append(p);
+  const tall=()=>p.firstElementChild.getBoundingClientRect().height>room(p);
+  let f=15;const set=()=>{p.style.fontSize=f+'px';p.style.lineHeight=f>13?1.65:1.45};
+  set();while(tall()&&f>10.5){f-=.25;set()}
+  let z=1;while(tall()&&z>.6){z-=.02;p.firstElementChild.style.zoom=z}
+  return p;
+}
+// application (અરજી): printed before the pedhinamu and before the proofs
+function arjiPage(){
+  const a=app,o=oth,h=hayati(),g=id=>$(id).value.trim();
+  const village=g('#g-village')||a.addr,taluka=g('#g-taluka')||a.taluka,dist=g('#g-dist')||a.dist;
+  const where=`મોજે ${F(o.lvillage||village,24)}, તાલુકો ${F(o.ltaluka||taluka,22)}, જી ${F(o.ldist||dist,19)} મુકામે`;
+  const caste=o.use==='જાતિના દાખલા';
+  const asset=past=>o.use==='મિલકત'?`${where} મિલકત ${F(o.property,40)} ${past}.`:`${where} ખાતા નં. ${F(o.khata,18)}, બ્લોક/સર્વે નં. ${F(o.survey,17)} થી ખેતીની જમીન ${past}.`;
+  const work=o.use==='જમીન'?(h?'હયાતીમાં હક દાખલ':'વારસાઈ'):o.use;
+  const need=`${F(work,40)} ના કામે અમોને પેઢીનામાંની જરૂર છે.`;
+  const died=dead.dmode==='years'?`<span class="f">${ago(dead)}</span>`:`ગત તા. ${F(dshow(dead),19)} ના રોજ`;
+  const death=`${died} ${F(dead.place,26)} મુકામે અવસાન થતાં ${need} ગુજરનારના સીધી લીટીના વારસદારો નીચે મુજબ છે.`;
+  const who=`વધુમાં અમારા ${F(a.rel,14)} નામે ${F(dead.name,40)} નાઓ`;
+  const intro=h
+    ?`${caste?'':'વધુમાં અમારા નામે '+asset('ધરાવીએ છીએ')+' '}${need} અમારા સીધી લીટીના વારસદારો નીચે મુજબ છે.`
+    :caste?`${who}નું ${death}`:`${who} ${asset('ધરાવતા હતા')} જેઓનું ${death}`;
+  const rows=heirRows();
+  return el('div',{className:'page arji',innerHTML:`<div class="inner">
+<div class="c at"><u>પેઢીનામાં માટેની અરજી</u></div>
+<div class="atop">${pic(a,false)}<div>નામ :- ${F(a.name)}<br>રહેઠાણ :- ${F([a.addr,a.taluka&&'તા. '+a.taluka,a.dist&&'જી. '+a.dist].filter(Boolean).join(', '))}<br>મો. નં :- ${F(digits(a.mobile))}<br>તારીખ :- ${F('',14)}</div></div>
+<div>પ્રતિ,<br>મહેસુલી તલાટીશ્રી,<br>ગામ ${F(village)}<br>તા. ${F(taluka,14)}, જી. ${F(dist,11)}</div>
+<div class="c asub">વિષય :- પેઢીનામું મેળવવા બાબત.</div>
+<p>સવિનય ઉપરોક્ત વિષય પરત્વે જણાવવાનું કે, અમો હાલમાં ઉપર મુજબના સરનામે રહીએ છીએ. ${intro}</p>
+<div class="c asub"><u>વારસદારોની વિગત</u></div>
+<table class="alist"><tr><th>અનુ. નં</th><th>નામ</th><th>ઉ.વ.આ.</th><th>સંબંધ</th></tr>${rows.join('')}</table>
+<p>આમ ${h?'અમારા':'ગુજરનારના'} સીધી લીટીના વારસદારો આગળ જણાવ્યા મુજબનાં છે. જેમાં કોઈ ખોટા વારસદારો દર્શાવેલ નથી કે સાચા વારસદારો છુપાવેલ નથી. જેની અમો નીચે સહી કરનાર ખાતરી આપીએ છીએ. ખોટી વિગત જણાવવી એ ફોજદારી ગુન્હો બને છે. જેની અમોને જાણ છે.</p>
+<p>અમોની આ અરજી સાથે નીચે જણાવ્યા મુજબના પુરાવાઓ આ સાથે સામેલ રાખેલ છે. જે ધ્યાને લઇ અમોએ આગળ જણાવ્યા મુજબની વિગતે નામદાર ગુજરાત સરકારશ્રી, મહેસુલ વિભાગ, ના તારીખ: ૧૪/૦૫/૨૦૧૪ ના પરીપત્ર ક્રમાંક: હકપ/૧૦૨૦૧૪/૭૫૬/જ તથા પરિપત્ર ક્રમાંક: હકપ/૧૦૨૦૧૪/૭૫૬/જ, તા.૨૦/૦૯/૨૦૨૨ અન્વયે પેઢીનામું કરી આપવા વિનંતી.</p>
+<div class="asign"><div>સ્થળ : ${F(o.place)}<br>તારીખ : ${F('',14)}</div><div>.......................................<br>અરજદારની સહી / અંગુઠાનું નિશાન</div></div></div>`});
+}
+// one page when possible; a long list of heirs continues on a second page
+function addArji(host){
+  const first=arjiPage();host.append(first);
+  const tall=p=>p.firstElementChild.getBoundingClientRect().height>room(p);
+  let f=15;const set=()=>{first.style.fontSize=f+'px';first.style.lineHeight=f>13?1.65:1.45};
+  set();while(tall(first)&&f>11.5){f-=.25;set()}
+  if(!tall(first))return [first];
+  const more=el('div',{className:'page arji',innerHTML:'<div class="inner"></div>'});more.style.cssText=first.style.cssText;first.after(more);
+  const box=more.firstElementChild,table=first.querySelector('.alist');
+  box.append(...[...first.firstElementChild.children].slice(-3));
+  if(tall(first)){
+    const rest=el('table',{className:'alist'});rest.append(table.rows[0].cloneNode(true));box.prepend(rest);
+    while(tall(first)&&table.rows.length>2)rest.rows[0].after(table.rows[table.rows.length-1]);
+  }
+  return [first,more];
+}
+function fit(){
+  const [one,two]=document.querySelectorAll('#out .page');
+  const tall=p=>p.firstElementChild.getBoundingClientRect().height>room(p);
+  const set=(p,f)=>{p.style.fontSize=f+'px';p.style.lineHeight=Math.min(1.7,1.42+Math.max(0,f-13)*.06)};
+  const rootHTML=one.querySelector('.tree .root>.card').innerHTML;
+  // page 1 never goes below the original text size; it gets more pages instead
+  const maxBranch=Math.max(heirs.length,...[...nos.keys()].filter(h=>h.dead).map(h=>kidsOf(h).length));
+  const layout=L=>{
+    one.classList.toggle('land',L);one.firstElementChild.style.zoom='';one.style.lineHeight='';
+    let f=20.5;set(one,f);layoutTree(rootHTML);
+    // small families may shrink further; larger ones get a continuation page only if page 1 cannot hold them
+    const single=serials().size<=14;
+    one.classList.add('single');set(one,f);layoutTree(rootHTML);
+    const min=single?8.5:10;
+    while(tall(one)&&f>min){f-=.25;set(one,f);layoutTree(rootHTML)}
+    if(single){let y=1;while(tall(one)&&y>.5){y-=.02;one.firstElementChild.style.zoom=y}}
+    const paged=!single&&tall(one);
+    if(paged){
+      one.classList.remove('single');f=20.5;set(one,f);layoutTree(rootHTML);
+      while(tall(one)&&f>13){f-=.25;set(one,f);layoutTree(rootHTML)}
+    }
+    if(!paged&&!one.firstElementChild.style.zoom){
+      let lh=parseFloat(one.style.lineHeight);
+      while(!tall(one)&&lh<2.3){lh+=.02;one.style.lineHeight=lh}
+      if(tall(one))one.style.lineHeight=lh-.02;
+    }
+    return paged;
+  };
+  // a big tree (or one branch with more than 8 heirs) turns page 1 sideways; page 2 stays upright
+  let paged=layout(maxBranch>8);
+  if(paged&&!one.classList.contains('land'))paged=layout(true);
+  // page 2 always stays on a single page
+  let g=20.5;set(two,g);
+  while(tall(two)&&g>11){g-=.25;set(two,g)}
+  let z=1;while(tall(two)&&z>.5){z-=.02;two.firstElementChild.style.zoom=z}
+  if(paged){
+    paginate(one);
+    if(document.querySelectorAll('#out .page').length===2){
+      const next=el('div',{className:'page cont'},el('div',{className:'inner'}));
+      next.style.cssText=one.style.cssText;next.classList.toggle('land',one.classList.contains('land'));one.after(next);
+      // closing paragraphs and signature move together to the new page
+      next.firstElementChild.append(...[...one.firstElementChild.children].slice(-3));
+    }
+  }
+  const all=document.querySelectorAll('#out .page'),n=all.length-1;
+  if(n>1){const q=two.querySelector('p');q.innerHTML=q.innerHTML.replace('પાના નંબર :- ૧ ','પાના નંબર :- ૧ થી '+gn(n)+' ')}
+  const code=$('#out').dataset.code;
+  const cards=[...new Set([app,p1,p2].map(o=>ID[o.idtype]&&ID[o.idtype][0]).filter(Boolean))].join('/')||'ઓળખકાર્ડ';
+  const base='સહી/સિક્કા અને '+cards+' નંબર/મોબાઈલ નંબર સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય';
+  const unit=base+' • ';
+  const cx=document.createElement('canvas').getContext('2d');cx.font='8px sans-serif';
+  const uw=cx.measureText(unit).width;
+  const microFor=len=>{
+    const use=len-20,n=Math.max(1,Math.floor(use/uw)),size=Math.min(9.5,8*use/(n*uw));
+    const txt=unit.repeat(n);
+    return `<svg viewBox="0 0 12 ${len}" preserveAspectRatio="xMidYMid meet"><text transform="translate(3 ${len/2}) rotate(90)" text-anchor="middle" font-size="${size}" font-family="sans-serif" fill="#888" xml:space="preserve">${esc(txt)}</text></svg>`;
+  };
+  const micro=microFor(1000),microL=microFor(710);
+  edge=micro;
+  all.forEach(p=>{const m=p.classList.contains('land')?microL:micro;p.insertAdjacentHTML('beforeend',`<div class="micro l">${m}</div><div class="micro r">${m}</div>`)});
+  all.forEach((p,i)=>p.insertAdjacentHTML('beforeend',`<div class="bar">${barSvg(code)}<br>${code}</div><div class="pno">Page ${i+1} of ${all.length}</div>`));
+}
+$('#make').onclick=()=>{
+  const e=validate();$('#out').innerHTML='';$('#print').hidden=true;$('#print2').hidden=true;$('#landnote').hidden=true;
+  $('#err').innerHTML=e.map(x=>'• '+esc(x)).join('<br>');
+  if(!e.length){render();$('#print').hidden=false;const L=isLand();$('#print').textContent=L?'પાનું ૧ (આડું) PDF સેવ કરો':'PDF સેવ કરો';$('#print2').hidden=!L;$('#landnote').hidden=!L;$('#out').scrollIntoView()}
+};
+const TITLE0=document.title;
+const isLand=()=>{const f=document.querySelector('#out .page');return !!f&&f.classList.contains('land')};
+const fileBase=()=>[app.name,($('#g-village')&&$('#g-village').value.trim())||app.addr].filter(Boolean).map(x=>String(x).trim()).join(' - ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()||'પેઢીનામું';
+window.addEventListener('afterprint',()=>{document.title=TITLE0});
+function doPrint(mode,title){
+  endRegPrint();document.body.classList.remove('pdocs');
+  if(mode==='land'||mode==='port')document.body.classList.add('pm-'+mode);
+  if(mode==='land')document.head.append(el('style',{id:'regpage',textContent:'@page{size:letter landscape;margin:0}'}));
+  document.title=title;window.print();
+}
+$('#print').onclick=()=>{saveRecord();const L=isLand();doPrint(L?'land':'all',fileBase()+(L?' - પાનું ૧':''))};
+$('#print2').onclick=()=>{saveRecord();doPrint('port',fileBase()+' - પાનું ૨')};
+$('#proofs').onclick=()=>{endRegPrint();if(makeProofs()){document.body.classList.add('pdocs');document.title=fileBase()+' - અરજી';window.print()}};
+const STEPS=[['પ્રાથમિક વિગત'],['અરજદાર'],['અવસાન પામનાર'],['વારસદાર'],['પંચો'],['અન્ય વિગત'],['PDF']];
+const panes=(()=>{const all=[...document.querySelectorAll('#form>section')],id=x=>all.indexOf($(x));
+  return [all.slice(0,id('#s-dead')).filter(e=>e.id!=='s-app'),[$('#s-app')],[$('#s-dead')],[all[id('#s-dead')+1]],[$('#s-p1'),$('#s-p2')],[$('#s-oth')],[$('#s-gen')]]})();
+const tabs=el('nav',{id:'tabs'}),back=el('button',{type:'button',textContent:'← પાછળ'}),next=el('button',{type:'button',className:'primary',textContent:'આગળ વધો →'});
+let step=0;
+const usable=()=>STEPS.map((x,i)=>i).filter(i=>!(i===2&&hayati()));
+function go(i){
+  stopCam();step=i;const u=usable();
+  panes.forEach((p,k)=>p.forEach(e=>e.classList.toggle('off',k!==i)));
+  [...tabs.children].forEach((t,k)=>{t.hidden=!u.includes(k);t.textContent=gn(u.indexOf(k)+1)+'. '+STEPS[k][0];t.classList.toggle('on',k===i)});
+  back.hidden=i===u[0];next.hidden=i===u[u.length-1];
+  $('#out').classList.toggle('off',i!==6);$('#docs').classList.toggle('off',i!==6);
+  const t=tabs.children[i];tabs.scrollTo({left:t.offsetLeft-20,behavior:'smooth'});scrollTo(0,0);
+}
+STEPS.forEach((x,i)=>tabs.append(el('button',{type:'button',onclick:()=>go(i)})));
+const move=d=>{const u=usable();go(u[u.indexOf(step)+d])};
+back.onclick=()=>move(-1);next.onclick=()=>move(1);
+$('#form>h1').after(tabs);$('#form').append(el('div',{id:'stepbar'},back,next));
+$('#type').addEventListener('change',()=>go(0));
+go(0);
+// register: one entry per pedhinamu, saved on this device when its PDF is made
+const REG_KEY='saral-register';
+const readReg=()=>{try{const x=JSON.parse(localStorage.getItem(REG_KEY));return Array.isArray(x)?x:[]}catch(e){return []}};
+const writeReg=x=>{try{localStorage.setItem(REG_KEY,JSON.stringify(x));return true}catch(e){alert('રજીસ્ટરમાં નોંધ સાચવી શકાઈ નથી');return false}};
+const today=()=>new Date().toLocaleDateString('en-CA');
+function saveRecord(){
+  const code=$('#out').dataset.code;if(!code)return;
+  const h=hayati(),g=id=>$(id).value.trim();
+  const man=p=>({name:p.name||'',village:p.addr||'',taluka:p.taluka||g('#g-taluka'),dist:p.dist||g('#g-dist'),mobile:digits(p.mobile)});
+  const names=[];
+  (function walk(l){l.forEach(x=>{names[nos.get(x)-1]=(nos.get(x)+'. '+x.name+' ('+x.rel+(x.dead?', મૈયત':'')+')');if(x.dead)walk(kidsOf(x))})})(heirs);
+  const basis=oth.basis==='self'?'સ્વ-ઘોષણા'+(oth.selfdate?', તા. '+dt(oth.selfdate):''):
+    ['સોગંદનામું',oth.stamp&&'સ્ટેમ્પ રૂ. '+oth.stamp,oth.notary&&'નોટરી '+oth.notary,oth.serial&&'સીરીયલ '+oth.serial,oth.book&&'બુક '+oth.book,oth.pg&&'પેજ '+oth.pg,oth.adate&&'તા. '+dt(oth.adate)].filter(Boolean).join(', ');
+  const rec={date:today(),type:h?'હયાતી':'વારસાઈ',use:oth.use+' માટે',app:man(app),dead:h?'':dead.name,names,panch:[man(p1),man(p2)],basis,code,remark:'',
+    land:oth.use==='જાતિના દાખલા'?null:{village:oth.lvillage||g('#g-village')||app.addr||'',taluka:oth.ltaluka||g('#g-taluka')||app.taluka||'',dist:oth.ldist||g('#g-dist')||app.dist||'',
+      khata:oth.use==='જમીન'?oth.khata||'':null,survey:oth.use==='જમીન'?oth.survey||'':null,property:oth.use==='મિલકત'?oth.property||'':null}};
+  const all=readReg();
+  // making the same case again in the same year updates its entry instead of adding another
+  rec.key=[rec.date.slice(0,4),rec.type,rec.use,rec.app.name,rec.app.village,rec.dead].join('|');
+  const old=all.find(x=>x.key===rec.key);
+  if(old)Object.assign(old,rec,{date:old.date,remark:old.remark});else all.push(rec);
+  writeReg(all);
+}
+const yearRows=y=>readReg().filter(x=>x.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date));
+function endRegPrint(){document.body.classList.remove('preg','pm-land','pm-port','pnm');const p=$('#regpage');if(p)p.remove()}
+function showRegister(keep){
+  const sel=$('#reg-year'),now=today().slice(0,4),years=[...new Set([now,...readReg().map(x=>x.date.slice(0,4))])].sort().reverse();
+  const y=keep&&years.includes(sel.value)?sel.value:now;
+  sel.replaceChildren(...years.map(v=>el('option',{value:v,textContent:v})));sel.value=y;
+  const rows=yearRows(y);
+  $('#reg-count').textContent='કુલ પેઢીનામાં : '+gn(rows.length);
+  $('#reg-list').replaceChildren(...rows.map((x,i)=>{
+    const remark=el('input',{value:x.remark,placeholder:'રીમાર્ક લખો',maxLength:150});
+    remark.onchange=()=>{const all=readReg(),m=all.find(a=>a.key===x.key);if(m){m.remark=remark.value.trim();writeReg(all)}};
+    const del=el('button',{type:'button',textContent:'નોંધ કાઢી નાખો',onclick:()=>{if(confirm(x.app.name+' ની નોંધ કાઢી નાખવી છે?')){writeReg(readReg().filter(a=>a.key!==x.key));showRegister(true)}}});
+    return el('div',{className:'rec'},el('b',{textContent:(i+1)+'. '+x.app.name+' — '+dt(x.date)}),el('div',{textContent:x.type+' • '+x.use+' • '+x.app.village+' • '+x.code}),remark,del);
+  }));
+}
+function useCell(x){
+  const l=x.land,row=(name,v)=>v===null||v===undefined?'':`<br>${name}: ${esc(v||'—')}`;
+  return `<b>${esc(x.type)} માટે</b><br>${esc(x.use)}`+(l?row('મોજે',l.village)+row('તા.',l.taluka)+row('જીલ્લો',l.dist)+row('ખાતા નં.',l.khata)+row('સ.નં.',l.survey)+row('મિલકત',l.property):'')+(x.dead?'<br>મૈયત: '+esc(x.dead):'');
+}
+function registerHTML(y){
+  const man=p=>`<b>${esc(p.name)}</b><br>ગામ: ${esc(p.village)}<br>તાલુકા: ${esc(p.taluka)}<br>જીલ્લો: ${esc(p.dist)}<br>મો: ${esc(p.mobile||'—')}`;
+  let body='';
+  yearRows(y).forEach((x,i)=>{
+    body+=`<tr><td>${i+1}</td><td>${dt(x.date)}</td><td>${man(x.app)}</td><td>${useCell(x)}</td><td><b>કુલ: ${x.names.length}</b><br>${x.names.map(esc).join('<br>')}</td><td>૧) ${man(x.panch[0])}<br>૨) ${man(x.panch[1])}</td><td>${esc(x.basis)}</td><td>${esc(x.code)}</td><td>${esc(x.remark)}</td></tr>`;
+  });
+  let u={};try{u=JSON.parse(localStorage.getItem('saral-guest'))||{}}catch(e){}
+  const cols=[['અ.નં',4],['તારીખ',7],['અરજદારનું નામ અને સરનામું',13],['પેઢીનામાનો ઉપયોગ',13],['તમામ વારસદારોની સંખ્યા અને નામ',18],['સાક્ષીઓ',14],['સોગંદનામા / સ્વઘોષણાની વિગત',12],['સુરક્ષા કોડ',9],['રીમાર્ક',10]];
+  return `<h1>પેઢીનામા રજીસ્ટર - વર્ષ ${y} (જાન્યુઆરી થી ડીસેમ્બર)</h1><div class="sub">સેજો: ${esc(u.seja||'')} • તાલુકો: ${esc(u.taluka||'')} • જીલ્લો: ${esc(u.dist||'')} • કુલ પેઢીનામાં: ${yearRows(y).length}</div>
+<table><colgroup>${cols.map(c=>`<col style="width:${c[1]}%">`).join('')}</colgroup><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+$('#open-reg').onclick=()=>{$('#reg-msg').textContent='';showRegister();view('reg')};
+$('#reg-home').onclick=()=>{endRegPrint();view('home')};
+$('#reg-year').onchange=()=>showRegister(true);
+$('#reg-pdf').onclick=()=>{
+  const y=$('#reg-year').value;
+  if(!yearRows(y).length){alert('આ વર્ષમાં કોઈ નોંધ નથી');return}
+  endRegPrint();$('#regout').innerHTML=registerHTML(y);
+  document.head.append(el('style',{id:'regpage',textContent:'@page{size:A4 landscape;margin:8mm}'}));
+  document.body.classList.add('preg');document.title='પેઢીનામા રજીસ્ટર - '+y;window.print();
+};
+$('#reg-backup').onclick=()=>{
+  const name='pedhinamu-register-'+today()+'.json',text=JSON.stringify(readReg());
+  if(window.AndroidApp){AndroidApp.saveFile(name,text);return}
+  el('a',{href:URL.createObjectURL(new Blob([text],{type:'application/json'})),download:name}).click();
+  $('#reg-msg').textContent='બેકઅપ ફાઈલ ડાઉનલોડ થઈ: '+name;
+};
+$('#reg-restore').onclick=()=>$('#reg-file').click();
+$('#reg-file').onchange=async()=>{
+  const f=$('#reg-file').files[0];if(!f)return;
+  try{
+    const all=readReg();let n=0;
+    for(const x of JSON.parse(await f.text())){
+      if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||!x.key||!x.app||!Array.isArray(x.names)||!Array.isArray(x.panch)||x.panch.length!==2)throw 0;
+      if(!all.some(a=>a.key===x.key)){all.push(x);n++}
+    }
+    if(writeReg(all))$('#reg-msg').textContent=gn(n)+' નોંધ ઉમેરાઈ';showRegister(true);
+  }catch(e){$('#reg-msg').textContent='આ સાચી બેકઅપ ફાઈલ નથી'}
+  $('#reg-file').value='';
+};
+const USER_KEY='saral-guest';
+function view(v){stopCam();document.body.classList.remove('v-login','v-home','v-form','v-reg','v-nm');document.body.classList.add('v-'+v);scrollTo(0,0)}
+function prefillLoc(u){for(const [id,v] of [['#g-taluka',u.taluka],['#g-dist',u.dist]]){const e=$(id);if(e&&!e.value&&v){e.value=v;e.dispatchEvent(new Event('input'))}}}
+function showHome(u){prefillLoc(u);$('#who').textContent=u.name+' ('+u.mobile+')';$('#whereabouts').textContent='સેજો : '+u.seja+' • તાલુકો : '+u.taluka+' • જીલ્લો : '+u.dist;view('home')}
+$('#loginform').onsubmit=ev=>{
+  ev.preventDefault();
+  const u={};for(const k of ['name','mobile','seja','taluka','dist'])u[k]=$('#l-'+k).value.trim();
+  u.mobile=digits(u.mobile);
+  const err=Object.values(u).some(x=>!x)?'બધી વિગત ભરો':!/^\d{10}$/.test(u.mobile)?'મોબાઈલ નંબર 10 અંકનો લખો':$('#l-code').value.trim()!=='Rev2016'?'ખાસ કોડ ખોટો છે':'';
+  $('#loginerr').textContent=err;if(err)return;
+  try{localStorage.setItem(USER_KEY,JSON.stringify(u))}catch(e){}
+  $('#l-code').value='';showHome(u);
+};
+$('#open-pedhi').onclick=()=>view('form');
+$('#gohome').onclick=()=>view('home');
+$('#logout').onclick=()=>{
+  if(!confirm('લોગ આઉટ કરવું છે? ભરેલી પેઢીનામાની વિગત ભૂંસાઈ જશે.'))return;
+  try{localStorage.removeItem(USER_KEY)}catch(e){}
+  dirty=false;location.reload();
+};
+// Android back button
+window.appBack=()=>{
+  if(document.body.classList.contains('v-reg')){$('#reg-home').click();return true}
+  if(document.body.classList.contains('v-nm'))return window.nmBack();
+  if(!document.body.classList.contains('v-form'))return false;
+  if(back.hidden)view('home');else back.click();
+  return true;
+};
+try{const u=JSON.parse(localStorage.getItem(USER_KEY));if(u&&u.name)showHome(u)}catch(e){}
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+</script>
+<script>
+// ગામ નમૂના / ચતુર્દિશા / પ્રવાસ ડાયરી
+(function(){
+const NM={c:{},d:{},doc:null,step:0,tabs:[]};
+const lu=()=>{try{return JSON.parse(localStorage.getItem('saral-guest'))||{}}catch(e){return{}}};
+const iso=()=>new Date().toLocaleDateString('en-CA');
+const WD=['રવિવાર','સોમવાર','મંગળવાર','બુધવાર','ગુરુવાર','શુક્રવાર','શનિવાર'];
+const MON=['જાન્યુઆરી','ફેબ્રુઆરી','માર્ચ','એપ્રિલ','મે','જૂન','જુલાઈ','ઓગસ્ટ','સપ્ટેમ્બર','ઓક્ટોબર','નવેમ્બર','ડિસેમ્બર'];
+const SRC=['બોર','ટ્યુબવેલ','હોઝ','ખેતતલાવડી','કૂવો'];
+const base=()=>{const u=lu();return {seja:u.seja||'',village:'',taluka:u.taluka||'',dist:u.dist||'',name:'',mobile:'',date:iso()}};
+NM.c=base();
+const pbtn=el('button',{type:'button',className:'big',textContent:'PDF સેવ કરો',hidden:true});
+const touch=()=>{$('#nmout').innerHTML='';pbtn.hidden=true};
+const inp=(box,o,k,label,type='text',after)=>{if(!o[k]){const L={taluka:'taluka',dist:'dist',t2:'taluka',j2:'dist',seja:'seja'}[k];if(L){const v=lu()[L];if(v)o[k]=v}}const i=el('input',{type,value:o[k]||''});i.oninput=()=>{o[k]=i.value.trim();touch();if(after)after()};box.append(el('label',{},label,i));return i};
+const sel=(box,o,k,label,opts,after)=>{
+  const q=el('select',{},...opts.map(x=>Array.isArray(x)?el('option',{value:x[0],textContent:x[1]}):el('option',{value:x,textContent:x})));
+  q.value=o[k]!==undefined?o[k]:(Array.isArray(opts[0])?opts[0][0]:opts[0]);o[k]=q.value;
+  q.onchange=()=>{o[k]=q.value;touch();if(after)after()};box.append(el('label',{},label,q));return q};
+const chk=(box,o,k,label,after)=>{const c=el('input',{type:'checkbox',checked:!!o[k]});c.onchange=()=>{o[k]=c.checked;touch();if(after)after()};box.append(el('label',{},c,' '+label))};
+// editable table rows
+function rowsEd(box,arr,cols,addText){
+  const list=el('div'),draw=()=>{
+    list.innerHTML='';
+    arr.forEach((r,i)=>{
+      const n=el('div',{className:'node'});
+      cols.forEach(([k,l,t,opts])=>opts?sel(n,r,k,l,opts):inp(n,r,k,l,t||'text'));
+      n.append(el('button',{type:'button',textContent:'દૂર કરો',onclick:()=>{arr.splice(i,1);draw();touch()}}));
+      list.append(n);
+    });
+  };
+  box.append(list,el('button',{type:'button',textContent:addText||'+ પંક્તિ ઉમેરો',onclick:()=>{arr.push({});draw();touch()}}));draw();
+}
+const idOpts=()=>[['','-- પસંદ કરો --'],...Object.entries(ID).map(([k,v])=>[k,v[0]])];
+function panchFields(box,o,photoToo){
+  [['name','પૂરું નામ'],['age','ઉંમર','number'],['job','ધંધો / વ્યવસાય'],['addr','રહેવાસી (ગામ)'],['taluka','તાલુકો'],['dist','જીલ્લો'],['mobile','મોબાઈલ નંબર (મરજીયાત)','tel']].forEach(a=>inp(box,o,...a));
+  sel(box,o,'idtype','ઓળખકાર્ડનો પ્રકાર',idOpts());inp(box,o,'idno','ઓળખકાર્ડ નંબર (મરજીયાત)');
+  if(photoToo)photo(box,o,'પંચનો લાઈવ ફોટો (પાછળના કેમેરાથી, GPS સાથે)');
+}
+const idText=o=>(ID[o.idtype]?ID[o.idtype][0]:'ઓળખકાર્ડ')+' નં. '+F(digits(o.idno).toUpperCase(),10);
+const dirDef=()=>({e:'',w:'',n:'',s:''});
+const dirFields=(box,o)=>[['e','પૂર્વ'],['w','પશ્ચિમ'],['n','ઉત્તર'],['s','દક્ષિણ']].forEach(([k,l])=>inp(box,o,k,l+' તરફ (સ.નં./ખાતેદારનું ખેતર/રસ્તો/સીમાડાની વિગત)'));
+const landFields=(box,d)=>{inp(box,d,'khata','ખાતા નંબર');inp(box,d,'sno','સર્વે નંબર');inp(box,d,'area','ક્ષેત્રફળ (હે-આરે-ચો.મી)')};
+
+// ---------- document definitions ----------
+const DOCS={};
+const mk=(id,o)=>DOCS[id]=Object.assign({id},o);
+mk('n2a',{title:'ગામ નમૂના નં. ૨ નો ઉતારો',fname:'ગામ નમુના ૨ ઉતારો',land:true,init:()=>({rows:[]}),
+  tabs:[['વિગત',(b,d)=>rowsEd(b,d.rows,[['a','૧ અનુ. નંબર'],['b','૨ જમીનનું વર્ણન'],['c','૩ આપેલ જમીનનું ક્ષેત્રફળ ચો.મી.'],['d','૪ પટાની જાત અને શરતો'],['e','૫ કબજા કિંમતની રકમ / સલામી'],['f','૬ દર વર્ષે વસૂલ લેવાની રકમ'],['g','૭ પટાની મુદત'],['h','૮ મંજુરીનો હુકમ નંબર અને તારીખ'],['i','૯ નમૂના નં. ૩ક-અ / નવા નમૂના નં. ૨ ની નીચેનો અનુ. નં.'],['j','૧૦ પ્રથમ પટે રાખનારનું નામ'],['k','૧૧ શેરો']],'+ નવી પંક્તિ')]],
+  build:b=>b.table(true,'<div class="c ttl"><u>ગામનો નમૂનો નં. ૨ ( બીજી કાયમ ઉપજનું પત્રક )</u></div>'+b.mtl(),
+    ['અનુ. નંબર','જમીનનું વર્ણન','આપેલ જમીનનું ક્ષેત્રફળ ચો.મી.','પટાની જાત અને શરતો','કબજા કિંમતની રકમ જો કોઈ સલામી હોય તો','દર વર્ષે વસૂલ લેવાની રકમ','પટાની મુદત','મંજુરીનો હુકમ નંબર અને તારીખ','તાલુકાના નમૂના નં. ૩ક-અ અગર તાલુકાના નવા નમૂના નં. ૨ ની નીચેનો અનુ. નં.','પ્રથમ પટે રાખનારનું નામ','શેરો'],
+    [1,2,3,4,5,6,7,8,9,10,11].map(x=>'('+gn(x)+')'),
+    b.d.rows.map((r,i)=>['a','b','c','d','e','f','g','h','i','j','k'].map(k=>k==='a'?(r.a||gn(i+1)):esc(r[k]||''))),[8,12,11,11,11,9,8,10,11,11,8])});
+mk('n2b',{title:'ગા.ન. નં ૨ ઉપર ફેરફાર થયેલ હકપત્રક રજીસ્ટર ની નકલ',fname:'ગા.ન.૨ હકપત્રક રજીસ્ટર નકલ',land:false,init:()=>({rows:[]}),
+  tabs:[['વિગત',(b,d)=>rowsEd(b,d.rows,[['a','૧ અનુ. નંબર'],['b','૨ (મૂળ પ્લોટ ધારકનું નામ) વેચનારનું નામ'],['c','૩ (હક્ક ધારણ કરનારનું નામ) ખરીદનારનું નામ'],['d','૪ સર્વે નંબર / ટી.પી. નંબર / એફ.પી. નંબર'],['e','૫ પ્લોટ નંબર / ક્ષેત્રફળ'],['f','૬ દસ્તાવેજ નંબર / તારીખ'],['g','૭ નોંધની સ્થિતિ']],'+ નવી પંક્તિ')]],
+  build:b=>b.table(false,'<div class="nmbox">:: ગા.ન. નં ૨ ઉપર ફેરફાર થયેલ હકપત્રક રજીસ્ટર ની નકલ ::</div>'+b.mtl(),
+    ['અનુ નંબર','(મૂળ પ્લોટ ધારક નું નામ) વેચનાર નું નામ','(હક્ક ધારણ કરનાર નું નામ) ખરીદનાર નું નામ','સર્વે નંબર ટી.પી. નંબર એફ.પી. નંબર','પ્લોટ નંબર ક્ષેત્રફળ','દસ્તાવેજ નંબર / તારીખ','નોંધની સ્થિતિ'],
+    [1,2,3,4,5,6,7].map(x=>'('+gn(x)+')'),
+    b.d.rows.map((r,i)=>['a','b','c','d','e','f','g'].map(k=>k==='a'?(r.a||gn(i+1)):esc(r[k]||''))),[8,18,18,16,12,16,12])});
+mk('n12',{title:'ગામ નમૂનો નંબર ૧૨ માં વાવેતર અંગેનો દાખલો',fname:'ગામ નમુના ૧૨ વાવેતરનો દાખલો',land:false,photoApp:false,
+  init:()=>({crops:[],p1:{},p2:{},usePhoto:false}),
+  tabs:[['જમીન / પાક',(b,d)=>{
+      sel(b,d,'skind','સર્વે નંબરનો પ્રકાર',['નવો','જુનો'],()=>{old.hidden=d.skind!=='નવો'});
+      inp(b,d,'sno','સર્વે નંબર');
+      const old=el('div');inp(old,d,'sold','જુનો સર્વે નંબર');old.hidden=d.skind!=='નવો';b.append(old);
+      inp(b,d,'area','કુલ ક્ષેત્રફળ (હે.આર.ચો.મી)');inp(b,d,'owners','હાલના ખાતેદારોના નામ');
+      b.append(el('h2',{textContent:'પાકની વિગતો'}));
+      rowsEd(b,d.crops,[['y','વર્ષ'],['s','મોસમ'],['c','પાકનું નામ'],['a','પાકનો વિસ્તાર (હે.આરે.ચો.મી)'],['i','સિંચાઈનો સ્ત્રોત અને સિંચાઈનું સાધન']],'+ પાક ઉમેરો')}],
+    ['પંચ-૧',(b,d)=>{chk(b,d,'usePhoto','પંચોના ફોટા લેવા (મરજીયાત; ફોટો ન લો તો ફોટાની જગ્યાએ ઓળખકાર્ડની વિગત છપાશે)',()=>NM.redraw());panchFields(b,d.p1,d.usePhoto)}],
+    ['પંચ-૨',(b,d)=>panchFields(b,d.p2,d.usePhoto)]],
+  build:b=>{const d=b.d,c=b.c,P=[d.p1,d.p2];
+    const cr=[...d.crops];while(cr.length<2)cr.push({});
+    const ph=d.usePhoto;
+    const prow=(p,i)=>`<tr><td>${gn(i+1)}.</td><td style="text-align:left">${F(p.name,14)}<br>${p.mobile?'મો. '+F(digits(p.mobile),10)+'<br>':''}${F([p.addr,p.taluka,p.dist].filter(Boolean).join(', '),16)}</td><td>${F(p.age,3)}</td><td>${F(p.job,8)}</td><td>${ph?(p.photo?`<div class="nmph"><img src="${p.photo}">${p.geo||''}</div>`:'પંચના લાઈવ લોકેશન સાથે પાસપોર્ટ સાઈઝ ફોટો'):idText(p)}</td><td></td></tr>`;
+    return b.text(false,`<div class="c ttl"><u>ગામ નમૂનો નંબર ૧૨ માં વાવેતર અંગેનો દાખલો</u></div>
+<div class="c">ગામ:- ${F(c.village,18)}, તાલુકો:- ${F(c.taluka,18)}, જિલ્લો:- ${F(c.dist,18)}</div>
+<p>સર્વે નંબર :- ${esc(d.skind||'નવો')} ${F(d.sno,8)}${d.skind==='નવો'&&d.sold?`, જુનો ${F(d.sold,8)}`:''}, કુલ ક્ષેત્રફળ (હે.આર.ચો.મી):- ${F(d.area,14)}</p>
+<p>હાલના ખાતેદારોના નામ :- ${F(d.owners,50)}</p>
+<p><b>પાકની વિગતો:-</b></p>
+${b.wm(`<table class="nmt"><tr><th>વર્ષ</th><th>મોસમ</th><th>પાકનું નામ</th><th>પાકનો વિસ્તાર<br>(હે.આરે.ચો.મી)</th><th>સિંચાઈનો સ્ત્રોત અને<br>સિંચાઈનું સાધન</th></tr>${cr.map(r=>`<tr>${['y','s','c','a','i'].map(k=>`<td style="height:9mm">${esc(r[k]||'')}</td>`).join('')}</tr>`).join('')}</table>`)}
+<p style="margin-top:3mm">આજરોજ અમો નીચે મુજબના પંચોએ ઉપર જણાવેલ સર્વે નંબરમાં ખાતેદારોએ કોષ્ટકમાં જણાવેલ વિગતો મુજબનું વાવેતર કરેલ છે. જેની અમો ખાત્રી કરીએ છીએ જે બદલ અમોએ નીચે સહી કરી આપેલ છે.</p>
+<p><b>પંચોની વિગત:-</b></p>
+${b.wm(`<table class="nmt"><tr><th>અ.નં.</th><th>નામ, મોબાઈલ નંબર અને સરનામું<br>(સરનામામાં ગામનું નામ, તાલુકાનું નામ, જિલ્લાનું નામ)</th><th>ઉ.વ.</th><th>વ્યવસાય</th><th>${ph?'ફોટો':'ઓળખકાર્ડ'}</th><th>સહી</th></tr>${P.map(prow).join('')}</table>`)}
+<p style="margin-top:2mm"><b>નોંધ:-</b> સદરહું દાખલો ઉપર મુજબના પંચોથી ખાત્રી કરી આપવામાં આવેલ છે.</p>`,b.sign(''))}});
+mk('n16a',{title:'ગામ નમુના નં. ૧૬ નો દાખલો (પાણીના સાધનોનું પત્રક)',fname:'ગામ નમુના ૧૬ દાખલો',land:false,init:()=>({rows:[],prep:iso(),basis:''}),
+  tabs:[['સાધનોની વિગત',(b,d)=>{rowsEd(b,d.rows,[['no','નમુના નં. ૧૬ ના રજીસ્ટરનો નંબર (મરજીયાત)'],['name','ખાતેદારનું નામ'],['place','સ્થળ (રેવન્યુ સર્વે નંબરની વિગત)'],['kind','પાકો કે કાચો',,[['','— પસંદ કરો —'],'પાકો','કાચો']],['use','શા કામ માટે ઉપયોગ થાય છે','',['ખેતીમાં પિયત માટે']],['gov','સરકારી કે ખાનગી',,[['','— પસંદ કરો —'],'સરકારી','ખાનગી','અન્ય']],['rem','શેરો (વિગત લખાયેલ હોય તો જ ભરવી)']],'+ ખાતેદાર ઉમેરો');
+      sel(b,d,'basis','ટેબલ નીચેનું લખાણ (આધાર)',[['','— પસંદ કરો —'],'અસલ રજીસ્ટર પરથી ખરી નકલ','સ્થળ ખાત્રીના આધારે','અસલ રજીસ્ટર પરથી ખરી નકલ / સ્થળ ખાત્રીના આધારે']);
+      inp(b,d,'prep','તૈયાર કર્યા તારીખ','date')}]],
+  build:b=>{const d=b.d;
+    return b.table(false,'<div class="c ttl"><u>ગામનો નમુનો નંબર-૧૬ પાણીના સાધનોનું પત્રક</u></div>'+b.mtl(),
+    ['અનુક્રમ નંબર','ખાતેદારનું નામ','સ્થળ','પાકો કે કાચો','શા કામ માટે ઉપયોગ થાય છે તે','સરકારી કે ખાનગી','શેરો'],null,
+    d.rows.map((r,i)=>[esc(r.no||''),esc(r.name||''),esc(r.place||''),esc(r.kind||''),esc(r.use||'ખેતીમાં પિયત માટે'),esc(r.gov||''),esc(r.rem||'')]),[10,18,18,11,17,13,13],
+    `<p style="margin-top:4mm">${d.basis?'('+esc(d.basis)+') ':''}તૈયાર કર્યા તારીખ : ${F(dt(d.prep),12)}</p>`)}});
+mk('n16b',{title:'પિયતનો દાખલો',fname:'પિયતનો દાખલો',land:false,init:()=>({mode:'own',src:'બોર',src2:'બોર',ver:'રેકર્ડથી ખાત્રી કરી/સ્થળ ખાત્રી કરી'}),
+  tabs:[['વિગત',(b,d)=>{
+      inp(b,d,'owner','ખાતેદારનું નામ (શ્રી)');inp(b,d,'sno','સર્વે નં.');
+      sel(b,d,'src','હાલ પિયત કયા સાધનમાંથી થાય છે',SRC);
+      sel(b,d,'mode','પિયતનું સાધન',[['own','આ જ સર્વે નંબરમાં સાધન છે'],['other','લાગુ સર્વે નંબરમાં સાધન છે (આ સર્વે નં. માં પિયતનું સાધન નથી)']],()=>{o.hidden=d.mode!=='other'});
+      const o=el('div',{className:'node'});o.hidden=d.mode!=='other';
+      inp(o,d,'v2','લાગુ સર્વેનું ગામ');inp(o,d,'t2','તાલુકો');inp(o,d,'j2','જીલ્લો');inp(o,d,'o2','ખાતેદારનું નામ (શ્રી)');inp(o,d,'s2','સર્વે નં.');sel(o,d,'src2','સાધન',SRC);b.append(o);
+      sel(b,d,'ver','ખાત્રી કેવી રીતે કરી',['રેકર્ડથી ખાત્રી કરી','સ્થળ ખાત્રી કરી','રેકર્ડથી ખાત્રી કરી/સ્થળ ખાત્રી કરી'])}]],
+  build:b=>{const d=b.d,c=b.c;
+    const two=d.mode==='other'?` (લાગુ સર્વે નં. માં પિયતના સાધનો ન હોય ત્યારે) / <u>${F(d.v2,14)}(ગામનું નામ), તા.${F(d.t2,12)}, જિ.${F(d.j2,12)} ના ખાતેદાર શ્રી ${F(d.o2,24)} ની માલિકીના સર્વે નં. ${F(d.s2,10)} માં આવેલા ${F(d.src2,10)}</u> માંથી પિયત થાય છે,`:'';
+    return b.text(false,`<div class="c ttl">-: <u>પિયતનો દાખલો</u> :-</div>
+<p style="margin-top:8mm;line-height:2.2">આથી દાખલો લખી આપવામાં આવે છે કે ${F(c.village,14)}(ગામનું નામ), તા.${F(c.taluka,12)}(તાલુકાનું નામ), જિ.${F(c.dist,12)}(જિલ્લાનું નામ) ના ખાતેદાર શ્રી ${F(d.owner,30)} ની માલિકીના સર્વે નં. ${F(d.sno,12)} માં હાલ ${F(d.src,10)} માંથી પિયત થાય છે,${two} જે ${esc(d.ver)} દાખલો લખી આપવામાં આવે છે.</p>`,b.wm('<div style="min-height:150mm;padding-top:10mm">'+b.sign()+'</div>'))}});
+mk('n16c',{title:'નવીન બોર/ટ્યુબવેલ/હોઝ/ખેત તલાવડી/કૂવો ગામ નમુના નં. ૧૬ માં નોંધણી કરવાની અરજી',fname:'ગા.ન.૧૬ નોંધણી અરજી',land:false,photoApp:true,nocode:true,
+  init:()=>({src:'બોર',water:'પિયત લાયક પાણી થઈ આવેલ છે',dir:'',when:'',depth:'',p1:{},p2:{},site:{},dirs:dirDef(),rel:'',age:'',job:''}),
+  tabs:[['સાધન / જમીન',(b,d)=>{sel(b,d,'src','સાધન',SRC,()=>{});landFields(b,d);inp(b,d,'dir','સાધન કઈ દિશાએ આવેલ છે (દિશાનું નામ)');inp(b,d,'when','કરવામાં આવ્યાની તારીખ (દિવસ/મહિના/વર્ષ પહેલા)');inp(b,d,'depth','ઊંડાઈ (ફૂટ)');sel(b,d,'water','પાણીની સ્થિતિ',['પિયત લાયક પાણી થઈ આવેલ છે','પિયત લાયક પાણી સંગ્રહ કરેલ છે']);
+      inp(b,d,'age','અરજદારની ઉંમર (ઉ.વ.)','number');inp(b,d,'job','અરજદારનો ધંધો')}],
+    ['ચતુર્દિશા',(b,d)=>dirFields(b,d.dirs)],
+    ['પંચ-૧',(b,d)=>panchFields(b,d.p1,true)],['પંચ-૨',(b,d)=>panchFields(b,d.p2,true)],
+    ['સ્થળનો ફોટો',(b,d)=>{b.append(el('p',{textContent:'સાધનના સ્થળનો લાઈવ લોકેશન સાથેનો ફોટો (પાછળના કેમેરાથી).',style:'font-size:13px'}));photo(b,d.site,'સ્થળનો ફોટો')}]],
+  build:b=>b.n16c()});
+mk('chat',{title:'ચતુર્દિશાનો દાખલો',fname:'ચતુર્દિશાનો દાખલો',land:false,init:()=>({dirs:dirDef()}),
+  tabs:[['વિગત',(b,d)=>{inp(b,d,'owner','ખાતેદાર શ્રી');inp(b,d,'sno','સર્વે નંબર');dirFields(b,d.dirs)}]],
+  build:b=>{const d=b.d,c=b.c,D=d.dirs;
+    const row=(l,v)=>`<div style="margin:5mm 0 0 14mm"><b>${l} તરફ</b> :- ${F(v,36)}</div>`;
+    return b.text(false,`<div class="c ttl">// <u>ચતુર્દિશાનો દાખલો</u> //</div>
+<p style="margin-top:8mm;line-height:2.2">${F(c.village,14)}, તા.${F(c.taluka,12)}, જિ.${F(c.dist,12)} ના ખાતેદાર શ્રી ${F(d.owner,30)} ની માલિકીની સીમ જમીન સર્વે નંબર ${F(d.sno,14)} ની ચતુર્દિશાની વિગત નીચે મુજબ છે.</p>
+${b.wm(row('પૂર્વ',D.e)+row('પશ્ચિમ',D.w)+row('ઉત્તર',D.n)+row('દક્ષિણ',D.s))}
+<div style="text-align:right;margin-top:12mm">(અરજદારની સહી)</div>`,b.sign())}});
+
+// ---------- page building ----------
+function Builder(doc){
+  const c=NM.c,d=NM.d;
+  const code=hashCode(JSON.stringify([doc.id,c,d,Date.now()],(k,v)=>k==='photo'?(v?1:0):v));
+  const payload=[code,doc.fname,c.name||''].join('|');
+  const qr=qrSvg(payload);
+  const mark=`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="26"><text x="2" y="17" font-size="10" font-family="monospace" fill="#c9c9c9" transform="rotate(-8 55 13)">${code}</text></svg>`)}')`;
+  const foot=['સહી/સિક્કા સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય','મહેસૂલી તલાટીશ્રીની કચેરી, '+(c.seja||'')+', તા. '+(c.taluka||'')+', જિ. '+(c.dist||''),'સહી/સિક્કા સિવાયનો હાથથી કરેલ ઉમેરો કે સુધારો અમાન્ય'].join(' • ');
+  const cx=document.createElement('canvas').getContext('2d');cx.font='8px sans-serif';const fw=cx.measureText(foot).width;
+  const pages=[];
+  const B={d,c,code,pages};
+  const page=(land,html)=>{
+    const p=el('div',{className:'nmp'+(land?' land':'')});
+    const use=(land?1055:816)-70,size=Math.min(8,8*use/fw);
+    p.innerHTML=`<div class="nmin">${html}</div><div class="nmfoot" style="font-size:${size}px">${esc(foot)}</div>`;
+    $('#nmout').append(p);pages.push(p);return p;
+  };
+  const over=p=>{const i=p.firstElementChild;return i.scrollHeight>i.clientHeight+1};
+  const shrink=p=>{let f=15;const set=()=>{p.style.fontSize=f+'px'};set();while(over(p)&&f>10){f-=.25;set()}let z=1;while(over(p)&&z>.6){z-=.02;p.firstElementChild.style.zoom=z}};
+  B.wm=h=>doc.nocode?h:`<div style="background-image:${mark}">${h}</div>`;
+  B.mtl=()=>`<div class="c" style="margin:3mm 0">મોજે:- ${F(c.village,20)} &nbsp; તાલુકો :- ${F(c.taluka,20)} &nbsp; જિલ્લો :- ${F(c.dist,20)}</div>`;
+  B.sign=(label,noqr)=>`<div class="nmsg"><div>સ્થળ :- ${F(c.village,14)}<br>તારીખ :- ${F(dt(c.date),12)}</div>${noqr||doc.nocode?'<div></div>':`<div class="nmq">${qr}<small>${code}</small></div>`}<div class="r">${label||''}</div></div>`;
+  B.text=(land,html,tail)=>{const p=page(land,html+(tail||''));shrink(p);return p};
+  // table that continues on more pages
+  B.table=(land,top,heads,nums,rows,widths,after,opts)=>{
+    const o=opts||{},wt=h=>o.nowm?h:B.wm(h);
+    const th=`<tr>${heads.map((h,i)=>`<th style="width:${widths[i]}%">${h}</th>`).join('')}</tr>`+(nums?`<tr>${nums.map(x=>`<td>${x}</td>`).join('')}</tr>`:'');
+    const tr=r=>typeof r==='string'?r:`<tr>${r.map(x=>`<td style="height:9mm">${x}</td>`).join('')}</tr>`;
+    const blank=heads.map(()=>'');
+    const data=rows.length?rows.map(tr):[tr(blank),tr(blank)];
+    let p=page(land,top+wt(`<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`));
+    let tb=p.querySelector('tbody');
+    data.forEach(h=>{
+      tb.insertAdjacentHTML('beforeend',h);
+      if(over(p)&&tb.rows.length>1){tb.lastElementChild.remove();p=page(land,wt(`<table class="nmt"><thead>${th}</thead><tbody></tbody></table>`));tb=p.querySelector('tbody');tb.insertAdjacentHTML('beforeend',h)}
+    });
+    if(o.nosign&&!after)return p;
+    const tail=`<div class="nmtail">${(after||'')+(o.nosign?'':B.sign())}</div>`;
+    p.firstElementChild.insertAdjacentHTML('beforeend',tail);
+    if(over(p)){p.querySelector('.nmtail').remove();p=page(land,tail)}
+    return p;
+  };
+  // the 5 pages of the new bore / well application
+  B.n16c=()=>{
+    const s=d.src,S=esc(s),dirs=d.dirs;
+    const land=`${F(c.taluka,12)}(તાલુકાનું નામ) તાલુકાના ${F(c.village,12)}(ગામનું નામ) ગામે અમો ખાતા નંબર:${F(d.khata,8)} થી સર્વે નંબર:${F(d.sno,8)} (હે-આર-ચોમી) ${F(d.area,10)} મુજબની ખેતીની જમીન ધરાવીએ છીએ.`;
+    const made=`જે ખેતીની જમીનમાં અમો દ્વારા પિયત હેતુ માટે જમીનની ${F(d.dir,8)} દિશાએ ${F(d.when,12)} પહેલા (${S}) કરવામાં આવેલ છે.`;
+    const water=`(${S}) માં ${esc(d.water)}`;
+    const hdr=`<div style="text-align:right;margin:0 0 3mm"><div style="display:inline-block;text-align:left;margin-right:20mm">મુ:- ${F(c.village,12)}, તા. ${F(c.taluka,10)}, જિ. ${F(c.dist,10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile),10)}<br>તારીખ:- ${F('',10)}</div></div>`;
+    const dl=`<ul class="nmdir"><li><b>પૂર્વ :-</b> ${F(dirs.e,24)}</li><li><b>પશ્ચિમ :-</b> ${F(dirs.w,24)}</li><li><b>ઉત્તર :-</b> ${F(dirs.n,24)}</li><li><b>દક્ષિણ :-</b> ${F(dirs.s,24)}</li></ul>`;
+    const ring=s==='કૂવો';
+    const out=[];
+    out.push(B.text(false,`<div class="c ttl"><u>નવીન ${S} ગામ નમુના નં.૧૬ માં નોંધણી કરવાની અરજી</u></div>
+<div class="atp"><div class="nmph2">${NM.app.photo?`<img src="${NM.app.photo}">`:'અરજદારનો<br>લાઈવ ફોટો'}</div><div>અરજદારનું નામ:- ${F(c.name,30)}<br>મુ:- ${F(c.village,14)}, તા. ${F(c.taluka,10)}, જિ. ${F(c.dist,10)}<br>મોબાઈલ નં:- ${F(digits(c.mobile),10)}<br>તારીખ:- ${F('',10)}</div></div>
+<p style="text-indent:0">પ્રતિશ્રી,<br>મહેસૂલી તલાટીશ્રી,<br><u>${F(c.seja,14)}</u> સેજો,<br>તા: ${F(c.taluka,12)}, જિ: ${F(c.dist,12)}</p>
+<div class="c" style="margin:4mm 0"><b><u>વિષય:- ગામ નમુના નંબર ૧૬ (પિયત સાધનોના પત્રક) માં નોંધ કરવા બાબત.</u></b></div>
+<p>સવિનય,<br>&emsp;&emsp;ઉપરોક્ત વિષય અન્વયે આપ સાહેબશ્રીને જણાવવાનું કે ${land} ${made} જેની ઊંડાઈ ${F(d.depth,8)} ફૂટ છે. અને તે (${S}) માં ${esc(d.water)}. જે અમોની ઉપરોક્ત ખેતીની જમીનમાં કરવામાં આવેલ (${S}) ની નોંધ પિયતના સાધનના પત્રકમાં કરી આપવા વિનંતી.</p>
+<div style="text-align:right;margin:8mm 8mm 0 0">અરજદારની સહી.<br><br>.................................</div>
+<p style="text-indent:0;margin-top:5mm">બિડાણ:-<br>(૧) ૭/૧૨ અને ૮-અ (ઓરીજનલ)<br>(૨) આધાર કાર્ડની નકલ<br>(૩) એકરારનામું<br>(૪) પંચરોજકામ<br>(૫) ${S} ના ગૂગલ લોકેશન સાથેનો ફોટો${'<br>(૬) સ્વ-ઘોષણા (Self-Declaration)'}</p>`));
+    const pn=(p,i)=>`<div class="pcs"><div class="nmph2">${p.photo?`<img src="${p.photo}">${p.geo||''}`:'પંચનો લાઈવ લોકેશન સાથે પાસપોર્ટ ફોટો'}</div><div>પંચ/સાક્ષી નં. ${gn(i)} ની સહી..........................<br>મોબાઈલ નં. ${p.mobile?F(digits(p.mobile),10):'...................................'}<br>${idText(p)}</div></div>`;
+    out.push(B.text(false,`<div class="c ttl"><u>-:: પંચરોજકામ ::-</u></div>
+<p style="text-indent:0">આથી અમો નીચે જણાવેલ પંચો-૨ ${F(c.village,14)} ગામના રહીશો.</p>
+<table class="nmt"><tr><th>ક્રમ</th><th>નામ</th><th>ઉમર</th><th>ધંધો</th><th>રહેવાસી</th></tr>${[d.p1,d.p2].map((p,i)=>`<tr><td>${gn(i+1)}.</td><td>${F(p.name,16)}</td><td>${F(p.age,3)}</td><td>${F(p.job,8)}</td><td>${F([p.addr,p.taluka,p.dist].filter(Boolean).join(', '),14)}</td></tr>`).join('')}</table>
+<p style="margin-top:4mm">&emsp;&emsp;આજરોજ અરજદારશ્રી ના બોલાવવાથી રૂબરૂ હાજર રહી સ્વખુશીથી પંચોમા રહેવા સંમતિ દર્શાવી લખાવીએ છીએ કે, અરજદારશ્રી ${F(c.name,24)} ના કે જેઓ ${land.replace('અમો ','તેઓ ').replace('ધરાવીએ છીએ','ધરાવે છે')} ${made.replace('અમો દ્વારા','તેઓ દ્વારા')} અને તે (${S}) માં પિયત માટે પર્યાપ્ત પાણી (${d.water.includes('સંગ્રહ')?'સંગ્રહ કરેલ છે.':'થઈ આવેલ છે.'})</p>
+<p style="text-indent:0;margin-top:3mm">&#10148; જે ખેતીની જમીનની ચતુર્દિશા નીચે મુજબ છે.</p>${dl}
+<p style="margin-top:3mm"><b>ઉપરોક્ત માહિતી અમોની જાણ મુજબ ખરી છે. તથા ખોટી માહિતી આપવી ગુન્હો બને છે જે અમો પંચોને જાણ છે. તથા આ પંચરોજકામ અમોને વાંચી સંભળાવેલ છે. તથા અમો દ્વારા વાંચી- સમજી ખાતરી પૂર્વક નીચે સહી કરી આપેલ છે.</b></p>
+<div class="nmsg2"><div>સ્થળ : ${F(c.village,12)}<br>તારીખ :${F('',10)}</div><div>${pn(d.p1,1)}${pn(d.p2,2)}</div></div>
+<div style="text-align:center;margin-top:3mm">અરજદારનું નામ:- ${F(c.name,30)}</div>`));
+    out.push(B.text(false,hdr+`<div class="c ttl"><u>-::એકરારનામું::-</u></div>
+<p>આથી ${land.replace('ધરાવીએ છીએ','ધરાવીએ છીએ')} ${made} જેની ઊંડાઈ ${F(d.depth,8)} ફૂટ છે. અને તે (${S}) માં પિયત લાયક પાણી (${d.water.includes('સંગ્રહ')?'સંગ્રહ થયેલ છે.':'થયેલ છે.'}) જે ખેતીની જમીનની ચતુર્દિશા નીચે મુજબ છે.</p>${dl.replace(/<li>/g,'<li>')}
+<p>ઉપરોક્ત વિગતો અમો અરજદાર સંપૂર્ણ સભાન અવસ્થામાં તેમજ જવાબદારી પૂર્વક લખી આપીએ છીએ. ઉપરોક્ત વિગતો સંપૂર્ણ સત્ય હકીકત છે. ઉપરોક્ત નીચેની શરતો અમોને બંધનકર્તા રહેશે.</p>
+<ul class="nmcl"><li>અમોની જમીનમાં આવેલ (${S}) અમો ખુલ્લા રાખીશું નહિ. તથા જ્યારે ઉપયોગમાં ન હોય ત્યારે બોરકેપ કે અન્ય રીતે મજબુતાઈથી ચુસ્ત પણે બંધ રાખીશું.</li><li>વપરાશ બંધ કરવામાં આવેલ તથા બિનઉપયોગી (${S}) માટીથી પુરાણ કરવાની જવાબદારી અમોની રહેશે.</li><li>(${S}) માંથી મોટર-પંપસેટ વિગેરે રીપેરીંગ અર્થે કે અન્ય કામે કાઢવામાં આવે તો (${S}) ને વ્યવસ્થીત બોરકેપ કે અન્ય રીતે મજબુતાઈથી બંધ કરવાની જવાબદારી અમોની રહેશે.</li><li>(${S}) ના સમારકામ સમયે સાઇન બોર્ડ લગાવી તાર ફેન્સીંગ કરવાની જવાબદારી અમોની રહેશે.</li><li>અવાર-નવાર ખુલ્લા (${S}) માં પડવાની બનતી દુર્ઘટનાની સાવચેતી રૂપે નામદાર સુપ્રીમ કોર્ટની તા:-૧૧/૦૨/૨૦૨૦ તથા તા:-૦૬/૦૮/૨૦૧૦ ની માર્ગદર્શીકા નો અમલ કરવાની સંપૂર્ણ જવાબદારી અમોની રહેશે. તથા ભવિષ્યમાં કોઈ બનાવ બને તો તેની સંપૂર્ણ જવાબદારી અમો જમીન માલીક, ખાતેદારની રહેશે.</li><li>ભવિષ્યમાં આ બાબતે સરકારશ્રી અથવા અધિકારીશ્રી દ્વારા કોઈ નિયમો/કાયદા લાગુ કરવામાં આવે તો અમોને બંધનકર્તા રહેશે.</li></ul>`,
+      `<div class="nmsg" style="margin-top:6mm"><div>સ્થળ :- ${F(c.village,14)}<br>તારીખ :- ${F('',12)}</div><div></div><div class="r">અરજદારની સહી</div></div><div style="text-align:center;margin-top:4mm">અરજદારનું નામ:- ${F(c.name,30)}</div>`));
+    out.push(B.text(false,hdr+`<p>${F(c.dist,12)}(જિલ્લાનું નામ) જિલ્લાના, ${F(c.taluka,12)}(તાલુકાનું નામ) તાલુકાના, ${F(c.village,12)}(ગામનું નામ) ગામે ખાતા નંબર:${F(d.khata,8)} થી સર્વે નંબર:${F(d.sno,8)} (હે-આરે-ચોમી) ${F(d.area,10)} જમીન ધરાવે છે. જે અમોની માલિકીની ${F(d.dir,8)} દિશાએ આવેલ પિયત હેતુ માટેના (${S}) ની સ્થળ-સ્થિતિ મુજબનો ગુગલ લોકેશન સાથેનો ફોટો અહીં લગાવેલ/રજૂ કરેલ છે. જે નીચે મુજબ છે.</p>
+<div class="nmsite">${d.site.photo?`<img src="${d.site.photo}"><div>${d.site.geo||''}</div>`:'સ્થળનો લાઈવ લોકેશન વાળો ફોટો ગ્રાફ'}</div>`,
+      `<div class="nmsg" style="margin-top:6mm"><div>સ્થળ :- ${F(c.village,14)}<br>તારીખ :- ${F('',12)}</div><div></div><div class="r">અરજદારની સહી</div></div>`));
+    out.push(B.text(false,`<div class="c ttl"><u>-:: સ્વ-ઘોષણા ::-</u></div><div class="c ttl" style="margin-top:2mm"><u>(Self-Declaration)</u></div>
+<p style="margin-top:5mm">આથી હું નીચે સહી કરનાર ${F(c.name,22)} (અરજદારનું નામ), ઉ.વ.આ:-${F(d.age,4)} (અરજદારની ઉંમર), રહે. ${F(c.village,12)} (ગામનું નામ), તા:, ${F(c.taluka,12)} (તાલુકાનું નામ), જિ: ${F(c.dist,12)} (જિલ્લાનું નામ) તે નીચે સહી કરી લખી આપું છું કે હું ${F(c.taluka,12)} (તાલુકાનું નામ) તાલુકાના મોજે ${F(c.village,12)} (ગામનું નામ) ગામે (સ્વતંત્ર/સંયુક્ત) ખેતીની જમીનના ખાતા નંબર: ${F(d.khata,8)} (ખાતા નંબર) થી સર્વે નંબર: ${F(d.sno,8)} (સર્વે નંબર), (હે-આરે-ચોમી) ${F(d.area,10)} (ક્ષેત્રફળ) થી ધારણ કરું છું.</p>
+<p>મારી ખેતીની જમીનના ખાતા નંબર:${F(d.khata,8)} (ખાતા નંબર) થી સર્વે નંબર: ${F(d.sno,8)} (સર્વે નંબર), (હે-આરે-ચોમી) ${F(d.area,10)} (ક્ષેત્રફળ) માં અમો અરજદાર (${S}) ધરાવીએ છીએ. જેની નોંધ <b>ગામ નમુના નં.૧૬</b> માં કરાવવા આ સ્વ-ઘોષણા રજૂ કરેલ છે જેના ખાતા નંબર તથા સર્વે નંબર તેમજ (${S}) ની વિગત નીચે મુજબ છે.</p>
+<table class="nmt"><tr><th>ખાતા નંબર</th><th>સર્વે નંબર</th><th>હે.આર.ચોમી</th><th>(${S}) ની ઊંડાઈ</th><th>(${S}) કરાવેલ સમય</th></tr><tr><td>${F(d.khata,6)}</td><td>${F(d.sno,6)}</td><td>${F(d.area,8)}</td><td>${F(d.depth,6)} ફૂટ</td><td>${F(d.when,10)}</td></tr></table>
+<p style="margin-top:3mm">આમ ઉપરોક્ત અમારા સર્વે નંબરમાં અમો અરજદાર (${S}) કરાવેલ છે. અને આ (${S}) યોગ્ય રીતે ઢાંકેલ છે. જેની અમો આ સોગંદનામાંથી ખાત્રી આપીએ છીએ. ઉપર મુજબ ની તમામ વિગત હું મારા ધર્મના સોગંદ પૂર્વક જાહેર કરું છું.</p>
+<p>આ સ્વ ઘોષણા (Self-Declaration) ગામ નમુના નંબર-૧૬ ના રજીસ્ટરમાં ઉપર મુજબના સર્વે નંબર માં (${S}) નોંધી આપવા માટે કરેલ છે.</p>
+<p>ઉપર જણાવેલ તમામ હકીકત સાચી અને ખરી છે.ખોટું સ્વ ઘોષણા (Self-Declaration) રજૂ કરવુ તે ફોજદારી ગુન્હો બને છે જેની મને જાણ અને સમજ છે.</p>`,
+      `<div class="nmsg" style="margin-top:8mm"><div>સ્થળ :- ${F(c.village,14)}<br>તારીખ :- ${F('',12)}</div><div></div><div class="r">અરજદારની સહી</div></div>`));
+    return out;
+  };
+  B.doc=doc;
+  return B;
+}
+// ---------- wizard ----------
+const prelim=(b,c)=>{inp(b,c,'seja','સેજાનું નામ');inp(b,c,'village','ગામનું નામ');inp(b,c,'taluka','તાલુકાનું નામ');inp(b,c,'dist','જીલ્લાનું નામ');inp(b,c,'date','તારીખ','date')};
+function openDoc(id){
+  const doc=DOCS[id];NM.doc=doc;NM.d=doc.init?doc.init():{};NM.app={};NM.step=0;touch();
+  if(NM.diaryC){NM.c=base();NM.diaryC=false}
+  {const u=lu();for(const k of ['seja','taluka','dist'])if(!NM.c[k]&&u[k])NM.c[k]=u[k]}
+  const t=[['પ્રારંભિક વિગત',b=>prelim(b,NM.c)],['અરજદાર',b=>{inp(b,NM.c,'name','અરજદારનું નામ');inp(b,NM.c,'mobile','મોબાઈલ નંબર (મરજીયાત)','tel');if(doc.photoApp)photo(b,NM.app,'અરજદારનો લાઈવ ફોટો (પાછળના કેમેરાથી, GPS સાથે)')}],
+    ...doc.tabs.map(([n,f])=>[n,b=>f(b,NM.d)]),['PDF',pdfTab]];
+  NM.tabs=t;draw();view('nm');
+}
+NM.redraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
+window.NMx=NM;
+function pdfTab(b){
+  b.append(el('p',{textContent:'બધી વિગત ભર્યા પછી "PDF તૈયાર કરો" દબાવો. નીચે પ્રિવ્યુ આવશે, પછી "PDF સેવ કરો".',style:'font-size:13px'}));
+  const go=el('button',{type:'button',className:'big',textContent:'PDF તૈયાર કરો',onclick:build});
+  b.append(go,pbtn);
+}
+function draw(){
+  stopCam();
+  const doc=NM.doc;$('#nm-title').textContent=doc.title;
+  const tabs=$('#nm-tabs');tabs.innerHTML='';
+  NM.tabs.forEach(([n],i)=>tabs.append(el('button',{type:'button',textContent:n,className:i===NM.step?'on':'',onclick:()=>{NM.step=i;draw()}})));
+  const box=$('#nm-body');box.innerHTML='';const s=el('section');box.append(s);
+  NM.tabs[NM.step][1](s);
+  $('#nm-back').hidden=false;$('#nm-next').hidden=NM.step===NM.tabs.length-1;
+  const on=tabs.children[NM.step];if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function build(){
+  const doc=NM.doc,out=$('#nmout');out.innerHTML='';out.style.zoom='';
+  const c=NM.c,miss=[];
+  if(!c.village)miss.push('ગામનું નામ');if(!c.taluka)miss.push('તાલુકો');if(!c.dist)miss.push('જીલ્લો');if(!c.seja)miss.push('સેજાનું નામ');
+  if(miss.length){$('#nm-err').textContent='ભરવાનું બાકી: '+miss.join(', ');return}
+  $('#nm-err').textContent='';
+  const B=Builder(doc);doc.build(B);
+  const w=(doc.land?1055:816)+20,z=Math.min(1,(innerWidth-8)/w);
+  const pages=[...out.children];
+  pages.forEach(p=>p.dataset.land=doc.land?1:'');
+  if(z<1)out.style.zoom=z;
+  pbtn.hidden=false;pbtn.onclick=()=>printNm(doc);
+  out.scrollIntoView();
+}
+function printNm(doc){
+  endRegPrint();document.body.classList.remove('pdocs');
+  document.body.classList.add('pnm',doc.land?'pm-land':'pm-port');
+  document.head.append(el('style',{id:'regpage',textContent:'@page{size:letter '+(doc.land?'landscape':'portrait')+';margin:0}'}));
+  const c=NM.c;document.title=[doc.fname,c.village,c.name].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
+  window.print();
+}
+$('#nm-next').onclick=()=>{if(NM.step<NM.tabs.length-1){NM.step++;draw();scrollTo(0,0)}};
+$('#nm-back').onclick=()=>{nmBack()};
+function nmBack(){
+  if($('#nm-menu').style.display!=='none'&&!NM.doc&&!NM.diary){view('home');return true}
+  if(NM.diary){NM.diary=false;$('#nm-diary').hidden=true;$('#nm-wiz').hidden=true;$('#nmout').innerHTML='';view('home');return true}
+  if(NM.step>0){NM.step--;draw();scrollTo(0,0);return true}
+  if(NM.menu){showMenu(NM.menu);return true}
+  view('home');return true;
+}
+window.nmBack=nmBack;
+// ---------- home folders ----------
+const FOLDERS={
+  n2:['ગામ નમુના નં. ૨',[['n2a','ગામ નમુના નં. ૨ નો ઉતારો','આડું (Landscape) PDF'],['n2b','ગા.ન. નં ૨ ઉપર ફેરફાર થયેલ હકપત્રક રજીસ્ટર ની નકલ','ઊભું (Portrait) PDF']]],
+  n12:['ગામ નમુના નં. ૧૨',[['n12','વાવેતરનો દાખલો','પાકની વિગત અને પંચો']]],
+  n16:['નમુના નં. ૧૬',[['n16a','ગામ નમુના નં. ૧૬ નો દાખલો','પાણીના સાધનોનું પત્રક'],['n16b','પિયતનો દાખલો','બોર / ટ્યુબવેલ / કૂવા / ખેતતલાવડી / હોઝ'],['n16c','નવીન બોર/ટ્યુબવેલ/હોઝ/ખેત તલાવડી/કૂવો ગા.ન.નં.૧૬ માં નોંધણીની અરજી','અરજી, પંચરોજકામ, એકરારનામું, ફોટો, સ્વ-ઘોષણા']]]
+};
+function showMenu(k){
+  NM.doc=null;NM.menu=k;NM.diary=false;$('#nm-wiz').hidden=true;$('#nm-diary').hidden=true;$('#nmout').innerHTML='';
+  const m=$('#nm-menu');m.style.display='block';m.innerHTML='';
+  m.append(el('div',{className:'nmh',textContent:FOLDERS[k][0]}));
+  FOLDERS[k][1].forEach(([id,t,s])=>m.append(el('button',{type:'button',className:'tile',onclick:()=>{m.style.display='none';$('#nm-wiz').hidden=false;$('#nm-bar').hidden=false;openDoc(id)}},el('b',{textContent:t}),el('span',{textContent:s}))));
+  $('#nm-bar').hidden=true;view('nm');
+}
+function openWiz(id){NM.menu=null;$('#nm-menu').style.display='none';$('#nm-wiz').hidden=false;$('#nm-diary').hidden=true;$('#nm-bar').hidden=false;NM.diary=false;openDoc(id)}
+['n2','n12','n16'].forEach(k=>$('#t-'+k).onclick=()=>showMenu(k));
+$('#t-chat').onclick=()=>openWiz('chat');
+// ---------- travel diary ----------
+const DK='saral-diary';
+const rd=()=>{try{return JSON.parse(localStorage.getItem(DK))||[]}catch(e){return[]}};
+const wr=a=>{try{localStorage.setItem(DK,JSON.stringify(a));return true}catch(e){alert('સ્ટોરેજ ભરાઈ ગયું છે');return false}};
+const zp=n=>String(n).padStart(2,'0');
+const fdate=s=>{const [y,m,d]=s.split('-');return zp(d)+'/'+zp(m)+'/'+y};
+const dday=s=>{const d=new Date(s+'T00:00');return gn(fdate(s))+' '+WD[d.getDay()]};
+function dayRows(r,y,m,u){
+  return r.map(x=>x.hol?`<tr><td style="height:9mm">${dday(x.date)}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા</td></tr>`
+    :[dday(x.date),esc(x.seja||u.seja||'')+(x.seja2?'<br>વધારાનો હવાલો : '+esc(x.seja2):''),esc(x.village||''),esc(x.work),esc(x.note||'')]);
+}
+function diaryUI(){
+  NM.diary=true;NM.doc=null;NM.menu=null;$('#nm-menu').style.display='none';$('#nm-wiz').hidden=true;$('#nm-bar').hidden=true;$('#nmout').innerHTML='';
+  const box=$('#nm-diary');box.hidden=false;box.innerHTML='';
+  const u=lu(),f={date:iso(),seja:u.seja||'',seja2:'',village:'',work:'',note:'',hol:false};
+  const sec=el('section');sec.append(el('h2',{textContent:'આજની નોંધ ઉમેરો'}));
+  const inputs={};
+  const add=(k,l,t)=>{const i=inp(sec,f,k,l,t);inputs[k]=i;};
+  const dtx=el('input',{type:'text',value:fdate(f.date),placeholder:'DD/MM/YYYY',inputMode:'numeric',maxLength:10});
+  dtx.oninput=()=>{const m=dtx.value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);f.date=m?m[3]+'-'+zp(m[2])+'-'+zp(m[1]):''};
+  sec.append(el('label',{},'તારીખ (DD/MM/YYYY)',dtx));
+  const dsel=el('select',{},el('option',{value:'n',textContent:'સામાન્ય દિવસ'}),el('option',{value:'h',textContent:'જાહેર રજા'}));
+  sec.append(el('label',{},'દિવસનો પ્રકાર',dsel));
+  const det=el('div');sec.append(det);
+  const w=el('textarea',{rows:3});w.oninput=()=>f.work=w.value.trim();
+  const tmp=el('div');
+  const s1=inp(tmp,f,'seja','સેજાનું નામ'),s2=inp(tmp,f,'seja2','વધારાના સેજાનું નામ (મરજીયાત)'),vv=inp(tmp,f,'village','મુલાકાત લીધેલ ગામનું નામ');
+  const wl=el('label',{},'કામગીરીની વિગત',w);tmp.append(wl);
+  const nn=inp(tmp,f,'note','વિશેષ નોંધ');
+  det.append(...tmp.children);
+  dsel.onchange=()=>{f.hol=dsel.value==='h';det.hidden=f.hol};
+  sec.append(el('button',{type:'button',className:'big',textContent:'નોંધ સાચવો',onclick:()=>{
+    if(!f.date){alert('તારીખ DD/MM/YYYY મુજબ લખો');return}
+    if(!f.hol&&!f.work){alert('કામગીરીની વિગત ભરો');return}
+    const a=rd();a.push({id:Date.now(),date:f.date,hol:f.hol,seja:f.seja,seja2:f.seja2,village:f.village,work:f.hol?'':f.work,note:f.hol?'':f.note});
+    if(wr(a)){w.value='';vv.value='';nn.value='';f.work=f.village=f.note='';list()}
+  }}));
+  box.append(sec);
+  const ms=el('input',{type:'month',value:iso().slice(0,7)});
+  const sec2=el('section');sec2.append(el('h2',{textContent:'માસિક નોંધ અને PDF'}),el('label',{},'માસ',ms));
+  const lst=el('div');sec2.append(lst);
+  const pdf=el('button',{type:'button',className:'big',textContent:'માસિક PDF બનાવો (આડું)'});
+  sec2.append(pdf,pbtn);box.append(sec2,el('button',{type:'button',className:'big out',textContent:'⌂ હોમ',onclick:()=>nmBack()}));
+  function rows(){return rd().filter(x=>x.date.slice(0,7)===ms.value).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id)}
+  function list(){
+    lst.innerHTML='';const r=rows();
+    lst.append(el('b',{textContent:'આ માસમાં કુલ નોંધ: '+gn(r.length)}));
+    r.forEach(x=>lst.append(el('div',{className:'rec'},el('b',{textContent:dday(x.date)+(x.hol?' • જાહેર રજા':x.village?' • '+x.village:'')}),el('div',{textContent:x.hol?'':x.work+(x.note?' ('+x.note+')':'')}),el('button',{type:'button',textContent:'દૂર કરો',onclick:()=>{if(confirm('આ નોંધ દૂર કરવી?')){wr(rd().filter(y=>y.id!==x.id));list()}}}))));
+    pbtn.hidden=true;$('#nmout').innerHTML='';
+  }
+  ms.onchange=list;list();
+  pdf.onclick=()=>{
+    const r=rows();if(!r.length){alert('આ માસમાં કોઈ નોંધ નથી');return}
+    const c=Object.assign(base(),{seja:u.seja||'',name:u.name||''});NM.c=c;NM.diaryC=true;NM.d={};
+    const doc={id:'diary',fname:'પ્રવાસ ડાયરી',land:true,nocode:true};NM.doc=doc;
+    const out=$('#nmout');out.innerHTML='';out.style.zoom='';
+    const B=Builder(doc);const [y,m]=ms.value.split('-');
+    const extra=[...new Set(r.map(x=>x.seja2).filter(Boolean))].join(', ');
+    B.table(true,`<div class="c ttl" style="font-size:1.5em"><u>મહેસૂલી તલાટી શ્રીની પ્રવાસ ડાયરી</u></div><div class="c" style="margin:3mm 0">મહેસૂલી તલાટી શ્રી ${F(u.name,16)}, ${F(u.seja,14)} સેજો${extra?', વધારાનો હવાલો : '+F(extra,14)+' સેજો':''}, તા. ${F(u.taluka,12)}, જિ. ${F(u.dist,12)} ની માહે ${F(MON[+m-1]+' '+gn(y),14)} ની પ્રવાસ ડાયરી</div>`,
+      ['તારીખ (તારીખ અને વાર ગુજરાતીમા)','સેજાનું નામ','મુલાકાત લીધેલ ગામનું નામ','કામગીરીની વિગત','વિશેષ નોંધ'],null,
+      dayRows(r,y,m,u),[16,14,16,40,14],'',{nowm:true,nosign:true});
+    const z=Math.min(1,(innerWidth-8)/1075);if(z<1)out.style.zoom=z;
+    doc.fname='પ્રવાસ ડાયરી - '+MON[+m-1]+' '+y;
+    pbtn.hidden=false;pbtn.onclick=()=>printNm(doc);out.scrollIntoView();
+  };
+  view('nm');
+}
+$('#t-diary').onclick=diaryUI;
+window.addEventListener('afterprint',()=>{document.body.classList.remove('pnm')});
+})();
+</script>
+</body></html>
