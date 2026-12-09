@@ -10,9 +10,11 @@ import { HomeScreen } from './components/HomeScreen';
 import { NamunaScreen } from './components/NamunaScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PedhinamuFormScreen } from './components/PedhinamuFormScreen';
+import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { RegisterScreen } from './components/RegisterScreen';
 import { AppScreen, GuestUser, NamunaDocId, NamunaFolderKey, PedhinamuFormData } from './types';
 import { createEmptyPedhinamu } from './utils/gujarati';
+import { PdfReadyResult } from './utils/pdfExport';
 
 const GUEST_STORAGE_KEY = 'saral_guest_user';
 const DRAFT_STORAGE_KEY = 'saral_pedhinamu_draft_v2';
@@ -39,6 +41,7 @@ export default function App() {
   const [namunaFolder, setNamunaFolder] = useState<NamunaFolderKey | null>(null);
   const [namunaDocId, setNamunaDocId] = useState<NamunaDocId | null>(null);
   const namunaBackRef = useRef<(() => boolean) | null>(null);
+  const [pdfModalResult, setPdfModalResult] = useState<PdfReadyResult | null>(null);
 
   const [savedRecords, setSavedRecords] = useState<PedhinamuFormData[]>(() => {
     return readJson<PedhinamuFormData[]>(RECORDS_STORAGE_KEY) ?? [];
@@ -61,6 +64,10 @@ export default function App() {
   useEffect(() => {
     const win = window as unknown as { appBack?: () => boolean };
     win.appBack = () => {
+      if (pdfModalResult) {
+        setPdfModalResult(null);
+        return true;
+      }
       if (screen === 'namuna') {
         document.body.classList.remove('preg', 'pdocs', 'pnm', 'pm-land', 'pm-port');
         document.getElementById('regpage')?.remove();
@@ -81,7 +88,7 @@ export default function App() {
     return () => {
       delete win.appBack;
     };
-  }, [screen]);
+  }, [screen, pdfModalResult]);
 
   const handleLoginSuccess = (user: GuestUser) => {
     setGuestUser(user);
@@ -199,11 +206,13 @@ export default function App() {
           onChange={handleFormChange}
           onBackHome={() => setScreen('home')}
           onSaveRecord={handleSaveRecord}
+          onPdfReady={setPdfModalResult}
         />
       ) : screen === 'register' ? (
         <RegisterScreen
           user={guestUser}
           onBackHome={() => setScreen('home')}
+          onPdfReady={setPdfModalResult}
         />
       ) : screen === 'namuna' ? (
         <NamunaScreen
@@ -212,11 +221,13 @@ export default function App() {
           initialDocId={namunaDocId}
           backHandlerRef={namunaBackRef}
           onBackHome={() => setScreen('home')}
+          onPdfReady={setPdfModalResult}
         />
       ) : screen === 'diary' ? (
         <DiaryScreen
           user={guestUser}
           onBackHome={() => setScreen('home')}
+          onPdfReady={setPdfModalResult}
         />
       ) : (
         <HomeScreen
@@ -234,6 +245,7 @@ export default function App() {
           onDeleteSavedRecord={handleDeleteSavedRecord}
         />
       )}
+      <PdfPreviewModal result={pdfModalResult} onClose={() => setPdfModalResult(null)} />
       <OfflineIndicator />
     </>
   );

@@ -435,6 +435,23 @@
   margin-bottom: 5px;
 }
 
+.regpg {
+  position: relative;
+  width: 297mm;
+  height: 210mm;
+  box-sizing: border-box;
+  padding: 8mm;
+  background: #fff;
+  overflow: hidden;
+}
+
+.regpg .pno {
+  position: absolute;
+  right: 8mm;
+  bottom: 3mm;
+  font: 10px sans-serif;
+}
+
 @media print {
   @page {
     size: letter portrait;

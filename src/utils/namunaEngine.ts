@@ -1,4 +1,4 @@
-import { DiaryEntry, IdType, NamunaDocId, NamunaFolderKey } from '../types';
+import { DiaryEntry, DiaryVisit, IdType, NamunaDocId, NamunaFolderKey } from '../types';
 import { digits, dt, esc, F, gn, hashCode, ID_TYPES, qrSvg } from './pedhinamuEngine';
 
 export interface NamunaCommonData {
@@ -77,6 +77,7 @@ export interface NamunaDocMeta {
   land: boolean;
   photoApp?: boolean;
   nocode?: boolean;
+  nofoot?: boolean;
 }
 
 export const NAMUNA_FOLDERS: Record<
@@ -260,7 +261,7 @@ const idText = (o: NamunaPanchPerson) =>
 
 function createNamunaBuilder(
   outEl: HTMLElement,
-  doc: { id: string; fname: string; land: boolean; nocode?: boolean },
+  doc: { id: string; fname: string; land: boolean; nocode?: boolean; nofoot?: boolean },
   c: NamunaCommonData,
   d: NamunaDocData,
   appPhoto: NamunaPhotoPerson
@@ -292,7 +293,9 @@ function createNamunaBuilder(
     p.className = 'nmp' + (land ? ' land' : '');
     const use = (land ? 1055 : 816) - 70;
     const size = Math.min(8, (8 * use) / fw);
-    p.innerHTML = `<div class="nmin">${html}</div><div class="nmfoot" style="font-size:${size}px">${esc(foot)}</div>`;
+    p.innerHTML = `<div class="nmin">${html}</div>${
+      doc.nofoot ? '' : `<div class="nmfoot" style="font-size:${size}px">${esc(foot)}</div>`
+    }`;
     outEl.append(p);
     pages.push(p);
     return p;
@@ -760,24 +763,33 @@ ${B.wm(row('પૂર્વ', D.e) + row('પશ્ચિમ', D.w) + row('ઉ�
   return { pageCount: B.pages.length, land: doc.land };
 }
 
-export function dayRows(
-  entries: DiaryEntry[],
-  sejaFallback: string
-): (string[] | string)[] {
-  return entries.map((x) =>
-    x.hol
-      ? `<tr><td style="height:9mm">${formatDiaryDay(
+export function getDiaryEntryVisits(x: DiaryEntry): DiaryVisit[] {
+  if (Array.isArray(x.visits) && x.visits.length > 0) {
+    return x.visits;
+  }
+  return [{ seja: x.seja || '', village: x.village || '', work: x.work || '' }];
+}
+
+export function dayRows(entries: DiaryEntry[]): (string[] | string)[] {
+  const out: (string[] | string)[] = [];
+  entries.forEach((x) => {
+    if (x.hol) {
+      out.push(
+        `<tr><td style="height:9mm">${formatDiaryDay(
           x.date
-        )}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા</td></tr>`
-      : [
-          formatDiaryDay(x.date),
-          esc(x.seja || sejaFallback || '') +
-            (x.seja2 ? '<br>વધારાનો હવાલો : ' + esc(x.seja2) : ''),
-          esc(x.village || ''),
-          esc(x.work),
-          esc(x.note || ''),
-        ]
-  );
+        )}</td><td colspan="4" style="text-align:center;font-weight:bold">જાહેર રજા${
+          x.holNote ? ' - ' + esc(x.holNote) : ''
+        }</td></tr>`
+      );
+      return;
+    }
+    const v = getDiaryEntryVisits(x);
+    const m = v.length > 1;
+    const j = (k: keyof DiaryVisit) =>
+      v.map((q, i) => (m ? `${gn(i + 1)}) ` : '') + esc(q[k] || '')).join('<br>');
+    out.push([formatDiaryDay(x.date), j('seja'), j('village'), j('work'), esc(x.note || '')]);
+  });
+  return out;
 }
 
 export function renderDiaryToContainer(
@@ -803,34 +815,30 @@ export function renderDiaryToContainer(
 
   const B = createNamunaBuilder(
     outEl,
-    { id: 'diary', fname: 'પ્રવાસ ડાયરી', land: true, nocode: true },
+    { id: 'diary', fname: 'પ્રવાસ ડાયરી', land: true, nocode: true, nofoot: true },
     common,
     {},
     {}
   );
-
-  const extra = [...new Set(entries.map((x) => x.seja2).filter(Boolean))].join(', ');
 
   B.tablePages(
     true,
     `<div class="c ttl" style="font-size:1.5em"><u>મહેસૂલી તલાટી શ્રીની પ્રવાસ ડાયરી</u></div><div class="c" style="margin:3mm 0">મહેસૂલી તલાટી શ્રી ${F(
       user.name,
       16
-    )}, ${F(user.sejo, 14)} સેજો${
-      extra ? ', વધારાનો હવાલો : ' + F(extra, 14) + ' સેજો' : ''
-    }, તા. ${F(user.taluka, 12)}, જિ. ${F(
+    )}, ${F(user.sejo, 14)} સેજો, તા. ${F(user.taluka, 12)}, જિ. ${F(
       user.dist,
       12
     )} ની માહે ${F(`${monthLabel} ${gn(y)}`, 14)} ની પ્રવાસ ડાયરી</div>`,
     [
       'તારીખ (તારીખ અને વાર ગુજરાતીમા)',
-      'સેજાનું નામ',
+      'મુલાકાત લીધેલ સેજાનું નામ',
       'મુલાકાત લીધેલ ગામનું નામ',
       'કામગીરીની વિગત',
       'વિશેષ નોંધ',
     ],
     null,
-    dayRows(entries, user.sejo || ''),
+    dayRows(entries),
     [16, 14, 16, 40, 14],
     '',
     { nowm: true, nosign: true }
@@ -846,3 +854,4 @@ export function renderDiaryToContainer(
     docTitle: `પ્રવાસ ડાયરી - ${monthLabel} ${y}`,
   };
 }
+

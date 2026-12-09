@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GuestUser, RegisterEntry } from '../types';
+import { exportElementsToPdf, PdfReadyResult } from '../utils/pdfExport';
 import { dt, gn } from '../utils/pedhinamuEngine';
 import {
   buildRegisterHTML,
@@ -13,9 +14,10 @@ import {
 interface RegisterScreenProps {
   user: GuestUser;
   onBackHome: () => void;
+  onPdfReady: (result: PdfReadyResult) => void;
 }
 
-export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
+export function RegisterScreen({ user, onBackHome, onPdfReady }: RegisterScreenProps) {
   const [entries, setEntries] = useState<RegisterEntry[]>(() => readRegister());
   const nowYear = todayISO().slice(0, 4);
 
@@ -37,30 +39,19 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
 
   const [statusMsg, setStatusMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
 
   const regoutRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const originalTitleRef = useRef<string>(typeof document !== 'undefined' ? document.title : '');
 
   const cleanupRegisterPrint = () => {
     document.body.classList.remove('preg', 'pm-land', 'pm-port');
-    const styleEl = document.getElementById('regpage');
-    if (styleEl) styleEl.remove();
-    document.title = originalTitleRef.current;
+    document.getElementById('regpage')?.remove();
   };
 
   useEffect(() => {
-    const title0 = originalTitleRef.current;
-    const onAfterPrint = () => {
-      document.body.classList.remove('preg', 'pm-land', 'pm-port');
-      const styleEl = document.getElementById('regpage');
-      if (styleEl) styleEl.remove();
-      document.title = title0;
-    };
-    window.addEventListener('afterprint', onAfterPrint);
     return () => {
-      window.removeEventListener('afterprint', onAfterPrint);
-      onAfterPrint();
+      cleanupRegisterPrint();
     };
   }, []);
 
@@ -91,37 +82,76 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
     setConfirmDeleteKey(null);
   };
 
-  const handlePrintRegisterPdf = () => {
+  const handlePrintRegisterPdf = async () => {
     if (!yearEntries.length) {
       setStatusMsg({ kind: 'err', text: 'આ વર્ષમાં કોઈ નોંધ નથી' });
       return;
     }
     setStatusMsg(null);
     cleanupRegisterPrint();
-    document.body.classList.remove('pdocs');
+    setPdfProgress('PDF તૈયાર થઈ રહી છે…');
 
-    if (regoutRef.current) {
-      regoutRef.current.innerHTML = buildRegisterHTML(effectiveYear, entries, user);
+    try {
+      const result = await exportElementsToPdf({
+        title: `પેઢીનામા રજીસ્ટર - ${effectiveYear}`,
+        holderId: 'regout',
+        onProgress: setPdfProgress,
+        source: (holder) => {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = buildRegisterHTML(effectiveYear, entries, user);
+          const h1 = tmp.querySelector('h1');
+          const sub = tmp.querySelector('.sub');
+          const tbl = tmp.querySelector('table');
+          const rows = tbl ? [...tbl.tBodies[0].rows] : [];
+          const pages: HTMLElement[] = [];
+
+          const mk = (first: boolean) => {
+            const q = document.createElement('div');
+            q.className = 'regpg';
+            if (first) {
+              if (h1) q.append(h1);
+              if (sub) q.append(sub);
+            }
+            if (tbl) {
+              const t = tbl.cloneNode(false) as HTMLTableElement;
+              const cg = tbl.querySelector('colgroup');
+              if (cg) t.append(cg.cloneNode(true));
+              if (tbl.tHead) t.append(tbl.tHead.cloneNode(true));
+              t.append(document.createElement('tbody'));
+              q.append(t);
+            }
+            holder.append(q);
+            pages.push(q);
+            return q;
+          };
+
+          let q = mk(true);
+          rows.forEach((r) => {
+            const tb = q.querySelector('tbody');
+            if (!tb) return;
+            tb.append(r);
+            if (q.scrollHeight > q.clientHeight + 1 && tb.rows.length > 1) {
+              r.remove();
+              q = mk(false);
+              q.querySelector('tbody')?.append(r);
+            }
+          });
+
+          pages.forEach((pp, i) =>
+            pp.insertAdjacentHTML('beforeend', `<div class="pno">Page ${i + 1} of ${pages.length}</div>`)
+          );
+          return pages;
+        },
+      });
+      onPdfReady(result);
+    } catch (e) {
+      setStatusMsg({
+        kind: 'err',
+        text: `PDF બનાવવામાં ભૂલ: ${e instanceof Error ? e.message : String(e)}`,
+      });
+    } finally {
+      setPdfProgress(null);
     }
-
-    const styleEl = document.createElement('style');
-    styleEl.id = 'regpage';
-    styleEl.textContent =
-      '@page{size:A4 landscape;margin:8mm;@top-left{content:none!important}@top-center{content:none!important}@top-right{content:none!important}@bottom-left{content:none!important}@bottom-center{content:none!important}@bottom-right{content:none!important}}';
-    document.head.append(styleEl);
-    document.body.classList.add('preg');
-    document.title = 'પેઢીનામા રજીસ્ટર - ' + effectiveYear;
-    window.scrollTo(0, 0);
-    document.documentElement.scrollLeft = 0;
-    document.body.scrollLeft = 0;
-
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        document.documentElement.scrollLeft = 0;
-        document.body.scrollLeft = 0;
-        window.print();
-      }, 120);
-    });
   };
 
   const handleBackup = () => {
@@ -239,12 +269,13 @@ export function RegisterScreen({ user, onBackHome }: RegisterScreenProps) {
             <button
               type="button"
               onClick={handlePrintRegisterPdf}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-primary text-light-on-primary text-[15px] font-bold shadow-sm hover:bg-light-primary-container transition-colors"
+              disabled={Boolean(pdfProgress)}
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-primary text-light-on-primary text-[15px] font-bold shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-60"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 picture_as_pdf
               </span>
-              <span>રજીસ્ટરની PDF બનાવો (A4 આડું)</span>
+              <span>{pdfProgress || 'રજીસ્ટરની PDF બનાવો (A4 આડું)'}</span>
             </button>
           </section>
 

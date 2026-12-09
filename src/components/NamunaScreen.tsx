@@ -13,6 +13,7 @@ import {
   todayISOLocal,
   WATER_SOURCES,
 } from '../utils/namunaEngine';
+import { exportElementsToPdf, PdfReadyResult } from '../utils/pdfExport';
 import { gn, ID_TYPES } from '../utils/pedhinamuEngine';
 import { RearCameraGpsPhoto } from './RearCameraGpsPhoto';
 
@@ -22,6 +23,7 @@ interface NamunaScreenProps {
   initialDocId: NamunaDocId | null;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
   onBackHome: () => void;
+  onPdfReady: (result: PdfReadyResult) => void;
 }
 
 type RowCol = {
@@ -112,6 +114,7 @@ export function NamunaScreen({
   initialDocId,
   backHandlerRef,
   onBackHome,
+  onPdfReady,
 }: NamunaScreenProps) {
   const [folder, setFolder] = useState<NamunaFolderKey | null>(initialFolder);
   const [activeDocId, setActiveDocId] = useState<NamunaDocId | null>(initialDocId);
@@ -133,11 +136,11 @@ export function NamunaScreen({
   const [step, setStep] = useState<number>(0);
   const [renderedReady, setRenderedReady] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
 
   const nmoutRef = useRef<HTMLDivElement>(null);
   const savedZoomRef = useRef<string>('');
   const tabNavRef = useRef<HTMLElement>(null);
-  const originalTitleRef = useRef<string>(typeof document !== 'undefined' ? document.title : '');
 
   useEffect(() => {
     setCommon((prev) => ({
@@ -164,20 +167,9 @@ export function NamunaScreen({
   }, [initialFolder, initialDocId]);
 
   useEffect(() => {
-    const title0 = originalTitleRef.current;
-    const cleanup = () => {
+    return () => {
       document.body.classList.remove('pnm', 'preg', 'pdocs', 'pm-land', 'pm-port');
       document.getElementById('regpage')?.remove();
-      document.title = title0;
-      if (nmoutRef.current && savedZoomRef.current) {
-        nmoutRef.current.style.zoom = savedZoomRef.current;
-        savedZoomRef.current = '';
-      }
-    };
-    window.addEventListener('afterprint', cleanup);
-    return () => {
-      window.removeEventListener('afterprint', cleanup);
-      cleanup();
     };
   }, []);
 
@@ -288,17 +280,13 @@ export function NamunaScreen({
     }, 60);
   };
 
-  const handlePrintPdf = () => {
-    if (!docMeta) return;
-    document.body.classList.remove('preg', 'pdocs', 'pm-land', 'pm-port', 'pnm');
-    document.getElementById('regpage')?.remove();
-    const styleEl = document.createElement('style');
-    styleEl.id = 'regpage';
-    styleEl.textContent = `@page{size:letter ${
-      docMeta.land ? 'landscape' : 'portrait'
-    };margin:0!important;@top-left{content:none!important}@top-center{content:none!important}@top-right{content:none!important}@bottom-left{content:none!important}@bottom-center{content:none!important}@bottom-right{content:none!important}}`;
-    document.head.append(styleEl);
-    document.body.classList.add('pnm', docMeta.land ? 'pm-land' : 'pm-port');
+  const handlePrintPdf = async () => {
+    if (!docMeta || !nmoutRef.current) return;
+    const pages = [...nmoutRef.current.querySelectorAll<HTMLElement>('.nmp')];
+    if (!pages.length) {
+      setErrorMsg('પહેલાં "PDF તૈયાર કરો" દબાવો');
+      return;
+    }
     const cleanTitle =
       [docMeta.fname, common.village, common.name]
         .filter(Boolean)
@@ -307,23 +295,22 @@ export function NamunaScreen({
         .replace(/[\\/:*?"<>|]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim() || docMeta.fname;
-    document.title = cleanTitle;
-    if (nmoutRef.current) {
-      savedZoomRef.current = nmoutRef.current.style.zoom || '';
-      nmoutRef.current.style.zoom = '';
-      nmoutRef.current.scrollLeft = 0;
+
+    setErrorMsg('');
+    setPdfProgress('PDF તૈયાર થઈ રહી છે…');
+    try {
+      const result = await exportElementsToPdf({
+        title: cleanTitle,
+        holderId: 'nmout',
+        source: pages,
+        onProgress: setPdfProgress,
+      });
+      onPdfReady(result);
+    } catch (e) {
+      setErrorMsg(`PDF બનાવવામાં ભૂલ: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setPdfProgress(null);
     }
-    window.scrollTo(0, 0);
-    document.documentElement.scrollLeft = 0;
-    document.body.scrollLeft = 0;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (nmoutRef.current) nmoutRef.current.scrollLeft = 0;
-        document.documentElement.scrollLeft = 0;
-        document.body.scrollLeft = 0;
-        window.print();
-      }, 120);
-    });
   };
 
   // Folder sub-menu view (e.g., નમૂનો ૨ / નમૂનો ૧૬)
@@ -1244,7 +1231,8 @@ export function NamunaScreen({
                   <button
                     type="button"
                     onClick={handleBuildPdf}
-                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-primary text-light-on-primary text-[15px] font-bold shadow-sm hover:bg-light-primary-container transition-colors"
+                    disabled={Boolean(pdfProgress)}
+                    className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-primary text-light-on-primary text-[15px] font-bold shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                       description
@@ -1256,12 +1244,13 @@ export function NamunaScreen({
                     <button
                       type="button"
                       onClick={handlePrintPdf}
-                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-success text-white text-[15px] font-bold shadow-sm hover:opacity-90 transition-opacity"
+                      disabled={Boolean(pdfProgress)}
+                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-success text-white text-[15px] font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
                     >
                       <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                         download
                       </span>
-                      <span>PDF સેવ કરો</span>
+                      <span>{pdfProgress || 'PDF સેવ કરો'}</span>
                     </button>
                   )}
                 </div>
@@ -1318,13 +1307,14 @@ export function NamunaScreen({
               <button
                 type="button"
                 onClick={renderedReady ? handlePrintPdf : handleBuildPdf}
-                className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[15px] font-semibold shadow-sm transition-colors ${
+                disabled={Boolean(pdfProgress)}
+                className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[15px] font-semibold shadow-sm transition-colors disabled:opacity-60 ${
                   renderedReady
                     ? 'bg-success text-white hover:opacity-90'
                     : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
                 }`}
               >
-                <span>{renderedReady ? 'PDF સેવ કરો' : 'PDF તૈયાર કરો'}</span>
+                <span>{pdfProgress || (renderedReady ? 'PDF સેવ કરો' : 'PDF તૈયાર કરો')}</span>
               </button>
             )}
           </div>

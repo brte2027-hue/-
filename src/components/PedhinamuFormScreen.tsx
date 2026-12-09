@@ -10,6 +10,7 @@ import {
   PedhinamuUseType,
 } from '../types';
 import { createEmptyHeir, toGujaratiDigits } from '../utils/gujarati';
+import { exportElementsToPdf, PdfReadyResult } from '../utils/pdfExport';
 import {
   gn,
   noKids,
@@ -33,6 +34,7 @@ interface PedhinamuFormScreenProps {
   onChange: (updated: PedhinamuFormData) => void;
   onBackHome: () => void;
   onSaveRecord: (completed: PedhinamuFormData) => void;
+  onPdfReady: (result: PdfReadyResult) => void;
 }
 
 const STEPS = [
@@ -50,6 +52,7 @@ export function PedhinamuFormScreen({
   onChange,
   onBackHome,
   onSaveRecord,
+  onPdfReady,
 }: PedhinamuFormScreenProps) {
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<string[]>([]);
@@ -57,11 +60,11 @@ export function PedhinamuFormScreen({
   const [layoutMode, setLayoutMode] = useState<PedhinamuLayoutMode>('auto');
   const [renderMeta, setRenderMeta] = useState<{ pageCount: number; page1Landscape: boolean } | null>(null);
   const [showProofsPreview, setShowProofsPreview] = useState<boolean>(false);
+  const [pdfTask, setPdfTask] = useState<{ which: 'main' | 'page2' | 'proofs'; label: string } | null>(null);
 
   const outRef = useRef<HTMLDivElement>(null);
   const docsRef = useRef<HTMLDivElement>(null);
   const renderedDataRef = useRef<PedhinamuFormData | null>(null);
-  const originalTitleRef = useRef<string>(typeof document !== 'undefined' ? document.title : '');
 
   const isHayati = formData.type === 'hayati';
 
@@ -78,18 +81,9 @@ export function PedhinamuFormScreen({
   }, [activeStep]);
 
   useEffect(() => {
-    const title0 = originalTitleRef.current;
-    const onAfterPrint = () => {
-      document.body.classList.remove('pdocs', 'preg', 'pm-land', 'pm-port');
-      document.getElementById('regpage')?.remove();
-      document.title = title0;
-    };
-    window.addEventListener('afterprint', onAfterPrint);
     return () => {
-      window.removeEventListener('afterprint', onAfterPrint);
       document.body.classList.remove('pdocs', 'preg', 'pm-land', 'pm-port');
       document.getElementById('regpage')?.remove();
-      document.title = title0;
     };
   }, []);
 
@@ -263,41 +257,32 @@ export function PedhinamuFormScreen({
       .replace(/\s+/g, ' ')
       .trim() || 'પેઢીનામું';
 
-  const doPrint = (mode: 'all' | 'land' | 'port', printTitle: string) => {
+  const doPrint = async (mode: 'all' | 'land' | 'port', printTitle: string) => {
+    if (!outRef.current) return;
     setShowProofsPreview(false);
     document.body.classList.remove('pdocs', 'preg', 'pm-land', 'pm-port');
     document.getElementById('regpage')?.remove();
-    if (mode === 'land' || mode === 'port') {
-      document.body.classList.add('pm-' + mode);
+
+    let pg = [...outRef.current.querySelectorAll<HTMLElement>('.page')];
+    if (mode === 'land') pg = pg.filter((p) => p.classList.contains('land'));
+    else if (mode === 'port') pg = pg.filter((p) => !p.classList.contains('land'));
+
+    const which = mode === 'port' ? 'page2' : 'main';
+    setPdfTask({ which, label: 'PDF તૈયાર થઈ રહી છે…' });
+    setErrors([]);
+    try {
+      const result = await exportElementsToPdf({
+        title: printTitle,
+        holderId: 'out',
+        source: pg,
+        onProgress: (label) => setPdfTask({ which, label }),
+      });
+      onPdfReady(result);
+    } catch (e) {
+      setErrors([`PDF બનાવવામાં ભૂલ: ${e instanceof Error ? e.message : String(e)}`]);
+    } finally {
+      setPdfTask(null);
     }
-    const pageMarginClear =
-      'margin:0!important;@top-left{content:none!important}@top-center{content:none!important}@top-right{content:none!important}@bottom-left{content:none!important}@bottom-center{content:none!important}@bottom-right{content:none!important}';
-    const styleEl = document.createElement('style');
-    styleEl.id = 'regpage';
-    styleEl.textContent =
-      mode === 'land'
-        ? `@page{size:letter landscape;${pageMarginClear}}`
-        : `@page{size:letter portrait;${pageMarginClear}}`;
-    document.head.append(styleEl);
-    if (outRef.current) {
-      outRef.current.classList.remove('hidden');
-      outRef.current.scrollLeft = 0;
-    }
-    if (docsRef.current) {
-      docsRef.current.classList.add('hidden');
-    }
-    document.title = printTitle;
-    window.scrollTo(0, 0);
-    document.documentElement.scrollLeft = 0;
-    document.body.scrollLeft = 0;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (outRef.current) outRef.current.scrollLeft = 0;
-        document.documentElement.scrollLeft = 0;
-        document.body.scrollLeft = 0;
-        window.print();
-      }, 120);
-    });
   };
 
   const handlePrintPedhinamu = () => {
@@ -305,16 +290,16 @@ export function PedhinamuFormScreen({
     savePedhinamuToRegister(dataForSave, renderedCode);
     const isLand = !!renderMeta?.page1Landscape;
     const base = getFileBase(dataForSave);
-    doPrint(isLand ? 'land' : 'all', base + (isLand ? ' - પાનું ૧' : ''));
+    void doPrint(isLand ? 'land' : 'all', base + (isLand ? ' - પાનું ૧' : ''));
   };
 
   const handlePrintPage2 = () => {
     const dataForSave = renderedDataRef.current || formData;
     savePedhinamuToRegister(dataForSave, renderedCode);
-    doPrint('port', getFileBase(dataForSave) + ' - પાનું ૨');
+    void doPrint('port', getFileBase(dataForSave) + ' - પાનું ૨');
   };
 
-  const handleMakeProofs = () => {
+  const handleMakeProofs = async () => {
     if (!docsRef.current) return;
     document.body.classList.remove('preg', 'pm-land', 'pm-port');
     document.getElementById('regpage')?.remove();
@@ -329,24 +314,22 @@ export function PedhinamuFormScreen({
     }
     setErrors([]);
     setShowProofsPreview(true);
-    const styleEl = document.createElement('style');
-    styleEl.id = 'regpage';
-    styleEl.textContent =
-      '@page{size:letter portrait;margin:0!important;@top-left{content:none!important}@top-center{content:none!important}@top-right{content:none!important}@bottom-left{content:none!important}@bottom-center{content:none!important}@bottom-right{content:none!important}}';
-    document.head.append(styleEl);
-    document.body.classList.add('pdocs');
-    document.title = getFileBase(formData) + ' - અરજી';
-    window.scrollTo(0, 0);
-    document.documentElement.scrollLeft = 0;
-    document.body.scrollLeft = 0;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (docsRef.current) docsRef.current.scrollLeft = 0;
-        document.documentElement.scrollLeft = 0;
-        document.body.scrollLeft = 0;
-        window.print();
-      }, 120);
-    });
+
+    const pages = [...docsRef.current.querySelectorAll<HTMLElement>('.page')];
+    setPdfTask({ which: 'proofs', label: 'PDF તૈયાર થઈ રહી છે…' });
+    try {
+      const result = await exportElementsToPdf({
+        title: `${getFileBase(formData)} - અરજી`,
+        holderId: 'docs',
+        source: pages,
+        onProgress: (label) => setPdfTask({ which: 'proofs', label }),
+      });
+      onPdfReady(result);
+    } catch (e) {
+      setErrors([`PDF બનાવવામાં ભૂલ: ${e instanceof Error ? e.message : String(e)}`]);
+    } finally {
+      setPdfTask(null);
+    }
   };
 
   const moveStep = (delta: number) => {
@@ -1200,7 +1183,8 @@ export function PedhinamuFormScreen({
                   <button
                     type="button"
                     onClick={handleMakePedhinamu}
-                    className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary text-[14px] font-bold shadow-sm hover:bg-light-primary-container transition-colors"
+                    disabled={Boolean(pdfTask)}
+                    className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary text-[14px] font-bold shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       description
@@ -1212,13 +1196,18 @@ export function PedhinamuFormScreen({
                     <button
                       type="button"
                       onClick={handlePrintPedhinamu}
-                      className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-success text-white text-[14px] font-bold shadow-sm hover:opacity-90 transition-opacity"
+                      disabled={Boolean(pdfTask)}
+                      className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-success text-white text-[14px] font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         download
                       </span>
                       <span>
-                        {renderMeta?.page1Landscape ? 'પાનું ૧ (આડું) PDF સેવ કરો' : 'PDF સેવ કરો'}
+                        {pdfTask?.which === 'main'
+                          ? pdfTask.label
+                          : renderMeta?.page1Landscape
+                            ? 'પાનું ૧ (આડું) PDF સેવ કરો'
+                            : 'PDF સેવ કરો'}
                       </span>
                     </button>
                   )}
@@ -1227,24 +1216,28 @@ export function PedhinamuFormScreen({
                     <button
                       type="button"
                       onClick={handlePrintPage2}
-                      className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-success text-white text-[14px] font-bold shadow-sm hover:opacity-90 transition-opacity"
+                      disabled={Boolean(pdfTask)}
+                      className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-success text-white text-[14px] font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         download
                       </span>
-                      <span>પાનું ૨ (ઊભું) PDF સેવ કરો</span>
+                      <span>
+                        {pdfTask?.which === 'page2' ? pdfTask.label : 'પાનું ૨ (ઊભું) PDF સેવ કરો'}
+                      </span>
                     </button>
                   )}
 
                   <button
                     type="button"
                     onClick={handleMakeProofs}
-                    className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container text-[14px] font-semibold hover:bg-light-secondary hover:text-light-on-secondary transition-colors"
+                    disabled={Boolean(pdfTask)}
+                    className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container text-[14px] font-semibold hover:bg-light-secondary hover:text-light-on-secondary transition-colors disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       photo_library
                     </span>
-                    <span>અરજીની PDF બનાવો</span>
+                    <span>{pdfTask?.which === 'proofs' ? pdfTask.label : 'અરજીની PDF બનાવો'}</span>
                   </button>
                 </div>
 

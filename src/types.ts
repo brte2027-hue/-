@@ -150,15 +150,21 @@ export type NamunaFolderKey = 'n2' | 'n12' | 'n16';
 
 export type NamunaDocId = 'n2a' | 'n2b' | 'n12' | 'n16a' | 'n16b' | 'n16c' | 'chat';
 
+export interface DiaryVisit {
+  seja: string;
+  village: string;
+  work: string;
+}
+
 export interface DiaryEntry {
   id: number;
   date: string;
   hol?: boolean;
-  seja: string;
+  holNote?: string;
+  visits?: DiaryVisit[];
+  seja?: string;
   seja2?: string;
-  village: string;
-  work: string;
+  village?: string;
+  work?: string;
   note: string;
 }
-
-
